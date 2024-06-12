@@ -47,7 +47,7 @@ class _MyHomePageState extends State<MyHomePage> {
     Widget body;
     switch (_selectedIndex) {
       case 0:
-        body = HomePage();
+        body = const HomePage();
         break;
       case 1:
         body = const Center(child: Text('Shopping List'));
@@ -62,6 +62,7 @@ class _MyHomePageState extends State<MyHomePage> {
         body = const Center(child: MeineRezepte());
         break;
       default:
+        body = const HomePage();
         body = const HomePage();
         break;
     }
