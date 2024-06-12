@@ -27,7 +27,7 @@ class RecipeList extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: 120, // Ensure a bounded height for the horizontal list
+          height: 120,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: recipes.length,

@@ -26,7 +26,7 @@ class ItemCarousel<T extends DisplayableItem> extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: 120, // Ensure a bounded height for the horizontal list
+          height: 280,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: items.length,
@@ -35,7 +35,7 @@ class ItemCarousel<T extends DisplayableItem> extends StatelessWidget {
               return GestureDetector(
                 onTap: () => onItemClicked(item.name),
                 child: Container(
-                  width: 100,
+                  width: 200,
                   margin: const EdgeInsets.all(8.0),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8.0),
