@@ -23,20 +23,24 @@ class BottomNavBarState extends State<BottomNavBar> {
     return BottomNavigationBar(
       items: const <BottomNavigationBarItem>[
         BottomNavigationBarItem(
-          icon: Icon(Icons.explore),
-          label: 'Explore',
+          icon: Icon(Icons.home),
+          label: 'Start',
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.shopping_cart),
-          label: 'Shopping List',
+          label: 'Einkaufsliste',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.calendar_today),
-          label: 'Plan',
+          icon: Icon(Icons.checklist),
+          label: 'Inventar',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.kitchen),
-          label: 'My Kitchen',
+          icon: Icon(Icons.history),
+          label: 'Kochverlauf',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.auto_stories),
+          label: 'Meine Rezepte',
         ),
       ],
       currentIndex: _selectedIndex,
@@ -45,7 +49,7 @@ class BottomNavBarState extends State<BottomNavBar> {
         color: Colors.grey,
       ),
       type: BottomNavigationBarType.fixed,
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       selectedItemColor: Theme.of(context).colorScheme.primary,
       onTap: _onItemTapped,
     );
