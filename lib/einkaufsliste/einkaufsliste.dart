@@ -45,9 +45,13 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
 
     Future.delayed(const Duration(milliseconds: 500), () {
       setState(() {
-        if (value != null) {
+        if (value == true) {
+          print('value: $value');
+          print('Moving $item to completed');
           _moveToCompleted(item);
-        } else {
+        } else if (value == false) {
+          print('Moving $item to pending');
+
           _moveToPending(item);
         }
       });
@@ -63,7 +67,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
         (context, animation) => _buildItem(item, animation, false),
       );
       completedItems.add(item);
-      _completedListKey.currentState?.insertItem(completedItems.length - 1);
+      _completedListKey.currentState?.insertItem(0);
     }
   }
 
