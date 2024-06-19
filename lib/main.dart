@@ -5,8 +5,6 @@ import 'package:was_essen/inventory.dart';
 import 'package:was_essen/kochverlauf.dart';
 import 'package:was_essen/meine_rezepte.dart';
 import 'bottom_nav_bar.dart';
-import 'item_carousel.dart';
-import 'types.dart';
 
 void main() {
   runApp(const MyApp());
@@ -79,11 +77,7 @@ class _MyHomePageState extends State<MyHomePage> {
         child: body,
       ),
       bottomNavigationBar: BottomNavBar(onItemSelected: _onIconSelected),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+
     );
   }
 }
