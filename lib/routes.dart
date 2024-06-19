@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '/einkaufsliste/einkaufsliste.dart';
 import '/home_page.dart';
-import '/inventory.dart';
+// import '/inventory.dart';
 import '/kochverlauf.dart';
 import '/meine_rezepte.dart';
 
@@ -16,17 +16,17 @@ class AppRoutes {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case home:
-        return MaterialPageRoute(builder: (_) => HomePage());
+        return MaterialPageRoute(builder: (_) => const HomePage());
       case einkaufsliste:
-        return MaterialPageRoute(builder: (_) => Einkaufsliste());
+        return MaterialPageRoute(builder: (_) => const Einkaufsliste());
       case inventory:
-        return MaterialPageRoute(builder: (_) => Inventar());
+        return MaterialPageRoute(builder: (_) => const Text('Inventar()'));
       case kochVerlauf:
-        return MaterialPageRoute(builder: (_) => KochVerlauf());
+        return MaterialPageRoute(builder: (_) => const KochVerlauf());
       case meineRezepte:
-        return MaterialPageRoute(builder: (_) => MeineRezepte());
+        return MaterialPageRoute(builder: (_) => const MeineRezepte());
       default:
-        return MaterialPageRoute(builder: (_) => HomePage());
+        return MaterialPageRoute(builder: (_) => const HomePage());
     }
   }
 }
