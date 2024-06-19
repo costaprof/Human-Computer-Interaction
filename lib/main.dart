@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/einkaufsliste/einkaufsliste.dart';
 import 'package:was_essen/home_page.dart';
-import 'package:was_essen/inventory.dart';
-import 'package:was_essen/kochverlauf.dart';
-import 'package:was_essen/meine_rezepte.dart';
+// import 'package:was_essen/inventory.dart';
+// import 'package:was_essen/kochverlauf.dart';
+// import 'package:was_essen/meine_rezepte.dart';
 import 'bottom_nav_bar.dart';
 
 void main() {
@@ -50,7 +50,7 @@ class _MyHomePageState extends State<MyHomePage> {
         body = const HomePage();
         break;
       case 1:
-        body = const Center(child: Text('Shopping List'));
+        body = const Center(child: Einkaufsliste());
         break;
       case 2:
         body = const Center(child: Text('Plan'));
@@ -59,7 +59,7 @@ class _MyHomePageState extends State<MyHomePage> {
         body = const Center(child: Text('My Kitchen'));
         break;
       case 4:
-        body = const Center(child: MeineRezepte());
+        body = const Center(child: Text('MeineRezepte()'));
         break;
       default:
         body = const HomePage();
