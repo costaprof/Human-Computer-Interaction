@@ -5,23 +5,15 @@ import 'package:was_essen/inventory.dart';
 import 'package:was_essen/kochverlauf.dart';
 import 'package:was_essen/meine_rezepte.dart';
 import 'bottom_nav_bar.dart';
-import 'package:provider/provider.dart';
-import 'package:was_essen/DatenDb/datendb.dart';
 import 'item_carousel.dart';
 import 'types.dart';
 
 void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (context) => DatenDb(),
-      child: const WasSollIchEssen(),
-    ),
-  );
-  runApp(const WasSollIchEssen());
+  runApp(const MyApp());
 }
 
-class WasSollIchEssen extends StatelessWidget {
-  const WasSollIchEssen({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
