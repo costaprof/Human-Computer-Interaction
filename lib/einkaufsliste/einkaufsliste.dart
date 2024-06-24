@@ -80,7 +80,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
         (context, animation) => _buildItem(item, animation, true),
       );
       pendingItems.add(item);
-      _pendingListKey.currentState?.insertItem(pendingItems.length - 1);
+      _pendingListKey.currentState?.insertItem(0);
     }
   }
 
