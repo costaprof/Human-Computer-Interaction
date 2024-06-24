@@ -76,11 +76,6 @@ class _MyHomePageState extends State<MyHomePage> {
         child: body,
       ),
       bottomNavigationBar: BottomNavBar(onItemSelected: _onItemSelected),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
     );
   }
 }
