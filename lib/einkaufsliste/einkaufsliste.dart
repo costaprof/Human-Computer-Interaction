@@ -51,7 +51,6 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
           _moveToCompleted(item);
         } else if (value == false) {
           print('Moving $item to pending');
-
           _moveToPending(item);
         }
       });
@@ -97,6 +96,56 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
         title: Text(item['title']),
       ),
     );
+  }
+
+  void _showAddItemSheet(BuildContext context) {
+    String newItemTitle = '';
+    bool newItemValue = false;
+
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Zutat',
+                ),
+                onChanged: (value) {
+                  newItemTitle = value;
+                },
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  setState(() {
+                    mockShoppingItems.add({
+                      'title': newItemTitle,
+                      'value': newItemValue,
+                    });
+
+                    pendingItems.add({
+                      'title': newItemTitle,
+                      'value': newItemValue,
+                    });
+                    _pendingListKey.currentState
+                        ?.insertItem(pendingItems.length - 1);
+                  });
+                  Navigator.pop(context);
+                },
+                child: const Text('Zur Einkaufsliste hinzufügen'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _handleAddItem() {
+    _showAddItemSheet(context);
   }
 
   @override
@@ -152,6 +201,11 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
             ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _handleAddItem,
+        tooltip: 'Zutaten hinzufügen',
+        child: const Icon(Icons.add),
       ),
     );
   }
