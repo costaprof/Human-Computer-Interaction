@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:was_essen/einkaufsliste.dart';
-import 'package:was_essen/home_page.dart';
-import 'package:was_essen/inventory.dart';
-import 'package:was_essen/kochverlauf.dart';
-import 'package:was_essen/meine_rezepte.dart';
-import 'bottom_nav_bar.dart';
 import 'package:provider/provider.dart';
-import 'package:was_essen/DatenDb/datendb.dart';
 import 'item_carousel.dart';
 import 'types.dart';
+
+import './einkaufsliste.dart';
+import './home_page.dart';
+import './inventory.dart';
+import './kochverlauf.dart';
+import './meine_rezepte.dart';
+import './bottom_nav_bar.dart';
+import './DatenDb/datendb.dart';
 
 void main() {
   runApp(
@@ -17,30 +18,38 @@ void main() {
       child: const WasSollIchEssen(),
     ),
   );
-  runApp(const WasSollIchEssen());
 }
 
 class WasSollIchEssen extends StatelessWidget {
   const WasSollIchEssen({super.key});
 
+  // insertInitialData(DatenDb datendb) async{
+  //   datendb.initialData();
+  // }
+
+  hinzufugen(DatenDb datendb) async{
+    datendb.initialData();
+  }
+
   @override
   Widget build(BuildContext context) {
+    var datendb = context.watch<DatenDb>();
+    hinzufugen(datendb);
+    //insertInitialData(datendb);
+    //datendb.fetchAll();
     return MaterialApp(
       title: 'Was soll ich essen?',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Was soll ich essen?'),
+      home: const MyHomePage(),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
-
+  const MyHomePage({super.key});
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
@@ -56,32 +65,41 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    var datendb = context.watch<DatenDb>();
+    // datendb.initialData();
     Widget body;
+    Text title;
     switch (_selectedIndex) {
       case 0:
         body = const HomePage();
+        title = const Text('Was soll ich essen?');
         break;
       case 1:
         body = const Center(child: Einkaufsliste());
+        title = const Text('Einkaufsliste');
         break;
       case 2:
         body = const Center(child: Inventar());
+        title = const Text('Inventar');
         break;
       case 3:
         body = const Center(child: KochVerlauf());
+        title = const Text('Kochverlauf');
         break;
       case 4:
         body = const Center(child: MeineRezepte());
+        title = const Text('Meine Rezepte');
         break;
       default:
         body = const HomePage();
+        title = const Text('Was soll ich essen?');
         break;
     }
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
+        title: title,
       ),
       body: Center(
         child: body,

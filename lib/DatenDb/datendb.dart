@@ -1,9 +1,25 @@
 import 'package:flutter/cupertino.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:was_essen/DatenDb/database_service.dart';
-import 'package:was_essen/DatenDb/model/todo.dart';
+import 'package:was_essen/DatenDb/model/rezept.dart';
+import 'dart:typed_data';
+import 'package:flutter/services.dart';
+
 
 class DatenDb extends ChangeNotifier {
+  List<Rezept> rezepte = [];
+  Rezept rezept = Rezept(id: -1, name: 'name', bewertung: -1, zubereitung: 'zubereitung', notizen: 'notizen', image: 'image');
+
+  List<Rezept> getRezepte(){
+    return rezepte;
+  }
+
+  initialData() async{
+    final ByteData data1 =
+        await rootBundle.load('assets/all-american-burger.png');
+    Uint8List bytes = data1.buffer.asUint8List();
+    addRezept(name: 'name', image: bytes);
+  }
 
   Future<void> createTable(Database database) async {
     //await database.execute("""CREATE TABLE IF NOT EXISTS $tableName (
@@ -15,13 +31,13 @@ class DatenDb extends ChangeNotifier {
     //);""");
 
     await database.execute("""CREATE TABLE IF NOT EXISTS Rezepte(
-    "id" INTEGER NOT NULL, 
-    "image" BLOB, 
-    "name" TEXT NOT NULL DEFAULT "", 
-    "bewertung" INTEGER NOT NULL DEFAULT 0, 
-    "zubereitung" TEXT NOT NULL DEFAULT "", 
-    "notitzen" TEXT NOT NULL DEFAULT "",
-    PRIMARY KEY("id" AUTOINCREMENT
+    "id" INTEGER, 
+    "name" TEXT DEFAULT "", 
+    "bewertung" INTEGER DEFAULT 0, 
+    "zubereitung" TEXT DEFAULT "", 
+    "notizen" TEXT DEFAULT "",
+    "image" JSON , 
+    PRIMARY KEY("id" AUTOINCREMENT)
     );""");
 
     //await database.execute("""CREATE TABLE IF NOT EXISTS Zutaten(
@@ -30,46 +46,46 @@ class DatenDb extends ChangeNotifier {
     //);""");
   }
 
-  Future<int> addRezept({required String title}) async {
+  Future addRezept({required String name, String zubereitung = "", String notizen = "", image}) async {
     final database = await DatabaseService().database;
-    return await database.rawInsert(
-      '''INSERT INTO Rezepte(image, name, bewertung, zubereitung, notitzen) VALUES (?,?,?,?)''',
-      [title, DateTime
-          .now()
-          .millisecondsSinceEpoch
-      ],);
+    // await database.rawInsert(
+    //   """INSERT INTO Rezepte(name, zubereitung, notizen, image) VALUES (?,?,?,?)""",
+    //   [name, zubereitung, notizen, image
+    //   ],);
+    await database.insert("Rezepte", {"name": name, "bewertung": -1, "zubereitung": zubereitung, "notizen": notizen, "image": image});
+    print('${image}');
   }
 
-  Future<List<Todo>> fetchAll() async {
+  Future<List<Rezept>> fetchAll() async {
     final database = await DatabaseService().database;
-    final todos = await database.rawQuery(
-        '''SELECT * from $tableName ORDER BY COALESCE(updated_at,created_at)''');
-    return todos.map((todo) => Todo.fromSqfliteDatabase(todo)).toList();
+    final lrezepte = await database.rawQuery(
+        '''SELECT * from Rezepte ORDER BY COALESCE(id,name,bewertung,zubereitung,notizen,image)''');
+    return lrezepte.map((rezept) => Rezept.fromSqfliteDatabase(rezept)).toList();
   }
 
-  Future<Todo> fetchById(int id) async {
+  fetchById(int id) async {
     final database = await DatabaseService().database;
-    final todo = await database.rawQuery(
-        '''SELECT * from $tableName WHERE id = ?''', [id]);
-    return Todo.fromSqfliteDatabase(todo.first);
+    final lrezept = await database.rawQuery(
+        '''SELECT * from Rezepte WHERE id = ?''', [id]);
+    rezept = Rezept.fromSqfliteDatabase(lrezept.first);
   }
-
-  Future<int> update({required int id, String? title}) async {
-    final database = await DatabaseService().database;
-    return await database.update(
-      tableName,
-      {
-        if(title != null) 'title': title,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      where: 'id = ?',
-      conflictAlgorithm: ConflictAlgorithm.rollback,
-      whereArgs: [id],
-    );
-  }
-
-  Future<void> delete(int id) async{
-    final database = await DatabaseService().database;
-    await database.rawDelete('''DELETE FROM $tableName WHERE id = ?''', [id]);
-  }
+  //
+  // Future<int> update({required int id, String? title}) async {
+  //   final database = await DatabaseService().database;
+  //   return await database.update(
+  //     tableName,
+  //     {
+  //       if(title != null) 'title': title,
+  //       'updated_at': DateTime.now().millisecondsSinceEpoch,
+  //     },
+  //     where: 'id = ?',
+  //     conflictAlgorithm: ConflictAlgorithm.rollback,
+  //     whereArgs: [id],
+  //   );
+  // }
+  //
+  // Future<void> delete(int id) async{
+  //   final database = await DatabaseService().database;
+  //   await database.rawDelete('''DELETE FROM $tableName WHERE id = ?''', [id]);
+  // }
 }
