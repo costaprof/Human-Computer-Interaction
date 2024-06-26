@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/global_decoration.dart';
 import 'package:was_essen/search_box.dart';
-import 'package:was_essen/types.dart';
+import 'models/types.dart';
 
 class SearchReciepe extends StatefulWidget {
   final List<Recipe> reciepeList;

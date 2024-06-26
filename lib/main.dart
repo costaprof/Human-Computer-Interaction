@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import './models/types.dart';
 
+import './models/types.dart';
 import './pages/einkaufsliste/einkaufsliste.dart';
-import './home_page.dart';
+import 'pages/home_page.dart';
 import './pages/inventar.dart';
 import './pages/kochverlauf.dart';
 import './pages/meine_rezepte.dart';
 import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
 import './widgets/item_carousel.dart';
+import 'search_reciep.dart';
+import 'global_vars.dart';
 
 void main() {
   runApp(
@@ -98,7 +100,7 @@ class _MyHomePageState extends State<MyHomePage> {
         title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children:[
-              Text(widget.title),
+              title,
               GestureDetector(
                   onTap: () {
                     //set search value
