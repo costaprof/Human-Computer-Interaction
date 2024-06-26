@@ -63,7 +63,6 @@ class _MyHomePageState extends State<MyHomePage> {
         break;
       default:
         body = const HomePage();
-        body = const HomePage();
         break;
     }
 
