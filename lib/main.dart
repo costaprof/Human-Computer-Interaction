@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'item_carousel.dart';
 import 'types.dart';
 
 import './einkaufsliste.dart';
@@ -8,8 +7,9 @@ import './home_page.dart';
 import './inventory.dart';
 import './kochverlauf.dart';
 import './meine_rezepte.dart';
-import './bottom_nav_bar.dart';
+import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
+import './widgets/item_carousel.dart';
 
 void main() {
   runApp(
@@ -22,11 +22,6 @@ void main() {
 
 class WasSollIchEssen extends StatelessWidget {
   const WasSollIchEssen({super.key});
-
-  // insertInitialData(DatenDb datendb) async{
-  //   datendb.initialData();
-  // }
-
   hinzufugen(DatenDb datendb) async{
     datendb.initialData();
   }
@@ -50,6 +45,7 @@ class WasSollIchEssen extends StatelessWidget {
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
+
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
@@ -57,7 +53,7 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   int _selectedIndex = 0;
 
-  void _onIconSelected(int index) {
+  void _onItemSelected(int index) {
     setState(() {
       _selectedIndex = index;
     });
@@ -104,12 +100,7 @@ class _MyHomePageState extends State<MyHomePage> {
       body: Center(
         child: body,
       ),
-      bottomNavigationBar: BottomNavBar(onItemSelected: _onIconSelected),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+      bottomNavigationBar: BottomNavBar(onItemSelected: _onItemSelected),
     );
   }
 }
