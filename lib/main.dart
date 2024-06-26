@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'types.dart';
+import './models/types.dart';
 
-import './einkaufsliste.dart';
+import './pages/einkaufsliste/einkaufsliste.dart';
 import './home_page.dart';
-import './inventory.dart';
-import './kochverlauf.dart';
-import './meine_rezepte.dart';
+import './pages/inventar.dart';
+import './pages/kochverlauf.dart';
+import 'pages/meine_rezepte.dart';
 import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
 import './widgets/item_carousel.dart';
@@ -22,7 +22,7 @@ void main() {
 
 class WasSollIchEssen extends StatelessWidget {
   const WasSollIchEssen({super.key});
-  hinzufugen(DatenDb datendb) async{
+  hinzufugen(DatenDb datendb) async {
     datendb.initialData();
   }
 

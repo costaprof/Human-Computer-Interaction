@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../types.dart';
+import '../models/types.dart';
 
 class ItemCarousel<T extends DisplayableItem> extends StatelessWidget {
   final String title;

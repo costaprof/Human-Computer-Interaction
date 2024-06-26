@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/item_carousel.dart';
-import 'types.dart';
+import './models/types.dart';
 
 final List<Recipe> _recipes = [
   Recipe(
