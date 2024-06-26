@@ -87,7 +87,7 @@ class _SearchBoxState extends State<SearchBox> {
               focusedBorder: InputBorder.none,
               enabledBorder: InputBorder.none,
               border: InputBorder.none,
-              hintText: "Search Reciep",
+              hintText: "Suche Rezept",
               hintStyle: TextStyle(color: Colors.blue),
             ),
             onChanged: (val) {
