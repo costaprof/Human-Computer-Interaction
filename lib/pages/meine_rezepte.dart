@@ -1,49 +1,109 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:photo_view/photo_view.dart';
-import 'package:flutter/services.dart';
-import '../DatenDb/datendb.dart';
-import '../DatenDb/model/rezept.dart';
+import 'package:was_essen/Zutat.dart';
+import 'package:was_essen/Rezept.dart';
+
+
 
 class MeineRezepte extends StatefulWidget {
-  const MeineRezepte({super.key});
+  const MeineRezepte({Key? key}) : super(key: key);
 
   @override
-  State<MeineRezepte> createState() => _MeineRezepteState();
+  _MeineRezepteState createState() => _MeineRezepteState();
 }
 
 class _MeineRezepteState extends State<MeineRezepte> {
-  List<Rezept> rezepte = [];
+  List<Map<String, dynamic>> _allrezepte = [];
+  List<Map<String, dynamic>> _foundrezepte = [];
+
   @override
   void initState() {
     super.initState();
-    refreshOnStart();
+
+    // Define Zutat objects for each ingredient
+    Zutat bun = Zutat('Bun', 2, 'pieces', true);
+    Zutat beef = Zutat('Beef', 1, 'piece', true);
+    Zutat cheese = Zutat('Cheese', 1, 'slice', true);
+
+    Zutat dough = Zutat('Dough', 1, 'piece', true);
+    Zutat tomatoSauce = Zutat('Tomato Sauce', 1, 'cup', true);
+    Zutat mozzarella = Zutat('Mozzarella', 1, 'cup', true);
+
+    Zutat chicken = Zutat('Chicken', 1, 'piece', true);
+    Zutat curryPowder = Zutat('Curry Powder', 1, 'tbsp', true);
+    Zutat rice = Zutat('Rice', 1, 'cup', true);
+
+    // Define Rezept objects for each recipe
+    Rezept burger = Rezept('assets/burger.png', 'Burger', [bun, beef, cheese], 'Cook the beef and put it between the buns with cheese.', 'Delicious with ketchup.');
+    Rezept pizza = Rezept('assets/pizza.png', 'Pizza', [dough, tomatoSauce, mozzarella], 'Spread the sauce on the dough and sprinkle with cheese. Bake until golden.', 'Add your favorite toppings.');
+    Rezept chickenCurry = Rezept('assets/chicken_curry.png', 'Chicken Curry', [chicken, curryPowder, rice], 'Cook the chicken with curry powder and serve with rice.', 'Spicy and flavorful.');
+
+    // Add the Rezept objects to the _allrezepte list
+    _allrezepte = [
+      {'id': 1, 'name': burger.getName, 'bewertung': 5, 'rezept': burger},
+      {'id': 2, 'name': pizza.getName, 'bewertung': 4, 'rezept': pizza},
+      {'id': 3, 'name': chickenCurry.getName, 'bewertung': 3, 'rezept': chickenCurry},
+    ];
+
+    _foundrezepte = _allrezepte;
   }
 
-  refreshOnStart() async {
-    rezepte = await DatenDb().fetchAll();
-    setState(() {});
+  void _runFilter(String enteredKeyword) {
+    List<Map<String, dynamic>> results = [];
+    if (enteredKeyword.isEmpty) {
+      results = _allrezepte;
+    } else {
+      results = _allrezepte
+          .where((rezept) =>
+          rezept['name'].toString().toLowerCase().contains(enteredKeyword.toLowerCase()))
+          .toList();
+    }
+    setState(() {
+      _foundrezepte = results;
+    });
   }
-
   @override
   Widget build(BuildContext context) {
-    var datendb = context.watch<DatenDb>();
-    // setState(() {});
-    // refreshOnStart();
-    Image image1 = Image.memory(
-      Uint8List.fromList(rezepte.first.image),
-      gaplessPlayback: true,
+    return Scaffold(
+      body: Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: Column(children: [
+            const SizedBox(height: 20),
+            TextField(
+              onChanged: (value) => _runFilter(value),
+              decoration: InputDecoration(
+                  labelText: 'Search', suffixIcon: Icon(Icons.search)
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _foundrezepte.length,
+                itemBuilder: (context, index) => Card(
+                  key: ValueKey(_foundrezepte[index]['id']),
+                  color: Colors.blue[600],
+                  elevation: 4,
+                  margin: const EdgeInsets.symmetric(vertical: 10),
+                  child: ListTile(
+                    leading: Image(image: AssetImage(_foundrezepte[index]['rezept'].getImagePath)), // Use AssetImage here
+                    title: Text(_foundrezepte[index]['name'],
+                        style: const TextStyle(fontSize: 24, color: Colors.white)
+                    ),
+                    subtitle: Text(
+                      _foundrezepte[index]['bewertung'].toString(),
+                      style: const TextStyle(fontSize: 24, color: Colors.white),
+                    ),
+                    trailing: const Icon(Icons.more_vert),
+                    onTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ],)
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        backgroundColor: Colors.blue[600],
+        child: const Icon(Icons.add),
+      ),
     );
-    if (rezepte.isEmpty) {
-      return const SingleChildScrollView(child: Text("meine rezepte!"));
-    } else {
-      return SizedBox(
-          height: 100,
-          width: 100,
-          child: PhotoView(
-            imageProvider: image1.image,
-            // imageProvider: image2.image,
-          ));
-    }
   }
 }
