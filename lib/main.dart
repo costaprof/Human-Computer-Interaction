@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:was_essen/pages/einkaufsliste/einkaufsliste.dart';
 import 'package:was_essen/pages/home_page.dart';
 import 'package:was_essen/pages/inventar.dart';
-import 'kochverlauf.dart';
-import './meine_rezepte.dart';
+import 'pages/kochverlauf.dart';
+import 'pages/meine_rezepte.dart';
 
 // import 'package:was_essen/meine_rezepte.dart';
 import 'widgets/bottom_nav_bar.dart';
