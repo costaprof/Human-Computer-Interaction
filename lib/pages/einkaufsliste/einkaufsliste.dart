@@ -13,12 +13,28 @@ class Einkaufsliste extends StatelessWidget {
 
 List<Zutat> mockShoppingItems = [
   Zutat(name: 'Milch', erledigt: false, anzahl: 2, einheit: 'liter'),
-  Zutat(name: 'Brot', erledigt: false),
-  Zutat(name: 'Eier', erledigt: false),
-  Zutat(name: 'Käse', erledigt: true),
-  Zutat(name: 'Butter', erledigt: true),
-  Zutat(name: 'Apfel', erledigt: false),
-  Zutat(name: 'Bananen', erledigt: false),
+  Zutat(name: 'Brot', erledigt: false, anzahl: 0),
+  Zutat(name: 'Eier', erledigt: false, anzahl: 0),
+  Zutat(
+    name: 'Käse',
+    erledigt: true,
+    anzahl: 0,
+  ),
+  Zutat(
+    name: 'Butter',
+    erledigt: true,
+    anzahl: 0,
+  ),
+  Zutat(
+    name: 'Apfel',
+    erledigt: false,
+    anzahl: 0,
+  ),
+  Zutat(
+    name: 'Bananen',
+    erledigt: false,
+    anzahl: 0,
+  ),
 ];
 
 class CheckboxListTileExample extends StatefulWidget {
@@ -92,6 +108,15 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
           _handleCheckboxChange(item, value);
         },
         title: Text(item.name),
+        secondary: item.anzahl != 0
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(item.anzahl.toString()),
+                  const Icon(Icons.delete_outline),
+                ],
+              )
+            : const Icon(Icons.delete_outline), // Handle null `anzahl`
       ),
     );
   }
