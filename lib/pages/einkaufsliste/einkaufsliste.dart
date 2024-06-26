@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:was_essen/widgets/item_tile.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
+import 'package:was_essen/widgets/item_list.dart';
 import '../../models/zutat.dart';
 
 class Einkaufsliste extends StatelessWidget {
@@ -78,7 +80,10 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
       pendingItems.removeAt(index);
       _pendingListKey.currentState?.removeItem(
         index,
-        (context, animation) => _buildItem(item, animation, false),
+        (context, animation) => ItemTile(
+          item: item,
+          onChanged: _handleCheckboxChange,
+        ),
       );
       completedItems.insert(0, item);
       _completedListKey.currentState?.insertItem(0);
@@ -91,34 +96,14 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
       completedItems.removeAt(index);
       _completedListKey.currentState?.removeItem(
         index,
-        (context, animation) => _buildItem(item, animation, true),
+        (context, animation) => ItemTile(
+          item: item,
+          onChanged: _handleCheckboxChange,
+        ),
       );
       pendingItems.add(item);
       _pendingListKey.currentState?.insertItem(0);
     }
-  }
-
-  Widget _buildItem(Zutat item, Animation<double> animation, bool isPending) {
-    return SizeTransition(
-      sizeFactor: animation,
-      child: CheckboxListTile(
-        controlAffinity: ListTileControlAffinity.leading,
-        value: item.erledigt,
-        onChanged: (bool? value) {
-          _handleCheckboxChange(item, value);
-        },
-        title: Text(item.name),
-        secondary: item.anzahl != 0
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(item.anzahl.toString()),
-                  const Icon(Icons.delete_outline),
-                ],
-              )
-            : const Icon(Icons.delete_outline), // Handle null `anzahl`
-      ),
-    );
   }
 
   void _handleAddItem() {
@@ -161,14 +146,10 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
                 ),
               ),
             ),
-            AnimatedList(
-              key: _pendingListKey,
-              initialItemCount: pendingItems.length,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index, animation) {
-                return _buildItem(pendingItems[index], animation, true);
-              },
+            ItemList(
+              items: pendingItems,
+              onItemChanged: _handleCheckboxChange,
+              listKey: _pendingListKey,
             ),
             const Padding(
               padding: EdgeInsets.all(8.0),
@@ -182,14 +163,10 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
                 ),
               ),
             ),
-            AnimatedList(
-              key: _completedListKey,
-              initialItemCount: completedItems.length,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index, animation) {
-                return _buildItem(completedItems[index], animation, false);
-              },
+            ItemList(
+              items: completedItems,
+              onItemChanged: _handleCheckboxChange,
+              listKey: _completedListKey,
             ),
           ],
         ),
