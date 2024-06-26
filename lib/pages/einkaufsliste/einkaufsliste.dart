@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:was_essen/pages/einkaufsliste/einkaufsliste_bottom_sheet.dart';
+import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import '../../models/zutat.dart';
 
 class Einkaufsliste extends StatelessWidget {
@@ -125,7 +125,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
     showModalBottomSheet(
       context: context,
       builder: (BuildContext context) {
-        return EinkaufslisteBottomSheet(
+        return ZutatHinzufuegenBottomSheet(
           onAddItem: (title, value) {
             setState(() {
               Zutat newItem =
