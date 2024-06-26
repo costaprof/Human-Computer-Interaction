@@ -9,7 +9,6 @@ import './pages/kochverlauf.dart';
 import './pages/meine_rezepte.dart';
 import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
-import './widgets/item_carousel.dart';
 import 'search_reciep.dart';
 import 'global_vars.dart';
 
@@ -77,7 +76,7 @@ class _MyHomePageState extends State<MyHomePage> {
         title = const Text('Einkaufsliste');
         break;
       case 2:
-        body = const Center(child: Inventar());
+        body = Center(child: Inventar());
         title = const Text('Inventar');
         break;
       case 3:
@@ -97,19 +96,18 @@ class _MyHomePageState extends State<MyHomePage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children:[
-              title,
-              GestureDetector(
-                  onTap: () {
-                    //set search value
-                    setState(() {
-                      isSearchReciepPressed.value = !isSearchReciepPressed.value;
-                    });
-                  },
-                  child: const Icon(Icons.search, color: Colors.black))
-            ]),
+        title:
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          title,
+          GestureDetector(
+              onTap: () {
+                //set search value
+                setState(() {
+                  isSearchReciepPressed.value = !isSearchReciepPressed.value;
+                });
+              },
+              child: const Icon(Icons.search, color: Colors.black))
+        ]),
       ),
       body: Center(
         child: body,
