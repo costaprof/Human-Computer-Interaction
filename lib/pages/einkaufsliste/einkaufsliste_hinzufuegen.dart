@@ -5,6 +5,6 @@ class Einkaufsliste extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SingleChildScrollView(child: Text("hallo einkaufsliste!"));
+    return const Text("data");
   }
 }
