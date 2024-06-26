@@ -16,7 +16,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Was soll ich essen?',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
@@ -56,7 +56,10 @@ class _MyHomePageState extends State<MyHomePage> {
         body = const Center(child: Inventar());
         break;
       case 3:
-        body = const Center(child: Text('My Kitchen'));
+        body = const Center(child: KochVerlauf());
+        break;
+      case 4:
+        body = const Center(child: MeineRezepte());
         break;
       case 4:
         body = const Center(child: Text('MeineRezepte()'));
