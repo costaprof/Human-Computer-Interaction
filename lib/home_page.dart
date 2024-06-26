@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:was_essen/search_reciep.dart';
-import 'item_carousel.dart';
-import 'types.dart';
-import 'global_vars.dart';
-
+import '../widgets/item_carousel.dart';
+import './models/types.dart';
 
 final List<Recipe> _recipes = [
   Recipe(
@@ -47,6 +44,14 @@ final List<Recipe> _recipes = [
       imageUrl:
           'https://img.chefkoch-cdn.de/rezepte/1367341241598798/bilder/967472/crop-642x428/mini-party-quiches.jpg')
 ];
+
+// final Image image = Image.asset('../../assets/all-american-burger.webp');
+// String imgString = Utility.base64String(
+//     File('/mnt/Windoof/Users/alexa/Downloads/all-american-burger.webp').readAsBytesSync());
+/*Future<Uint8List> readFile() async{
+  ByteData byteData = await rootBundle.load('assets/all-american-burger.webp');
+  return byteData.buffer.asUint8List();
+}*/
 
 void _onItemClicked(String itemName) {
   print('Item clicked: $itemName');

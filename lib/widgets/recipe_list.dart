@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'types.dart';
+import '../models/types.dart';
 
 class RecipeList extends StatelessWidget {
   final String title;
