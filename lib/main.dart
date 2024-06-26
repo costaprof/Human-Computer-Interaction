@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:was_essen/pages/einkaufsliste/einkaufsliste.dart';
 import 'package:was_essen/pages/home_page.dart';
 import 'package:was_essen/pages/inventar.dart';
-// import 'package:was_essen/kochverlauf.dart';
+import 'kochverlauf.dart';
+import './meine_rezepte.dart';
+
 // import 'package:was_essen/meine_rezepte.dart';
 import 'widgets/bottom_nav_bar.dart';
 
