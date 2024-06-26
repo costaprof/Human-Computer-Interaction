@@ -1,5 +1,6 @@
-import 'dart:ui';
+//import 'dart:ui';
 import 'package:was_essen/Zutat.dart';
+import 'package:flutter/material.dart';
 
 class Rezept {
   Image image;
