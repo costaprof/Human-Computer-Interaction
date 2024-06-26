@@ -6,7 +6,7 @@ import './pages/einkaufsliste/einkaufsliste.dart';
 import './home_page.dart';
 import './pages/inventar.dart';
 import './pages/kochverlauf.dart';
-import 'pages/meine_rezepte.dart';
+import './pages/meine_rezepte.dart';
 import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
 import './widgets/item_carousel.dart';
