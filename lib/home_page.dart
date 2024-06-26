@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:was_essen/DatenDb/datendb.dart';
-import 'package:was_essen/DatenDb/model/rezept.dart';
-import 'package:photo_view/photo_view.dart';
-
-import 'item_carousel.dart';
+import '../widgets/item_carousel.dart';
 import 'types.dart';
 
 final List<Recipe> _recipes = [
