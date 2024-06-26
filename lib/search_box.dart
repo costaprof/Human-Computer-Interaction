@@ -9,10 +9,10 @@ class SearchBox extends StatefulWidget {
   final double boxWidth;
   const SearchBox(
       {super.key,
-        required this.hintText,
-        required this.controller,
-        required this.onChanged,
-        required this.boxWidth});
+      required this.hintText,
+      required this.controller,
+      required this.onChanged,
+      required this.boxWidth});
 
   @override
   State<SearchBox> createState() => _SearchBoxState();
@@ -24,13 +24,18 @@ class _SearchBoxState extends State<SearchBox> {
     return SizedBox(
       width: widget.boxWidth,
       child: Column(
-        children: [if (widget.hintText != "")
-          Column(
-            children: [
-              hintTextWidget(),const SizedBox(height: 5,)
-            ],
-          ),
-          searchContainer()],
+        children: [
+          if (widget.hintText != "")
+            Column(
+              children: [
+                hintTextWidget(),
+                const SizedBox(
+                  height: 5,
+                )
+              ],
+            ),
+          searchContainer()
+        ],
       ),
     );
   }
@@ -39,7 +44,7 @@ class _SearchBoxState extends State<SearchBox> {
     return Container();
   }
 
-  Widget searchContainer(){
+  Widget searchContainer() {
     return Container(
       height: 50,
       width: widget.boxWidth,
@@ -59,20 +64,27 @@ class _SearchBoxState extends State<SearchBox> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 4.0),
-            child: searchTextField(),
-          ),
+              padding: const EdgeInsets.only(top: 4.0),
+              child: Row(
+                children: [
+                  searchTextField(),
+                  const Icon(
+                    Icons.tune_outlined,
+                    size: 20,
+                    color: Colors.blue,
+                  ),
+                ],
+              )),
         ],
       ),
     );
   }
 
-
   Widget searchTextField() {
     return Container(
       color: Colors.transparent,
       height: 50,
-      width: widget.boxWidth -110,
+      width: widget.boxWidth - 110,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.only(
@@ -83,7 +95,7 @@ class _SearchBoxState extends State<SearchBox> {
             autofocus: false,
             style: const TextStyle(color: Colors.blue),
             cursorColor: Colors.blue,
-            decoration:const  InputDecoration(
+            decoration: const InputDecoration(
               focusedBorder: InputBorder.none,
               enabledBorder: InputBorder.none,
               border: InputBorder.none,
@@ -98,5 +110,4 @@ class _SearchBoxState extends State<SearchBox> {
       ),
     );
   }
-
 }
