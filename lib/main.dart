@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/pages/einkaufsliste/einkaufsliste.dart';
-import 'package:was_essen/home_page.dart';
-import 'package:was_essen/inventar.dart';
+import 'package:was_essen/pages/home_page.dart';
+import 'package:was_essen/pages/inventar.dart';
 // import 'package:was_essen/kochverlauf.dart';
 // import 'package:was_essen/meine_rezepte.dart';
-import 'bottom_nav_bar.dart';
+import 'widgets/bottom_nav_bar.dart';
 
 void main() {
   runApp(const MyApp());

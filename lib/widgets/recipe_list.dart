@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
-import 'types.dart';
 
-class ItemCarousel<T extends DisplayableItem> extends StatelessWidget {
+import '../types.dart';
+
+class RecipeList extends StatelessWidget {
   final String title;
-  final List<T> items;
-  final void Function(String) onItemClicked;
+  final List<Recipe> recipes;
+  final void Function(String) onRecipeClicked;
 
-  const ItemCarousel({
+  const RecipeList({
     super.key,
     required this.title,
-    required this.items,
-    required this.onItemClicked,
+    required this.recipes,
+    required this.onRecipeClicked,
   });
 
   @override
@@ -26,21 +27,21 @@ class ItemCarousel<T extends DisplayableItem> extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: 280,
+          height: 120,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            itemCount: items.length,
+            itemCount: recipes.length,
             itemBuilder: (context, index) {
-              final item = items[index];
+              final recipe = recipes[index];
               return GestureDetector(
-                onTap: () => onItemClicked(item.name),
+                onTap: () => onRecipeClicked(recipe.name),
                 child: Container(
-                  width: 200,
+                  width: 100,
                   margin: const EdgeInsets.all(8.0),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8.0),
                     image: DecorationImage(
-                      image: NetworkImage(item.imageUrl),
+                      image: NetworkImage(recipe.imageUrl),
                       fit: BoxFit.cover,
                     ),
                   ),
