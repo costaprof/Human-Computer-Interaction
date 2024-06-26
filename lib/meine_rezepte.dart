@@ -33,9 +33,9 @@ class _MeineRezepteState extends State<MeineRezepte> {
     Zutat rice = Zutat('Rice', 1, 'cup', true);
 
     // Define Rezept objects for each recipe
-    Rezept burger = Rezept(Image.asset('assets/burger.png'), 'Burger', [bun, beef, cheese], 'Cook the beef and put it between the buns with cheese.', 'Delicious with ketchup.');
-    Rezept pizza = Rezept(Image.asset('assets/pizza.png'), 'Pizza', [dough, tomatoSauce, mozzarella], 'Spread the sauce on the dough and sprinkle with cheese. Bake until golden.', 'Add your favorite toppings.');
-    Rezept chickenCurry = Rezept(Image.asset('assets/chicken_curry.png'), 'Chicken Curry', [chicken, curryPowder, rice], 'Cook the chicken with curry powder and serve with rice.', 'Spicy and flavorful.');
+    Rezept burger = Rezept('assets/burger.png', 'Burger', [bun, beef, cheese], 'Cook the beef and put it between the buns with cheese.', 'Delicious with ketchup.');
+    Rezept pizza = Rezept('assets/pizza.png', 'Pizza', [dough, tomatoSauce, mozzarella], 'Spread the sauce on the dough and sprinkle with cheese. Bake until golden.', 'Add your favorite toppings.');
+    Rezept chickenCurry = Rezept('assets/chicken_curry.png', 'Chicken Curry', [chicken, curryPowder, rice], 'Cook the chicken with curry powder and serve with rice.', 'Spicy and flavorful.');
 
     // Add the Rezept objects to the _allrezepte list
     _allrezepte = [
@@ -83,10 +83,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
                   elevation: 4,
                   margin: const EdgeInsets.symmetric(vertical: 10),
                   child: ListTile(
-                    leading: Text(
-                      _foundrezepte[index]['id'].toString(),
-                      style: const TextStyle(fontSize: 24, color: Colors.white),
-                    ),
+                    leading: Image(image: AssetImage(_foundrezepte[index]['rezept'].getImagePath)), // Use AssetImage here
                     title: Text(_foundrezepte[index]['name'],
                         style: const TextStyle(fontSize: 24, color: Colors.white)
                     ),
@@ -94,7 +91,6 @@ class _MeineRezepteState extends State<MeineRezepte> {
                       _foundrezepte[index]['bewertung'].toString(),
                       style: const TextStyle(fontSize: 24, color: Colors.white),
                     ),
-                    //leading: const Icon(Icons.fastfood),
                     trailing: const Icon(Icons.more_vert),
                     onTap: () {},
                   ),

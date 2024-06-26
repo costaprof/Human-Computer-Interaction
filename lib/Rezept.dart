@@ -3,24 +3,24 @@ import 'package:was_essen/Zutat.dart';
 import 'package:flutter/material.dart';
 
 class Rezept {
-  Image image;
+  String imagePath; // Change this to String
   String name;
   List<Zutat> zutaten;
   String zubereitung;
   String notizen;
 
-  Rezept(this.image, this.name, this.zutaten, this.zubereitung, this.notizen);
+  Rezept(this.imagePath, this.name, this.zutaten, this.zubereitung, this.notizen); // Change this to imagePath
 
   // Getters
-  Image get getImage => image;
+  String get getImagePath => imagePath; // This now returns a String
   String get getName => name;
   List<Zutat> get getZutaten => zutaten;
   String get getZubereitung => zubereitung;
   String get getNotizen => notizen;
 
   // Setters
-  set setImage(Image newImage) {
-    image = newImage;
+  set setImagePath(String newImagePath) { // Change this to setImagePath
+    imagePath = newImagePath;
   }
 
   set setName(String newName) {
