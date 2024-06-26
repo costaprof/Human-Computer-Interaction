@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:was_essen/pages/einkaufsliste/einkaufsliste_bottom_sheet.dart';
+import '../../models/zutat.dart';
 
 class Einkaufsliste extends StatelessWidget {
   const Einkaufsliste({super.key});
@@ -9,14 +11,14 @@ class Einkaufsliste extends StatelessWidget {
   }
 }
 
-List<Map<String, dynamic>> mockShoppingItems = [
-  {'title': 'Milch', 'value': false},
-  {'title': 'Brot', 'value': false},
-  {'title': 'Eier', 'value': false},
-  {'title': 'Käse', 'value': true},
-  {'title': 'Butter', 'value': true},
-  {'title': 'Apfel', 'value': false},
-  {'title': 'Bananen', 'value': false},
+List<Zutat> mockShoppingItems = [
+  Zutat(name: 'Milch', erledigt: false, anzahl: 2, einheit: 'liter'),
+  Zutat(name: 'Brot', erledigt: false),
+  Zutat(name: 'Eier', erledigt: false),
+  Zutat(name: 'Käse', erledigt: true),
+  Zutat(name: 'Butter', erledigt: true),
+  Zutat(name: 'Apfel', erledigt: false),
+  Zutat(name: 'Bananen', erledigt: false),
 ];
 
 class CheckboxListTileExample extends StatefulWidget {
@@ -28,36 +30,33 @@ class CheckboxListTileExample extends StatefulWidget {
 }
 
 class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
-  final List<Map<String, dynamic>> pendingItems =
-      mockShoppingItems.where((item) => item['value'] == false).toList();
-  final List<Map<String, dynamic>> completedItems =
-      mockShoppingItems.where((item) => item['value'] == true).toList();
+  final List<Zutat> pendingItems =
+      mockShoppingItems.where((item) => !item.erledigt).toList();
+  final List<Zutat> completedItems =
+      mockShoppingItems.where((item) => item.erledigt).toList();
 
   final GlobalKey<AnimatedListState> _pendingListKey =
       GlobalKey<AnimatedListState>();
   final GlobalKey<AnimatedListState> _completedListKey =
       GlobalKey<AnimatedListState>();
 
-  void _handleCheckboxChange(Map<String, dynamic> item, bool? value) {
+  void _handleCheckboxChange(Zutat item, bool? value) {
     setState(() {
-      item['value'] = value!;
+      item.erledigt = value!;
     });
-
+    // Bisschen warten, dann item zur anderen Liste schieben
     Future.delayed(const Duration(milliseconds: 500), () {
       setState(() {
         if (value == true) {
-          print('value: $value');
-          print('Moving $item to completed');
           _moveToCompleted(item);
         } else if (value == false) {
-          print('Moving $item to pending');
           _moveToPending(item);
         }
       });
     });
   }
 
-  void _moveToCompleted(Map<String, dynamic> item) {
+  void _moveToCompleted(Zutat item) {
     final int index = pendingItems.indexOf(item);
     if (index != -1) {
       pendingItems.removeAt(index);
@@ -65,12 +64,12 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
         index,
         (context, animation) => _buildItem(item, animation, false),
       );
-      completedItems.add(item);
+      completedItems.insert(0, item);
       _completedListKey.currentState?.insertItem(0);
     }
   }
 
-  void _moveToPending(Map<String, dynamic> item) {
+  void _moveToPending(Zutat item) {
     final int index = completedItems.indexOf(item);
     if (index != -1) {
       completedItems.removeAt(index);
@@ -83,69 +82,37 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
     }
   }
 
-  Widget _buildItem(
-      Map<String, dynamic> item, Animation<double> animation, bool isPending) {
+  Widget _buildItem(Zutat item, Animation<double> animation, bool isPending) {
     return SizeTransition(
       sizeFactor: animation,
       child: CheckboxListTile(
         controlAffinity: ListTileControlAffinity.leading,
-        value: item['value'],
+        value: item.erledigt,
         onChanged: (bool? value) {
           _handleCheckboxChange(item, value);
         },
-        title: Text(item['title']),
+        title: Text(item.name),
       ),
     );
   }
 
-  void _showAddItemSheet(BuildContext context) {
-    String newItemTitle = '';
-    bool newItemValue = false;
-
+  void _handleAddItem() {
     showModalBottomSheet(
       context: context,
       builder: (BuildContext context) {
-        return Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Zutat',
-                ),
-                onChanged: (value) {
-                  newItemTitle = value;
-                },
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  setState(() {
-                    mockShoppingItems.add({
-                      'title': newItemTitle,
-                      'value': newItemValue,
-                    });
-
-                    pendingItems.add({
-                      'title': newItemTitle,
-                      'value': newItemValue,
-                    });
-                    _pendingListKey.currentState
-                        ?.insertItem(pendingItems.length - 1);
-                  });
-                  Navigator.pop(context);
-                },
-                child: const Text('Zur Einkaufsliste hinzufügen'),
-              ),
-            ],
-          ),
+        return EinkaufslisteBottomSheet(
+          onAddItem: (title, value) {
+            setState(() {
+              Zutat newItem =
+                  Zutat(name: title, anzahl: value.toDouble(), erledigt: false);
+              mockShoppingItems.add(newItem);
+              pendingItems.add(newItem);
+              _pendingListKey.currentState?.insertItem(pendingItems.length - 1);
+            });
+          },
         );
       },
     );
-  }
-
-  void _handleAddItem() {
-    _showAddItemSheet(context);
   }
 
   @override
@@ -164,7 +131,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
                 textAlign: TextAlign.left,
                 style: TextStyle(
                   color: Colors.black,
-                  fontSize: 26,
+                  fontSize: 22,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -181,11 +148,11 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
             const Padding(
               padding: EdgeInsets.all(8.0),
               child: Text(
-                "Completed",
+                "Erledigt",
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   color: Colors.black,
-                  fontSize: 16,
+                  fontSize: 22,
                   fontWeight: FontWeight.bold,
                 ),
               ),
