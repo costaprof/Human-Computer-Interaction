@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:was_essen/search_reciep.dart';
 import 'item_carousel.dart';
 import 'types.dart';
+import 'global_vars.dart';
+
 
 final List<Recipe> _recipes = [
   Recipe(
@@ -49,27 +52,53 @@ void _onItemClicked(String itemName) {
   print('Item clicked: $itemName');
 }
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+
+  @override
+  void initState() {
+
+    //added this : initalially search is disabled
+    isSearchReciepPressed.value = false;
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+        valueListenable: isSearchReciepPressed,
+        builder: (context, value, _) {
+          if (isSearchReciepPressed.value) {
+            return SearchReciepe(reciepeList: recipes);
+          }
+          return homePageRecieps();
+        });
+  }
+
+  //---Recieps on Home Page
+  Widget homePageRecieps() {
     return SingleChildScrollView(
       child: Column(
         children: [
           ItemCarousel<Recipe>(
             title: 'Klassiker',
-            items: _recipes,
+            items: recipes,
             onItemClicked: _onItemClicked,
           ),
           ItemCarousel<Recipe>(
             title: 'Vegane Woche',
-            items: _recipes,
+            items: recipes,
             onItemClicked: _onItemClicked,
           ),
           ItemCarousel<Recipe>(
             title: 'Dessert',
-            items: _recipes,
+            items: recipes,
             onItemClicked: _onItemClicked,
           ),
         ],
@@ -77,3 +106,4 @@ class HomePage extends StatelessWidget {
     );
   }
 }
+

@@ -7,6 +7,7 @@ import 'package:was_essen/meine_rezepte.dart';
 import 'bottom_nav_bar.dart';
 import 'item_carousel.dart';
 import 'types.dart';
+import 'global_vars.dart';
 
 void main() {
   runApp(const MyApp());
@@ -73,7 +74,19 @@ class _MyHomePageState extends State<MyHomePage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
+        title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children:[
+              Text(widget.title),
+              GestureDetector(
+                  onTap: () {
+                    //set search value
+                    setState(() {
+                      isSearchReciepPressed.value = !isSearchReciepPressed.value;
+                    });
+                  },
+                  child: const Icon(Icons.search, color: Colors.black))
+            ]),
       ),
       body: Center(
         child: body,
