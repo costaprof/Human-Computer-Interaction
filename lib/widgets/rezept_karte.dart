@@ -5,8 +5,13 @@ import 'dart:typed_data';
 
 class RezeptKarte extends StatelessWidget {
   final Rezept rezept;
+  final ScrollController scrollController;
 
-  const RezeptKarte({super.key, required this.rezept});
+  const RezeptKarte({
+    super.key,
+    required this.rezept,
+    required this.scrollController,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,18 +26,20 @@ class RezeptKarte extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            IconButton(
+              alignment: Alignment.topRight,
+              icon: Icon(Icons.close),
+              onPressed: () {
+                //close card
+                Navigator.of(context).pop();
+              },
+            ),
             Center(
               child: rezept.image is Uint8List
-                  ? Image.memory(
-                      rezept.image,
-                      height: 200,
-                      fit: BoxFit.cover,
-                    ).center()
-                  : Image.network(
-                      rezept.image,
-                      height: 200,
-                      fit: BoxFit.cover,
-                    ).center(),
+                  ? Image.memory(rezept.image, height: 200, fit: BoxFit.cover)
+                      .center()
+                  : Image.network(rezept.image, height: 200, fit: BoxFit.cover)
+                      .center(),
             ),
             const SizedBox(height: 16.0),
             Text(
@@ -50,13 +57,80 @@ class RezeptKarte extends StatelessWidget {
             const Text(
               'Zubereitung:',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ).padding(bottom: 4),
+            ).padding(bottom: 4, top: 8),
             Text(
               rezept.zubereitung,
               style: const TextStyle(fontSize: 16),
             ).padding(bottom: 8),
+            //button group
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomButton(
+                  initialLabel: 'Einkaufsliste',
+                  confirmationLabel: 'In Einkaufsliste',
+                  onPressed: () => print('Einkaufsliste pressed'),
+                ),
+                const SizedBox(height: 4),
+                CustomButton(
+                  initialLabel: 'Meine Rezepte',
+                  confirmationLabel: 'Rezept gespeichert!',
+                  onPressed: () => print('Meine Rezepte pressed'),
+                ),
+                const SizedBox(height: 4),
+                CustomButton(
+                  initialLabel: 'Kochverlauf',
+                  confirmationLabel: 'Mahlzeit eingetragen',
+                  onPressed: () => print('Kochverlauf pressed'),
+                ),
+              ],
+            )
           ],
         ),
+      ),
+    );
+  }
+}
+
+class CustomButton extends StatefulWidget {
+  final String initialLabel;
+  final String confirmationLabel;
+  final VoidCallback onPressed;
+
+  const CustomButton({
+    super.key,
+    required this.initialLabel,
+    required this.confirmationLabel,
+    required this.onPressed,
+  });
+
+  @override
+  State<CustomButton> createState() => _CustomButtonState();
+}
+
+class _CustomButtonState extends State<CustomButton> {
+  bool isConfirmed = false;
+
+  void _handlePressed() {
+    widget.onPressed(); // callback
+    setState(() {
+      isConfirmed = !isConfirmed;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: _handlePressed,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(isConfirmed ? Icons.remove : Icons.add),
+          SizedBox(width: 8),
+          Text(isConfirmed ? widget.confirmationLabel : widget.initialLabel),
+        ],
       ),
     );
   }

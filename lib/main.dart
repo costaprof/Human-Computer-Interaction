@@ -96,6 +96,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
     return Scaffold(
       appBar: AppBar(
+        elevation: 10.0,
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title:
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
