@@ -34,6 +34,7 @@ class WasSollIchEssen extends StatelessWidget {
     //insertInitialData(datendb);
     //datendb.fetchAll();
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Was soll ich essen?',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),

@@ -5,14 +5,16 @@ import '../../models/zutat.dart';
 class ItemList extends StatefulWidget {
   final List<Zutat> items;
   final Function(Zutat, bool?) onItemChanged;
+  final Function(Zutat) onItemDeleted;
   final GlobalKey<AnimatedListState> listKey;
 
   const ItemList({
     required this.items,
     required this.onItemChanged,
+    required this.onItemDeleted,
     required this.listKey,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   State<ItemList> createState() => _ItemListState();
@@ -38,6 +40,13 @@ class _ItemListState extends State<ItemList> {
       child: ItemTile(
         item: item,
         onChanged: widget.onItemChanged,
+        onDelete: (item) {
+          widget.listKey.currentState?.removeItem(
+            widget.items.indexOf(item),
+            (context, animation) => _buildItem(item, animation),
+          );
+          widget.onItemDeleted(item);
+        },
       ),
     );
   }

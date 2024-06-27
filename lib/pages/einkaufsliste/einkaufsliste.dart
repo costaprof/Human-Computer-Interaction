@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:styled_widget/styled_widget.dart';
 import 'package:was_essen/widgets/item_tile.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import 'package:was_essen/widgets/item_list.dart';
@@ -74,6 +75,27 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
     });
   }
 
+  void _handleDeleteItem(Zutat item) {
+    setState(() {
+      if (item.erledigt) {
+        completedItems.remove(item);
+        _completedListKey.currentState?.removeItem(
+          completedItems.indexOf(item),
+          (context, animation) =>
+              SizeTransition(sizeFactor: animation, child: Container()),
+        );
+      } else {
+        pendingItems.remove(item);
+        _pendingListKey.currentState?.removeItem(
+          pendingItems.indexOf(item),
+          (context, animation) =>
+              SizeTransition(sizeFactor: animation, child: Container()),
+        );
+      }
+      mockShoppingItems.remove(item);
+    });
+  }
+
   void _moveToCompleted(Zutat item) {
     final int index = pendingItems.indexOf(item);
     if (index != -1) {
@@ -83,6 +105,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
         (context, animation) => ItemTile(
           item: item,
           onChanged: _handleCheckboxChange,
+          onDelete: _handleDeleteItem,
         ),
       );
       completedItems.insert(0, item);
@@ -99,6 +122,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
         (context, animation) => ItemTile(
           item: item,
           onChanged: _handleCheckboxChange,
+          onDelete: _handleDeleteItem,
         ),
       );
       pendingItems.add(item);
@@ -128,49 +152,47 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Einkaufsliste'),
-      ),
       body: SingleChildScrollView(
-        child: Column(
-          children: <Widget>[
-            const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Text(
-                "Einkaufen",
-                textAlign: TextAlign.left,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+          child: Column(
+        children: <Widget>[
+          const Padding(
+            padding: EdgeInsets.all(8.0),
+            child: Text(
+              "Einkaufen",
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
               ),
             ),
-            ItemList(
-              items: pendingItems,
-              onItemChanged: _handleCheckboxChange,
-              listKey: _pendingListKey,
-            ),
-            const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Text(
-                "Erledigt",
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+          ),
+          ItemList(
+            items: pendingItems,
+            onItemChanged: _handleCheckboxChange,
+            onItemDeleted: _handleDeleteItem,
+            listKey: _pendingListKey,
+          ),
+          const Padding(
+            padding: EdgeInsets.all(8.0),
+            child: Text(
+              "Erledigt",
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
               ),
             ),
-            ItemList(
-              items: completedItems,
-              onItemChanged: _handleCheckboxChange,
-              listKey: _completedListKey,
-            ),
-          ],
-        ),
-      ),
+          ),
+          ItemList(
+            items: completedItems,
+            onItemChanged: _handleCheckboxChange,
+            onItemDeleted: _handleDeleteItem,
+            listKey: _completedListKey,
+          ),
+        ],
+      )),
       floatingActionButton: FloatingActionButton(
         onPressed: _handleAddItem,
         tooltip: 'Zutaten hinzufügen',

@@ -67,11 +67,9 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-
   //ValueNotifier isSearchReciepPressed = ValueNotifier(0);
   @override
   void initState() {
-
     //added this : initalially search is disabled
     isSearchReciepPressed.value = false;
     super.initState();
@@ -114,4 +112,3 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
-
