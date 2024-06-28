@@ -5,16 +5,21 @@ import 'package:was_essen/DatenDb/model/rezept.dart';
 import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
-
 class DatenDb extends ChangeNotifier {
   List<Rezept> rezepte = [];
-  Rezept rezept = Rezept(id: -1, name: 'name', bewertung: -1, zubereitung: 'zubereitung', notizen: 'notizen', image: 'image');
+  Rezept rezept = Rezept(
+      id: -1,
+      name: 'name',
+      bewertung: -1,
+      zubereitung: 'zubereitung',
+      notizen: 'notizen',
+      image: 'image');
 
-  List<Rezept> getRezepte(){
+  List<Rezept> getRezepte() {
     return rezepte;
   }
 
-  initialData() async{
+  initialData() async {
     final ByteData data1 =
         await rootBundle.load('assets/all-american-burger.png');
     Uint8List bytes = data1.buffer.asUint8List();
@@ -46,13 +51,23 @@ class DatenDb extends ChangeNotifier {
     //);""");
   }
 
-  Future addRezept({required String name, String zubereitung = "", String notizen = "", image}) async {
+  Future addRezept(
+      {required String name,
+      String zubereitung = "",
+      String notizen = "",
+      image}) async {
     final database = await DatabaseService().database;
     // await database.rawInsert(
     //   """INSERT INTO Rezepte(name, zubereitung, notizen, image) VALUES (?,?,?,?)""",
     //   [name, zubereitung, notizen, image
     //   ],);
-    await database.insert("Rezepte", {"name": name, "bewertung": -1, "zubereitung": zubereitung, "notizen": notizen, "image": image});
+    await database.insert("Rezepte", {
+      "name": name,
+      "bewertung": -1,
+      "zubereitung": zubereitung,
+      "notizen": notizen,
+      "image": image
+    });
     print('${image}');
   }
 
@@ -60,13 +75,15 @@ class DatenDb extends ChangeNotifier {
     final database = await DatabaseService().database;
     final lrezepte = await database.rawQuery(
         '''SELECT * from Rezepte ORDER BY COALESCE(id,name,bewertung,zubereitung,notizen,image)''');
-    return lrezepte.map((rezept) => Rezept.fromSqfliteDatabase(rezept)).toList();
+    return lrezepte
+        .map((rezept) => Rezept.fromSqfliteDatabase(rezept))
+        .toList();
   }
 
   fetchById(int id) async {
     final database = await DatabaseService().database;
-    final lrezept = await database.rawQuery(
-        '''SELECT * from Rezepte WHERE id = ?''', [id]);
+    final lrezept =
+        await database.rawQuery('''SELECT * from Rezepte WHERE id = ?''', [id]);
     rezept = Rezept.fromSqfliteDatabase(lrezept.first);
   }
   //

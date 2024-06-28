@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/pages/einkaufsliste/markt_suche.dart';
 
-class EinkaufslisteBottomSheet extends StatefulWidget {
+class ZutatHinzufuegenBottomSheet extends StatefulWidget {
   final Function(String, int) onAddItem;
 
-  const EinkaufslisteBottomSheet({super.key, required this.onAddItem});
+  const ZutatHinzufuegenBottomSheet({super.key, required this.onAddItem});
 
   @override
-  EinkaufslisteBottomSheetState createState() =>
-      EinkaufslisteBottomSheetState();
+  ZutatHinzufuegenBottomSheetState createState() =>
+      ZutatHinzufuegenBottomSheetState();
 }
 
-class EinkaufslisteBottomSheetState extends State<EinkaufslisteBottomSheet> {
+class ZutatHinzufuegenBottomSheetState
+    extends State<ZutatHinzufuegenBottomSheet> {
   String newItemTitle = '';
   int newItemValue = 0;
 
@@ -33,7 +34,7 @@ class EinkaufslisteBottomSheetState extends State<EinkaufslisteBottomSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Eintrag hinzufügen',
+                'Zutat hinzufügen',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               IconButton(
