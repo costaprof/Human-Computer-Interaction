@@ -215,29 +215,35 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: DataTable(
-                  columns: const <DataColumn>[
-                    DataColumn(
-                      label: Text('Name'),
-                    ),
-                    DataColumn(
-                      label: Text('Menge'),
-                    ),
-                    DataColumn(
-                      label: Text('Einheit'),
-                    ),
-                  ],
-                  rows: _zutaten.map((zutat) => DataRow(
-                    cells: <DataCell>[
-                      DataCell(Text(zutat.name)),
-                      DataCell(Text(zutat.menge.toString())),
-                      DataCell(Text(zutat.einheit)),
-                    ],
-                  )).toList(),
-                ),
-              ),
+                child: SingleChildScrollView(
+                    scrollDirection: Axis.vertical,
+                    child: Card(
+                      margin: const EdgeInsets.all(8.0),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: DataTable(
+                          columns: const <DataColumn>[
+                            DataColumn(
+                              label: Text('Name'),
+                            ),
+                            DataColumn(
+                              label: Text('Menge'),
+                            ),
+                            DataColumn(
+                              label: Text('Einheit'),
+                            ),
+                          ],
+                          rows: _zutaten.map((zutat) => DataRow(
+                            cells: <DataCell>[
+                              DataCell(Text(zutat.name)),
+                              DataCell(Text(zutat.menge.toString())),
+                              DataCell(Text(zutat.einheit)),
+                            ],
+                          )).toList(),
+                        ),
+                      ),
+                    )
+                )
             )],
         ),
       ),
