@@ -31,7 +31,8 @@ class WasSollIchEssen extends StatelessWidget {
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
     hinzufugen(datendb);
-    //datendb.fetchAll();
+    //datendb.fetchRezeptById(100);
+    //datendb.fetchRezepte();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Was soll ich essen?',
@@ -63,7 +64,6 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    // datendb.initialData();
     Widget body;
     Text title;
     switch (_selectedIndex) {
