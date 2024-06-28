@@ -6,3 +6,5 @@ BoxDecoration getBoxDeco(double radius, Color color) {
       borderRadius: BorderRadius.circular(radius),
       color: color);
 }
+
+const light = Color.fromARGB(255, 242, 242, 242);

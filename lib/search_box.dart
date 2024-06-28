@@ -60,21 +60,10 @@ class _SearchBoxState extends State<SearchBox> {
             child: Icon(
               Icons.search_outlined,
               size: 20,
-              color: Colors.blue,
+              color: Colors.black,
             ),
           ),
-          Padding(
-              padding: const EdgeInsets.only(top: 4.0),
-              child: Row(
-                children: [
-                  searchTextField(),
-                  const Icon(
-                    Icons.tune_outlined,
-                    size: 20,
-                    color: Colors.blue,
-                  ),
-                ],
-              )),
+          searchTextField(),
         ],
       ),
     );
@@ -93,14 +82,14 @@ class _SearchBoxState extends State<SearchBox> {
           child: TextFormField(
             controller: widget.controller,
             autofocus: false,
-            style: const TextStyle(color: Colors.blue),
-            cursorColor: Colors.blue,
+            style: const TextStyle(color: Colors.black),
+            cursorColor: Colors.grey,
             decoration: const InputDecoration(
               focusedBorder: InputBorder.none,
               enabledBorder: InputBorder.none,
               border: InputBorder.none,
               hintText: "Suche Rezept",
-              hintStyle: TextStyle(color: Colors.blue),
+              hintStyle: TextStyle(color: Colors.grey),
             ),
             onChanged: (val) {
               widget.onChanged(val);
