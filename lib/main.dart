@@ -58,6 +58,7 @@ class _MyHomePageState extends State<MyHomePage> {
   void _onItemSelected(int index) {
     setState(() {
       _selectedIndex = index;
+      isSearchReciepPressed.value = false;
     });
   }
 
@@ -76,7 +77,7 @@ class _MyHomePageState extends State<MyHomePage> {
         title = const Text('Einkaufsliste');
         break;
       case 2:
-        body = Center(child: Inventar());
+        body = const Center(child: Inventar());
         title = const Text('Inventar');
         break;
       case 3:
@@ -95,25 +96,42 @@ class _MyHomePageState extends State<MyHomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        elevation: 10.0,
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title:
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          title,
-          GestureDetector(
-              onTap: () {
-                //set search value
-                setState(() {
-                  isSearchReciepPressed.value = !isSearchReciepPressed.value;
-                });
-              },
-              child: const Icon(Icons.search, color: Colors.black))
-        ]),
-      ),
+          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+          title: isHomePage() ? titleAndSearchBtn(title.data!) : title),
       body: Center(
         child: body,
       ),
       bottomNavigationBar: BottomNavBar(onItemSelected: _onItemSelected),
     );
+  }
+
+  //-- Widget that has title of Page  + Search Icon
+  Widget titleAndSearchBtn(String title) {
+    return ValueListenableBuilder(
+        valueListenable: isSearchReciepPressed,
+        builder: (context, value, _) {
+          return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(title),
+                GestureDetector(
+                    onTap: () {
+                      //set search value
+                      setState(() {
+                        isSearchReciepPressed.value =
+                            !isSearchReciepPressed.value;
+                      });
+                    },
+                    child: Icon(
+                        isSearchReciepPressed.value
+                            ? Icons.close
+                            : Icons.search,
+                        color: Colors.black))
+              ]);
+        });
+  }
+
+  bool isHomePage() {
+    return _selectedIndex == 0;
   }
 }
