@@ -14,13 +14,7 @@ class MeineRezepte extends StatefulWidget {
 class _MeineRezepteState extends State<MeineRezepte> {
   List<Map<String, dynamic>> _allrezepte = [];
   List<Map<String, dynamic>> _foundrezepte = [];
-
-  final _formKey = GlobalKey<FormState>();
-  String _name = '';
-  String _imagePath = '';
-  String _zutaten = '';
-  String _preparationSteps = '';
-  String _notizen = '';
+  
   @override
   void initState() {
     super.initState();
@@ -126,6 +120,11 @@ class AddRezeptScreen extends StatefulWidget {
 
 class _AddRezeptScreenState extends State<AddRezeptScreen> {
   File? _imageFile;
+  List<Zutat> _zutaten = [];
+  final _formKey = GlobalKey<FormState>();
+  String _name = '';
+  double _menge = 0.0;
+  String _einheit = '';
 
   Future pickImage() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -135,6 +134,17 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     if (result != null) {
       setState(() {
         _imageFile = File(result.files.single.path!);
+      });
+    }
+  }
+  void addZutat() {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+      setState(() {
+        _zutaten.add(Zutat(_name, _menge, _einheit, true));
+        _name = '';
+        _menge = 0.0;
+        _einheit = '';
       });
     }
   }
@@ -154,6 +164,62 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
             ),
             if (_imageFile != null)
               Image.file(_imageFile!),
+            Form(
+              key: _formKey,
+              child: Column(
+                children: <Widget>[
+                  TextFormField(
+                    decoration: InputDecoration(labelText: 'Name of Zutat'),
+                    onSaved: (value) {
+                      _name = value!;
+                    },
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please enter a name';
+                      }
+                      return null;
+                    },
+                  ),
+                  TextFormField(
+                    decoration: InputDecoration(labelText: 'Amount (Menge)'),
+                    onSaved: (value) {
+                      _menge = double.parse(value!);
+                    },
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please enter an amount';
+                      }
+                      return null;
+                    },
+                  ),
+                  TextFormField(
+                    decoration: InputDecoration(labelText: 'Unit (Einheit)'),
+                    onSaved: (value) {
+                      _einheit = value!;
+                    },
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please enter a unit';
+                      }
+                      return null;
+                    },
+                  ),
+                  ElevatedButton(
+                    onPressed: addZutat,
+                    child: Text('Add Zutat'),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: _zutaten.length,
+                itemBuilder: (context, index) => ListTile(
+                  title: Text(_zutaten[index].name),
+                  subtitle: Text('${_zutaten[index].menge} ${_zutaten[index].einheit}'),
+                ),
+              ),
+            ),
           ],
         ),
       ),
