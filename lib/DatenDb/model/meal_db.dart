@@ -1,19 +1,40 @@
+import 'dart:convert';
+
+class MealResponse {
+  List<Meal>? meals;
+
+  MealResponse({this.meals});
+
+  factory MealResponse.fromJson(Map<String, dynamic> json) {
+    var list = json['meals'] as List?;
+    List<Meal> mealsList =
+        list != null ? list.map((i) => Meal.fromJson(i)).toList() : [];
+    return MealResponse(meals: mealsList);
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'meals': meals?.map((meal) => meal.toJson()).toList(),
+    };
+  }
+}
+
 class Meal {
-  final String idMeal;
-  final String strMeal;
-  final String? strDrinkAlternate;
-  final String strCategory;
-  final String strArea;
-  final String strInstructions;
-  final String strMealThumb;
-  final String strTags;
-  final String strYoutube;
-  final List<String> ingredients;
-  final List<String> measures;
-  final String? strSource;
-  final String? strImageSource;
-  final String? strCreativeCommonsConfirmed;
-  final String? dateModified;
+  String idMeal;
+  String strMeal;
+  String? strDrinkAlternate;
+  String strCategory;
+  String strArea;
+  String strInstructions;
+  String strMealThumb;
+  String strTags;
+  String strYoutube;
+  List<String> ingredients;
+  List<String> measures;
+  String? strSource;
+  String? strImageSource;
+  String? strCreativeCommonsConfirmed;
+  String? dateModified;
 
   Meal({
     required this.idMeal,
@@ -38,13 +59,10 @@ class Meal {
     List<String> measures = [];
 
     for (int i = 1; i <= 20; i++) {
-      if (json['strIngredient$i'] != null &&
-          json['strIngredient$i'].isNotEmpty) {
-        ingredients.add(json['strIngredient$i']);
-      }
-      if (json['strMeasure$i'] != null && json['strMeasure$i'].isNotEmpty) {
-        measures.add(json['strMeasure$i']);
-      }
+      String ingredient = json['strIngredient$i'] ?? '';
+      String measure = json['strMeasure$i'] ?? '';
+      if (ingredient.isNotEmpty) ingredients.add(ingredient);
+      if (measure.isNotEmpty) measures.add(measure);
     }
 
     return Meal(
@@ -65,16 +83,116 @@ class Meal {
       dateModified: json['dateModified'],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['idMeal'] = idMeal;
+    data['strMeal'] = this.strMeal;
+    data['strDrinkAlternate'] = this.strDrinkAlternate;
+    data['strCategory'] = this.strCategory;
+    data['strArea'] = this.strArea;
+    data['strInstructions'] = this.strInstructions;
+    data['strMealThumb'] = this.strMealThumb;
+    data['strTags'] = this.strTags;
+    data['strYoutube'] = this.strYoutube;
+    for (int i = 0; i < ingredients.length; i++) {
+      data['strIngredient${i + 1}'] = ingredients[i];
+      data['strMeasure${i + 1}'] = measures[i];
+    }
+    data['strSource'] = this.strSource;
+    data['strImageSource'] = this.strImageSource;
+    data['strCreativeCommonsConfirmed'] = this.strCreativeCommonsConfirmed;
+    data['dateModified'] = this.dateModified;
+    return data;
+  }
 }
 
-class MealsResponse {
-  final List<Meal> meals;
+class CategoryResponse {
+  List<Category> categories;
 
-  MealsResponse({required this.meals});
+  CategoryResponse({required this.categories});
 
-  factory MealsResponse.fromJson(Map<String, dynamic> json) {
-    var mealsJson = json['meals'] as List;
-    List<Meal> mealsList = mealsJson.map((i) => Meal.fromJson(i)).toList();
-    return MealsResponse(meals: mealsList);
+  factory CategoryResponse.fromJson(Map<String, dynamic> json) {
+    var list = json['categories'] as List;
+    List<Category> categoriesList =
+        list.map((i) => Category.fromJson(i)).toList();
+    return CategoryResponse(categories: categoriesList);
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'categories': categories.map((category) => category.toJson()).toList(),
+    };
+  }
+}
+
+class Category {
+  String idCategory;
+  String strCategory;
+  String strCategoryThumb;
+  String strCategoryDescription;
+
+  Category({
+    required this.idCategory,
+    required this.strCategory,
+    required this.strCategoryThumb,
+    required this.strCategoryDescription,
+  });
+
+  factory Category.fromJson(Map<String, dynamic> json) {
+    return Category(
+      idCategory: json['idCategory'],
+      strCategory: json['strCategory'],
+      strCategoryThumb: json['strCategoryThumb'],
+      strCategoryDescription: json['strCategoryDescription'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'idCategory': this.idCategory,
+      'strCategory': this.strCategory,
+      'strCategoryThumb': this.strCategoryThumb,
+      'strCategoryDescription': this.strCategoryDescription,
+    };
+  }
+}
+
+class ListResponse {
+  List<ListItem> items;
+
+  ListResponse({required this.items});
+
+  factory ListResponse.fromJson(Map<String, dynamic> json, String key) {
+    var list = json[key] as List;
+    List<ListItem> itemsList = list.map((i) => ListItem.fromJson(i)).toList();
+    return ListResponse(items: itemsList);
+  }
+
+  Map<String, dynamic> toJson(String key) {
+    return {
+      key: items.map((item) => item.toJson()).toList(),
+    };
+  }
+}
+
+class ListItem {
+  String id;
+  String name;
+
+  ListItem({required this.id, required this.name});
+
+  factory ListItem.fromJson(Map<String, dynamic> json) {
+    return ListItem(
+      id: json['id'],
+      name: json['name'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': this.id,
+      'name': this.name,
+    };
   }
 }

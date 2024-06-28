@@ -28,7 +28,7 @@ class RezeptKarte extends StatelessWidget {
           children: [
             IconButton(
               alignment: Alignment.topRight,
-              icon: Icon(Icons.close),
+              icon: const Icon(Icons.close),
               onPressed: () {
                 //close card
                 Navigator.of(context).pop();
@@ -128,7 +128,7 @@ class _CustomButtonState extends State<CustomButton> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(isConfirmed ? Icons.remove : Icons.add),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Text(isConfirmed ? widget.confirmationLabel : widget.initialLabel),
         ],
       ),

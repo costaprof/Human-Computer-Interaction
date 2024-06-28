@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
-
-import 'global_decoration.dart';
+import '../services/the_meal_db_endpoints.dart';
+import '../global_decoration.dart';
 
 class SearchBox extends StatefulWidget {
   final String hintText;
   final TextEditingController controller;
-  final Function(String value) onChanged;
+  final Function(List<dynamic> results) onSearchResults;
   final double boxWidth;
-  const SearchBox(
-      {super.key,
-      required this.hintText,
-      required this.controller,
-      required this.onChanged,
-      required this.boxWidth});
+
+  const SearchBox({
+    super.key,
+    required this.hintText,
+    required this.controller,
+    required this.onSearchResults,
+    required this.boxWidth,
+  });
 
   @override
   State<SearchBox> createState() => _SearchBoxState();
@@ -91,8 +93,21 @@ class _SearchBoxState extends State<SearchBox> {
               hintText: "Suche Rezept",
               hintStyle: TextStyle(color: Colors.grey),
             ),
-            onChanged: (val) {
-              widget.onChanged(val);
+            onChanged: (val) async {
+              print('Search term: $val');
+              if (val.isNotEmpty) {
+                try {
+                  final response = await MealApiService().searchMealByName(val);
+                  if (response != null && response['meals'] != null) {
+                    widget.onSearchResults(response['meals']);
+                  } else {
+                    widget.onSearchResults([]);
+                  }
+                } catch (error) {
+                  print('Error: $error');
+                  widget.onSearchResults([]);
+                }
+              }
             },
           ),
         ),

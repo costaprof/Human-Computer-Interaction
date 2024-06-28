@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/global_decoration.dart';
-import 'package:was_essen/search_box.dart';
+import 'package:was_essen/widgets/search_box.dart';
 import 'models/types.dart';
-import 'widgets/filter_recipe.dart';
 import 'widgets/filter_recipe.dart';
 
 class SearchReciepe extends StatefulWidget {
@@ -46,7 +45,8 @@ class _SearchReciepeState extends State<SearchReciepe> {
               SearchBox(
                   hintText: "",
                   controller: searchRecipeController,
-                  onChanged: filterRecieps,
+                  // onChanged: filterRecieps,
+                  onSearchResults: showResult,
                   boxWidth: MediaQuery.of(context).size.width / 1.1 - 55),
               filterBtnWidget()
             ],
@@ -144,6 +144,10 @@ class _SearchReciepeState extends State<SearchReciepe> {
     } else {
       resetData();
     }
+  }
+
+  void showResult(List<dynamic> results) {
+    print('Search results: $results');
   }
 
   void resetData() {
