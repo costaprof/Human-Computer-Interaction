@@ -1,26 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-import './models/types.dart';
-import './pages/einkaufsliste/einkaufsliste.dart';
-import 'pages/home_page.dart';
-import './pages/inventar.dart';
-import './pages/kochverlauf.dart';
-import './pages/meine_rezepte.dart';
-import './widgets/bottom_nav_bar.dart';
-import './DatenDb/datendb.dart';
-import 'search_reciep.dart';
-import 'global_vars.dart';
+import 'package:was_essen/einkaufsliste.dart';
+import 'package:was_essen/home_page.dart';
+import 'package:was_essen/inventory.dart';
+import 'package:was_essen/kochverlauf.dart';
+import 'package:was_essen/meine_rezepte.dart';
+import 'bottom_nav_bar.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => DatenDb(),
+      child: const WasSollIchEssen(),
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class WasSollIchEssen extends StatelessWidget {
+  const WasSollIchEssen({super.key});
+  hinzufugen(DatenDb datendb) async {
+    datendb.initialData();
+  }
 
   @override
   Widget build(BuildContext context) {
+    var datendb = context.watch<DatenDb>();
+    hinzufugen(datendb);
+    //insertInitialData(datendb);
+    //datendb.fetchAll();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Was soll ich essen?',
@@ -28,15 +34,13 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Was soll ich essen?'),
+      home: const MyHomePage(),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
+  const MyHomePage({super.key});
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
@@ -45,7 +49,7 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   int _selectedIndex = 0;
 
-  void _onIconSelected(int index) {
+  void _onItemSelected(int index) {
     setState(() {
       _selectedIndex = index;
       isSearchReciepPressed.value = false;
@@ -54,37 +58,46 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    var datendb = context.watch<DatenDb>();
+    // datendb.initialData();
     Widget body;
+    Text title;
     switch (_selectedIndex) {
       case 0:
         body = const HomePage();
+        title = const Text('Was soll ich essen?');
         break;
       case 1:
         body = const Center(child: Einkaufsliste());
+        title = const Text('Einkaufsliste');
         break;
       case 2:
         body = const Center(child: Inventar());
+        title = const Text('Inventar');
         break;
       case 3:
         body = const Center(child: KochVerlauf());
+        title = const Text('Kochverlauf');
         break;
       case 4:
         body = const Center(child: MeineRezepte());
+        title = const Text('Meine Rezepte');
         break;
       default:
         body = const HomePage();
+        title = const Text('Was soll ich essen?');
         break;
     }
 
     return Scaffold(
       appBar: AppBar(
-          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          title: isHomePage() ? titleAndSearchBtn(title.data!) : title),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(widget.title),
+      ),
       body: Center(
         child: body,
       ),
-      bottomNavigationBar: BottomNavBar(onItemSelected: _onIconSelected),
-
+      bottomNavigationBar: BottomNavBar(onItemSelected: _onItemSelected),
     );
   }
 

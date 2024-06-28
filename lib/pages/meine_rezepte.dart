@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/Zutat.dart';
 import 'package:was_essen/Rezept.dart';
-import 'package:image_picker/image_picker.dart';
+
 
 
 class MeineRezepte extends StatefulWidget {
@@ -15,12 +15,6 @@ class _MeineRezepteState extends State<MeineRezepte> {
   List<Map<String, dynamic>> _allrezepte = [];
   List<Map<String, dynamic>> _foundrezepte = [];
 
-  final _formKey = GlobalKey<FormState>();
-  String _name = '';
-  String _imagePath = '';
-  String _zutaten = '';
-  String _preparationSteps = '';
-  String _notizen = '';
   @override
   void initState() {
     super.initState();
@@ -106,83 +100,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
           ],)
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (BuildContext context) {
-              return AlertDialog(
-                title: Text('Add a new Rezept'),
-                content: Form(
-                  child: Column(
-                    children: <Widget>[
-                      TextFormField(
-                        decoration: InputDecoration(labelText: 'Name'),
-                        onSaved: (value) {
-                          _name = value ?? '';
-                        },
-                      ),
-                      ElevatedButton(
-                        onPressed: () async {
-                          final ImagePicker _picker = ImagePicker();
-                          final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-                          if (image != null) {
-                            _imagePath = image.path;
-                          }
-                        },
-                        child: Text('Upload Photo'),
-                      ),
-                      TextFormField(
-                        decoration: InputDecoration(labelText: 'Zutat Name'),
-                        onSaved: (value) {
-                          _zutaten = value ?? '';
-                        },
-                      ),
-                      TextFormField(
-                        decoration: InputDecoration(labelText: 'Preparation Steps'),
-                        onSaved: (value) {
-                          _preparationSteps = value ?? '';
-                        },
-                      ),
-                      TextFormField(
-                        decoration: InputDecoration(labelText: 'Notizen'),
-                        onSaved: (value) {
-                          _notizen = value ?? '';
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                actions: <Widget>[
-                  TextButton(
-                    child: Text('Cancel'),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                  TextButton(
-                      child: Text('Save'),
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          _formKey.currentState!.save();
-
-                          // Create a new Rezept object
-                          Rezept newRezept = Rezept(_imagePath, _name, _zutaten.split(',').map((zutat) => Zutat(zutat.trim(), 1, 'piece', true)).toList(), _preparationSteps, _notizen);
-                          setState(() {
-                            _allrezepte.add({
-                              'id': _allrezepte.length + 1,
-                              'name': newRezept.getName,
-                              'bewertung': 5, // You can change this as per your requirement
-                              'rezept': newRezept
-                            });
-                          });
-                        }
-                      }
-                  ) // Closing parenthesis for TextButton
-                ],
-              );
-            },
-          );
-        },
+        onPressed: () {},
         backgroundColor: Colors.blue[600],
         child: const Icon(Icons.add),
       ),
