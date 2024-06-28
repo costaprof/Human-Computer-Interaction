@@ -155,96 +155,98 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       appBar: AppBar(
         title: Text('Add a new Rezept'),
       ),
-      body: Center(
-        child: Column(
-          children: <Widget>[
-            ElevatedButton(
-              onPressed: pickImage,
-              child: Text('Pick Image'),
-            ),
-            if (_imageFile != null)
-              Image.file(_imageFile!),
-            Form(
-              key: _formKey,
-              child: Column(
-                children: <Widget>[
-                  TextFormField(
-                    controller: _nameController,
-                    decoration: InputDecoration(labelText: 'Name of Zutat'),
-                    onSaved: (value) {
-                      _name = value!;
-                    },
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return 'Please enter a name';
-                      }
-                      return null;
-                    },
-                  ),
-                  TextFormField(
-                    controller: _mengeController,
-                    decoration: InputDecoration(labelText: 'Amount (Menge)'),
-                    onSaved: (value) {
-                      _menge = double.parse(value!);
-                    },
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return 'Please enter an amount';
-                      }
-                      return null;
-                    },
-                  ),
-                  TextFormField(
-                    controller: _einheitController,
-                    decoration: InputDecoration(labelText: 'Unit (Einheit)'),
-                    onSaved: (value) {
-                      _einheit = value!;
-                    },
-                    validator: (value) {
-                      if (value!.isEmpty) {
-                        return 'Please enter a unit';
-                      }
-                      return null;
-                    },
-                  ),
-                  ElevatedButton(
-                    onPressed: addZutat,
-                    child: Text('Add Zutat'),
-                  ),
-                ],
+      body: SingleChildScrollView(
+        child: Center(
+          child: Column(
+            children: <Widget>[
+              ElevatedButton(
+                onPressed: pickImage,
+                child: Text('Pick Image'),
               ),
-            ),
-            Expanded(
-                child: SingleChildScrollView(
-                    scrollDirection: Axis.vertical,
-                    child: Card(
-                      margin: const EdgeInsets.all(8.0),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: DataTable(
-                          columns: const <DataColumn>[
-                            DataColumn(
-                              label: Text('Name'),
-                            ),
-                            DataColumn(
-                              label: Text('Menge'),
-                            ),
-                            DataColumn(
-                              label: Text('Einheit'),
-                            ),
-                          ],
-                          rows: _zutaten.map((zutat) => DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text(zutat.name)),
-                              DataCell(Text(zutat.menge.toString())),
-                              DataCell(Text(zutat.einheit)),
+              if (_imageFile != null)
+                Image.file(_imageFile!),
+              Form(
+                key: _formKey,
+                child: Column(
+                  children: <Widget>[
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: InputDecoration(labelText: 'Name of Zutat'),
+                      onSaved: (value) {
+                        _name = value!;
+                      },
+                      validator: (value) {
+                        if (value!.isEmpty) {
+                          return 'Please enter a name';
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField(
+                      controller: _mengeController,
+                      decoration: InputDecoration(labelText: 'Amount (Menge)'),
+                      onSaved: (value) {
+                        _menge = double.parse(value!);
+                      },
+                      validator: (value) {
+                        if (value!.isEmpty) {
+                          return 'Please enter an amount';
+                        }
+                        return null;
+                      },
+                    ),
+                    TextFormField(
+                      controller: _einheitController,
+                      decoration: InputDecoration(labelText: 'Unit (Einheit)'),
+                      onSaved: (value) {
+                        _einheit = value!;
+                      },
+                      validator: (value) {
+                        if (value!.isEmpty) {
+                          return 'Please enter a unit';
+                        }
+                        return null;
+                      },
+                    ),
+                    ElevatedButton(
+                      onPressed: addZutat,
+                      child: Text('Add Zutat'),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                  child: SingleChildScrollView(
+                      scrollDirection: Axis.vertical,
+                      child: Card(
+                        margin: const EdgeInsets.all(8.0),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: DataTable(
+                            columns: const <DataColumn>[
+                              DataColumn(
+                                label: Text('Name'),
+                              ),
+                              DataColumn(
+                                label: Text('Menge'),
+                              ),
+                              DataColumn(
+                                label: Text('Einheit'),
+                              ),
                             ],
-                          )).toList(),
+                            rows: _zutaten.map((zutat) => DataRow(
+                              cells: <DataCell>[
+                                DataCell(Text(zutat.name)),
+                                DataCell(Text(zutat.menge.toString())),
+                                DataCell(Text(zutat.einheit)),
+                              ],
+                            )).toList(),
+                          ),
                         ),
-                      ),
-                    )
-                )
-            )],
+                      )
+                  )
+              )],
+          ),
         ),
       ),
     );
