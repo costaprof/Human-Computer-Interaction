@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/Zutat.dart';
 import 'package:was_essen/Rezept.dart';
-import 'package:image_picker/image_picker.dart';
-
+import 'package:file_picker/file_picker.dart';
+import 'dart:io';
 
 class MeineRezepte extends StatefulWidget {
   const MeineRezepte({Key? key}) : super(key: key);
@@ -125,6 +125,20 @@ class AddRezeptScreen extends StatefulWidget {
 }
 
 class _AddRezeptScreenState extends State<AddRezeptScreen> {
+  File? _imageFile;
+
+  Future pickImage() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+    );
+
+    if (result != null) {
+      setState(() {
+        _imageFile = File(result.files.single.path!);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -132,7 +146,16 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         title: Text('Add a new Rezept'),
       ),
       body: Center(
-        child: Text('Add your form here'),
+        child: Column(
+          children: <Widget>[
+            ElevatedButton(
+              onPressed: pickImage,
+              child: Text('Pick Image'),
+            ),
+            if (_imageFile != null)
+              Image.file(_imageFile!),
+          ],
+        ),
       ),
     );
   }
