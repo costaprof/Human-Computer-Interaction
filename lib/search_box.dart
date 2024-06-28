@@ -63,18 +63,7 @@ class _SearchBoxState extends State<SearchBox> {
               color: Colors.blue,
             ),
           ),
-          Padding(
-              padding: const EdgeInsets.only(top: 4.0),
-              child: Row(
-                children: [
-                  searchTextField(),
-                  const Icon(
-                    Icons.tune_outlined,
-                    size: 20,
-                    color: Colors.blue,
-                  ),
-                ],
-              )),
+          searchTextField(),
         ],
       ),
     );

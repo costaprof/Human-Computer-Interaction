@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:was_essen/global_decoration.dart';
 import 'package:was_essen/search_box.dart';
 import 'models/types.dart';
+import 'widgets/filter_recipe.dart';
 
 class SearchReciepe extends StatefulWidget {
   final List<Recipe> reciepeList;
@@ -36,11 +37,20 @@ class _SearchReciepeState extends State<SearchReciepe> {
         const SizedBox(
           height: 10,
         ),
-        SearchBox(
-            hintText: "",
-            controller: searchRecipeController,
-            onChanged: filterRecieps,
-            boxWidth: MediaQuery.of(context).size.width / 1.1),
+        SizedBox(
+          width: MediaQuery.of(context).size.width/1.1,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              SearchBox(
+                  hintText: "",
+                  controller: searchRecipeController,
+                  onChanged: filterRecieps,
+                  boxWidth: MediaQuery.of(context).size.width / 1.1-55),
+              filterBtnWidget()
+            ],
+          ),
+        ),
         const SizedBox(
           height: 10,
         ),
@@ -49,6 +59,27 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
         Expanded(child: recieListWidget())
       ],
+    );
+  }
+
+  //--FILTER Button Widget
+  Widget filterBtnWidget() {
+    return GestureDetector(
+      onTap: () {
+        //When I click on button open a Bottom Menu
+        openFilterMenu();
+      },
+      child: Container(
+        height: 50,
+        width: 50,
+        decoration: getBoxDeco(8, Colors.grey),
+        child: const Center(
+          child: Icon(
+            Icons.tune_outlined,
+            color: Colors.red,
+          ),
+        ),
+      ),
     );
   }
 
@@ -120,5 +151,15 @@ class _SearchReciepeState extends State<SearchReciepe> {
       currentListReciep = widget.reciepeList;
       currentListLength.value = currentListReciep.length;
     });
+  }
+
+  //--open filter function
+  void openFilterMenu() {
+    showModalBottomSheet(
+        backgroundColor: Colors.transparent,
+        context: context,
+        builder: (context) {
+          return FilterWidget(reciepeList: currentListReciep);
+        });
   }
 }
