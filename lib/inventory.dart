@@ -5,6 +5,6 @@ class Inventar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text("hallo inventar");
+    return const SingleChildScrollView(child: Text("hallo Inventar!"));
   }
 }
