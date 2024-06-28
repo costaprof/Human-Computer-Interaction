@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/global_decoration.dart';
-import '../models/types.dart';
+import '../../models/types.dart';
 
 //FIlterOption Class To Use for My Filters List and Have Value to check if an Option is Selected or not
 class FilterOption {

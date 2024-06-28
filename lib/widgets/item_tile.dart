@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:styled_widget/styled_widget.dart';
-import '../../models/zutat.dart';
+import '../../../models/zutat.dart';
 
 class ItemTile extends StatelessWidget {
   final Zutat item;

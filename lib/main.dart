@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:was_essen/einkaufsliste.dart';
-import 'package:was_essen/home_page.dart';
-import 'package:was_essen/inventory.dart';
-import 'package:was_essen/kochverlauf.dart';
-import 'package:was_essen/meine_rezepte.dart';
-import 'bottom_nav_bar.dart';
+import 'package:provider/provider.dart';
+
+import './models/types.dart';
+import './pages/einkaufsliste/einkaufsliste.dart';
+import 'pages/home_page.dart';
+import './pages/inventar.dart';
+import './pages/kochverlauf.dart';
+import './pages/meine_rezepte.dart';
+import './widgets/bottom_nav_bar.dart';
+import './DatenDb/datendb.dart';
+import 'search_reciep.dart';
+import 'global_vars.dart';
 
 void main() {
   runApp(
