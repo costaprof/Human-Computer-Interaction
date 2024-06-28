@@ -118,8 +118,6 @@ class _FilterWidgetState extends State<FilterWidget> {
       item.isSelected = value;
     });
 
-
-
     if (item.isSelected!) {
       selectedOptionsList.add(item);
     } else {

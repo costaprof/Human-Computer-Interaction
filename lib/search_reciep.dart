@@ -3,6 +3,7 @@ import 'package:was_essen/global_decoration.dart';
 import 'package:was_essen/search_box.dart';
 import 'models/types.dart';
 import 'widgets/filter_recipe.dart';
+import 'widgets/filter_recipe.dart';
 
 class SearchReciepe extends StatefulWidget {
   final List<Recipe> reciepeList;
@@ -38,7 +39,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
           height: 10,
         ),
         SizedBox(
-          width: MediaQuery.of(context).size.width/1.1,
+          width: MediaQuery.of(context).size.width / 1.1,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -46,7 +47,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
                   hintText: "",
                   controller: searchRecipeController,
                   onChanged: filterRecieps,
-                  boxWidth: MediaQuery.of(context).size.width / 1.1-55),
+                  boxWidth: MediaQuery.of(context).size.width / 1.1 - 55),
               filterBtnWidget()
             ],
           ),
@@ -76,7 +77,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
         child: const Center(
           child: Icon(
             Icons.tune_outlined,
-            color: Colors.red,
+            color: Colors.black,
           ),
         ),
       ),
@@ -109,7 +110,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
     return Column(
       children: [
         Container(
-          decoration: getBoxDeco(8, const Color(0xFF90E9DF)),
+          decoration: getBoxDeco(8, const Color.fromARGB(95, 216, 216, 216)),
           height: 100,
           width: MediaQuery.of(context).size.width / 1.1,
           child: Column(
