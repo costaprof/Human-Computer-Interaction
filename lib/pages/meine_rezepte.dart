@@ -14,7 +14,7 @@ class MeineRezepte extends StatefulWidget {
 class _MeineRezepteState extends State<MeineRezepte> {
   List<Map<String, dynamic>> _allrezepte = [];
   List<Map<String, dynamic>> _foundrezepte = [];
-  
+
   @override
   void initState() {
     super.initState();
@@ -100,15 +100,15 @@ class _MeineRezepteState extends State<MeineRezepte> {
           ],)
       ),
       floatingActionButton: FloatingActionButton(
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => AddRezeptScreen()),
-    );
-  },
-  backgroundColor: Colors.blue[600],
-  child: const Icon(Icons.add),
-),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => AddRezeptScreen()),
+          );
+        },
+        backgroundColor: Colors.blue[600],
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
@@ -142,9 +142,9 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       _formKey.currentState!.save();
       setState(() {
         _zutaten.add(Zutat(_name, _menge, _einheit, true));
-        _name = '';
-        _menge = 0.0;
-        _einheit = '';
+        _nameController.clear();
+        _mengeController.clear();
+        _einheitController.clear();
       });
     }
   }
@@ -169,6 +169,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
               child: Column(
                 children: <Widget>[
                   TextFormField(
+                    controller: _nameController,
                     decoration: InputDecoration(labelText: 'Name of Zutat'),
                     onSaved: (value) {
                       _name = value!;
@@ -181,6 +182,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     },
                   ),
                   TextFormField(
+                    controller: _mengeController,
                     decoration: InputDecoration(labelText: 'Amount (Menge)'),
                     onSaved: (value) {
                       _menge = double.parse(value!);
@@ -193,6 +195,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     },
                   ),
                   TextFormField(
+                    controller: _einheitController,
                     decoration: InputDecoration(labelText: 'Unit (Einheit)'),
                     onSaved: (value) {
                       _einheit = value!;
@@ -212,17 +215,37 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
               ),
             ),
             Expanded(
-              child: ListView.builder(
-                itemCount: _zutaten.length,
-                itemBuilder: (context, index) => ListTile(
-                  title: Text(_zutaten[index].name),
-                  subtitle: Text('${_zutaten[index].menge} ${_zutaten[index].einheit}'),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.vertical,
+                child: DataTable(
+                  columns: const <DataColumn>[
+                    DataColumn(
+                      label: Text('Name'),
+                    ),
+                    DataColumn(
+                      label: Text('Menge'),
+                    ),
+                    DataColumn(
+                      label: Text('Einheit'),
+                    ),
+                  ],
+                  rows: _zutaten.map((zutat) => DataRow(
+                    cells: <DataCell>[
+                      DataCell(Text(zutat.name)),
+                      DataCell(Text(zutat.menge.toString())),
+                      DataCell(Text(zutat.einheit)),
+                    ],
+                  )).toList(),
                 ),
               ),
-            ),
-          ],
+            )],
         ),
       ),
     );
+
   }
 }
+
+final _nameController = TextEditingController();
+final _mengeController = TextEditingController();
+final _einheitController = TextEditingController();
