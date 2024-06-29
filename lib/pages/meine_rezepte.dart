@@ -169,44 +169,53 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                 key: _formKey,
                 child: Column(
                   children: <Widget>[
-                    TextFormField(
-                      controller: _nameController,
-                      decoration: InputDecoration(labelText: 'Zutat'),
-                      onSaved: (value) {
-                        _name = value!;
-                      },
-                      validator: (value) {
-                        if (value!.isEmpty) {
-                          return 'Please enter a name';
-                        }
-                        return null;
-                      },
+                    Container(
+                      padding: EdgeInsets.all(10.0),
+                      child: TextFormField(
+                        controller: _nameController,
+                        decoration: InputDecoration(labelText: 'Zutat'),
+                        onSaved: (value) {
+                          _name = value!;
+                        },
+                        validator: (value) {
+                          if (value!.isEmpty) {
+                            return 'Please enter a name';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
-                    TextFormField(
-                      controller: _mengeController,
-                      decoration: InputDecoration(labelText: 'Amount'),
-                      onSaved: (value) {
-                        _menge = double.parse(value!);
-                      },
-                      validator: (value) {
-                        if (value!.isEmpty) {
-                          return 'Please enter an amount';
-                        }
-                        return null;
-                      },
+                    Container(
+                      padding: EdgeInsets.all(10.0),
+                      child: TextFormField(
+                        controller: _mengeController,
+                        decoration: InputDecoration(labelText: 'Amount'),
+                        onSaved: (value) {
+                          _menge = double.parse(value!);
+                        },
+                        validator: (value) {
+                          if (value!.isEmpty) {
+                            return 'Please enter an amount';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
-                    TextFormField(
-                      controller: _einheitController,
-                      decoration: InputDecoration(labelText: 'Unit'),
-                      onSaved: (value) {
-                        _einheit = value!;
-                      },
-                      validator: (value) {
-                        if (value!.isEmpty) {
-                          return 'Please enter a unit';
-                        }
-                        return null;
-                      },
+                    Container(
+                      padding: EdgeInsets.all(10.0),
+                      child: TextFormField(
+                        controller: _einheitController,
+                        decoration: InputDecoration(labelText: 'Unit'),
+                        onSaved: (value) {
+                          _einheit = value!;
+                        },
+                        validator: (value) {
+                          if (value!.isEmpty) {
+                            return 'Please enter a unit';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
                     ElevatedButton(
                       onPressed: addZutat,
@@ -228,10 +237,10 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                             label: Text('Name'),
                           ),
                           DataColumn(
-                            label: Text('Menge'),
+                            label: Text('Amount'),
                           ),
                           DataColumn(
-                            label: Text('Einheit'),
+                            label: Text('Unit'),
                           ),
                         ],
                         rows: _zutaten.map((zutat) => DataRow(
