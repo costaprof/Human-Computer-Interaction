@@ -161,7 +161,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
             children: <Widget>[
               ElevatedButton(
                 onPressed: pickImage,
-                child: Text('Pick Image'),
+                child: Text('Upload Image'),
               ),
               if (_imageFile != null)
                 Image.file(_imageFile!),
@@ -171,7 +171,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                   children: <Widget>[
                     TextFormField(
                       controller: _nameController,
-                      decoration: InputDecoration(labelText: 'Name of Zutat'),
+                      decoration: InputDecoration(labelText: 'Zutat'),
                       onSaved: (value) {
                         _name = value!;
                       },
@@ -184,7 +184,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     ),
                     TextFormField(
                       controller: _mengeController,
-                      decoration: InputDecoration(labelText: 'Amount (Menge)'),
+                      decoration: InputDecoration(labelText: 'Amount'),
                       onSaved: (value) {
                         _menge = double.parse(value!);
                       },
@@ -197,7 +197,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     ),
                     TextFormField(
                       controller: _einheitController,
-                      decoration: InputDecoration(labelText: 'Unit (Einheit)'),
+                      decoration: InputDecoration(labelText: 'Unit'),
                       onSaved: (value) {
                         _einheit = value!;
                       },
@@ -215,37 +215,37 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                   ],
                 ),
               ),
-              Expanded(
-                  child: SingleChildScrollView(
-                      scrollDirection: Axis.vertical,
-                      child: Card(
-                        margin: const EdgeInsets.all(8.0),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: DataTable(
-                            columns: const <DataColumn>[
-                              DataColumn(
-                                label: Text('Name'),
-                              ),
-                              DataColumn(
-                                label: Text('Menge'),
-                              ),
-                              DataColumn(
-                                label: Text('Einheit'),
-                              ),
-                            ],
-                            rows: _zutaten.map((zutat) => DataRow(
-                              cells: <DataCell>[
-                                DataCell(Text(zutat.name)),
-                                DataCell(Text(zutat.menge.toString())),
-                                DataCell(Text(zutat.einheit)),
-                              ],
-                            )).toList(),
+
+              SingleChildScrollView(
+                  scrollDirection: Axis.vertical,
+                  child: Card(
+                    margin: const EdgeInsets.all(8.0),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: DataTable(
+                        columns: const <DataColumn>[
+                          DataColumn(
+                            label: Text('Name'),
                           ),
-                        ),
-                      )
+                          DataColumn(
+                            label: Text('Menge'),
+                          ),
+                          DataColumn(
+                            label: Text('Einheit'),
+                          ),
+                        ],
+                        rows: _zutaten.map((zutat) => DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text(zutat.name)),
+                            DataCell(Text(zutat.menge.toString())),
+                            DataCell(Text(zutat.einheit)),
+                          ],
+                        )).toList(),
+                      ),
+                    ),
                   )
-              )],
+              )
+            ],
           ),
         ),
       ),
