@@ -23,13 +23,13 @@ class InventarList extends StatefulWidget {
 
 class InventarState extends State<InventarList> {
   List<Zutat> inventoryItems = [
-    Zutat(name: 'Milch', erledigt: false, anzahl: 2, einheit: 'liter'),
-    Zutat(name: 'Brot', erledigt: false, anzahl: 0),
-    Zutat(name: 'Eier', erledigt: false, anzahl: 0),
-    Zutat(name: 'Käse', erledigt: true, anzahl: 0),
-    Zutat(name: 'Butter', erledigt: true, anzahl: 0),
-    Zutat(name: 'Apfel', erledigt: false, anzahl: 0),
-    Zutat(name: 'Bananen', erledigt: false, anzahl: 0),
+    Zutat(name: 'Milch', erledigt: false, menge: 2, einheit: 'liter'),
+    Zutat(name: 'Brot', erledigt: false, menge: 0),
+    Zutat(name: 'Eier', erledigt: false, menge: 0),
+    Zutat(name: 'Käse', erledigt: true, menge: 0),
+    Zutat(name: 'Butter', erledigt: true, menge: 0),
+    Zutat(name: 'Apfel', erledigt: false, menge: 0),
+    Zutat(name: 'Bananen', erledigt: false, menge: 0),
   ];
 
   void _removeItem(Zutat item) {
@@ -41,7 +41,7 @@ class InventarState extends State<InventarList> {
   void _updateItem(Zutat updatedItem, bool? erledigt) {
     setState(() {
       int index =
-      inventoryItems.indexWhere((item) => item.name == updatedItem.name);
+          inventoryItems.indexWhere((item) => item.name == updatedItem.name);
       if (index != -1) {
         inventoryItems[index].erledigt =
             erledigt ?? inventoryItems[index].erledigt;
@@ -60,9 +60,9 @@ class InventarState extends State<InventarList> {
       context: context,
       builder: (BuildContext bc) {
         return ZutatHinzufuegenBottomSheet(
-          onAddItem: (String name, int anzahl) {
+          onAddItem: (String name, int menge) {
             _addItem(
-                Zutat(name: name, erledigt: false, anzahl: anzahl.toDouble()));
+                Zutat(name: name, erledigt: false, menge: menge.toDouble()));
           },
         );
       },

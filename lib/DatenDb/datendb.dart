@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:was_essen/DatenDb/database_service.dart';
-import 'package:was_essen/model/rezept.dart';
+import 'package:was_essen/models/rezept.dart';
 import 'package:flutter/services.dart';
 
 class DatenDb extends ChangeNotifier {

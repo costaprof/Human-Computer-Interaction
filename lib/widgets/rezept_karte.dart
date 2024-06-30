@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:styled_widget/styled_widget.dart';
-import '../model/rezept.dart';
+import '../models/rezept.dart';
 import 'dart:typed_data';
+
+Uint8List placeholderImg = Uint8List(5);
 
 class RezeptKarte extends StatelessWidget {
   final Rezept rezept;
@@ -35,10 +37,11 @@ class RezeptKarte extends StatelessWidget {
               },
             ),
             Center(
-              child: rezept.image is Uint8List
-                  ? Image.memory(rezept.image, height: 200, fit: BoxFit.cover)
+              child: rezept.imagePath is Uint8List
+                  ? Image.memory(placeholderImg, height: 200, fit: BoxFit.cover)
                       .center()
-                  : Image.network(rezept.image, height: 200, fit: BoxFit.cover)
+                  : Image.network(rezept.imagePath,
+                          height: 200, fit: BoxFit.cover)
                       .center(),
             ),
             const SizedBox(height: 16.0),
