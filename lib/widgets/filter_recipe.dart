@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/global_decoration.dart';
-import '../models/types.dart';
+import '../../models/types.dart';
 
 //FIlterOption Class To Use for My Filters List and Have Value to check if an Option is Selected or not
 class FilterOption {
@@ -42,7 +42,7 @@ class _FilterWidgetState extends State<FilterWidget> {
               const SizedBox(
                 height: 10,
               ),
-              Text(
+              const Text(
                 "Filter List",
                 style: TextStyle(color: Colors.black, fontSize: 25),
               ),
@@ -69,7 +69,7 @@ class _FilterWidgetState extends State<FilterWidget> {
         height: 50,
         width: MediaQuery.of(context).size.width / 1.1,
         decoration: getBoxDeco(8, Colors.white),
-        child: Center(
+        child: const Center(
           child: Text(
             "Apply Filters",
             style: TextStyle(color: Colors.black, fontSize: 20),

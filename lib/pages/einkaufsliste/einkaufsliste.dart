@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:styled_widget/styled_widget.dart';
 import 'package:was_essen/widgets/item_tile.dart';
+
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import '../../models/zutat.dart';
@@ -15,28 +15,28 @@ class Einkaufsliste extends StatelessWidget {
 }
 
 List<Zutat> mockShoppingItems = [
-  Zutat(name: 'Milch', erledigt: false, anzahl: 2, einheit: 'liter'),
-  Zutat(name: 'Brot', erledigt: false, anzahl: 0),
-  Zutat(name: 'Eier', erledigt: false, anzahl: 0),
+  Zutat(name: 'Milch', erledigt: false, menge: 2, einheit: 'liter'),
+  Zutat(name: 'Brot', erledigt: false, menge: 0),
+  Zutat(name: 'Eier', erledigt: false, menge: 0),
   Zutat(
     name: 'Käse',
     erledigt: true,
-    anzahl: 0,
+    menge: 0,
   ),
   Zutat(
     name: 'Butter',
     erledigt: true,
-    anzahl: 0,
+    menge: 0,
   ),
   Zutat(
     name: 'Apfel',
     erledigt: false,
-    anzahl: 0,
+    menge: 0,
   ),
   Zutat(
     name: 'Bananen',
     erledigt: false,
-    anzahl: 0,
+    menge: 0,
   ),
 ];
 
@@ -138,7 +138,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
           onAddItem: (title, value) {
             setState(() {
               Zutat newItem =
-                  Zutat(name: title, anzahl: value.toDouble(), erledigt: false);
+                  Zutat(name: title, menge: value.toDouble(), erledigt: false);
               mockShoppingItems.add(newItem);
               pendingItems.add(newItem);
               _pendingListKey.currentState?.insertItem(pendingItems.length - 1);

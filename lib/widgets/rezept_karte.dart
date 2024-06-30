@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:styled_widget/styled_widget.dart';
-import '../DatenDb/model/rezept.dart'; // Update the path accordingly
+import '../models/rezept.dart';
 import 'dart:typed_data';
+
+Uint8List placeholderImg = Uint8List(5);
 
 class RezeptKarte extends StatelessWidget {
   final Rezept rezept;
@@ -28,17 +30,18 @@ class RezeptKarte extends StatelessWidget {
           children: [
             IconButton(
               alignment: Alignment.topRight,
-              icon: Icon(Icons.close),
+              icon: const Icon(Icons.close),
               onPressed: () {
                 //close card
                 Navigator.of(context).pop();
               },
             ),
             Center(
-              child: rezept.image is Uint8List
-                  ? Image.memory(rezept.image, height: 200, fit: BoxFit.cover)
+              child: rezept.imagePath is Uint8List
+                  ? Image.memory(placeholderImg, height: 200, fit: BoxFit.cover)
                       .center()
-                  : Image.network(rezept.image, height: 200, fit: BoxFit.cover)
+                  : Image.network(rezept.imagePath,
+                          height: 200, fit: BoxFit.cover)
                       .center(),
             ),
             const SizedBox(height: 16.0),
@@ -128,7 +131,7 @@ class _CustomButtonState extends State<CustomButton> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(isConfirmed ? Icons.remove : Icons.add),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Text(isConfirmed ? widget.confirmationLabel : widget.initialLabel),
         ],
       ),

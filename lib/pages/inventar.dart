@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart'; // Import the package
-import 'package:styled_widget/styled_widget.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import '../../models/zutat.dart';
@@ -23,13 +22,13 @@ class InventarList extends StatefulWidget {
 
 class InventarState extends State<InventarList> {
   List<Zutat> inventoryItems = [
-    Zutat(name: 'Milch', erledigt: false, anzahl: 2, einheit: 'liter'),
-    Zutat(name: 'Brot', erledigt: false, anzahl: 0),
-    Zutat(name: 'Eier', erledigt: false, anzahl: 0),
-    Zutat(name: 'Käse', erledigt: true, anzahl: 0),
-    Zutat(name: 'Butter', erledigt: true, anzahl: 0),
-    Zutat(name: 'Apfel', erledigt: false, anzahl: 0),
-    Zutat(name: 'Bananen', erledigt: false, anzahl: 0),
+    Zutat(name: 'Milch', erledigt: false, menge: 2, einheit: 'liter'),
+    Zutat(name: 'Brot', erledigt: false, menge: 0),
+    Zutat(name: 'Eier', erledigt: false, menge: 0),
+    Zutat(name: 'Käse', erledigt: true, menge: 0),
+    Zutat(name: 'Butter', erledigt: true, menge: 0),
+    Zutat(name: 'Apfel', erledigt: false, menge: 0),
+    Zutat(name: 'Bananen', erledigt: false, menge: 0),
   ];
 
   void _removeItem(Zutat item) {
@@ -60,9 +59,9 @@ class InventarState extends State<InventarList> {
       context: context,
       builder: (BuildContext bc) {
         return ZutatHinzufuegenBottomSheet(
-          onAddItem: (String name, int anzahl) {
+          onAddItem: (String name, int menge) {
             _addItem(
-                Zutat(name: name, erledigt: false, anzahl: anzahl.toDouble()));
+                Zutat(name: name, erledigt: false, menge: menge.toDouble()));
           },
         );
       },

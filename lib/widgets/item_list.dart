@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/widgets/item_tile.dart';
-import '../../models/zutat.dart';
+import '../../../models/zutat.dart';
 
 class ItemList extends StatefulWidget {
   final List<Zutat> items;
