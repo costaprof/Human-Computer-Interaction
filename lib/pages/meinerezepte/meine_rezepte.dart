@@ -63,12 +63,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
     _allrezepte = [
       {'id': 1, 'name': burger.getName, 'bewertung': 5, 'rezept': burger},
       {'id': 2, 'name': pizza.getName, 'bewertung': 4, 'rezept': pizza},
-      {
-        'id': 3,
-        'name': chickenCurry.getName,
-        'bewertung': 3,
-        'rezept': chickenCurry
-      },
+      {'id': 3, 'name': chickenCurry.getName, 'bewertung': 3, 'rezept': chickenCurry},
     ];
 
     _foundrezepte = _allrezepte;
