@@ -21,21 +21,21 @@ class _MeineRezepteState extends State<MeineRezepte> {
     // Define Zutat objects for each ingredient
     Zutat bun = Zutat(name: 'Bun', menge: 2, einheit: 'pieces', erledigt: true);
     Zutat beef =
-        Zutat(name: 'Beef', menge: 1, einheit: 'piece', erledigt: true);
+    Zutat(name: 'Beef', menge: 1, einheit: 'piece', erledigt: true);
     Zutat cheese =
-        Zutat(name: 'Cheese', menge: 1, einheit: 'slice', erledigt: true);
+    Zutat(name: 'Cheese', menge: 1, einheit: 'slice', erledigt: true);
 
     Zutat dough =
-        Zutat(name: 'Dough', menge: 1, einheit: 'piece', erledigt: true);
+    Zutat(name: 'Dough', menge: 1, einheit: 'piece', erledigt: true);
     Zutat tomatoSauce =
-        Zutat(name: 'Tomato Sauce', menge: 1, einheit: 'cup', erledigt: true);
+    Zutat(name: 'Tomato Sauce', menge: 1, einheit: 'cup', erledigt: true);
     Zutat mozzarella =
-        Zutat(name: 'Mozzarella', menge: 1, einheit: 'cup', erledigt: true);
+    Zutat(name: 'Mozzarella', menge: 1, einheit: 'cup', erledigt: true);
 
     Zutat chicken =
-        Zutat(name: 'Chicken', menge: 1, einheit: 'piece', erledigt: true);
+    Zutat(name: 'Chicken', menge: 1, einheit: 'piece', erledigt: true);
     Zutat curryPowder =
-        Zutat(name: 'Curry Powder', menge: 1, einheit: 'tbsp', erledigt: true);
+    Zutat(name: 'Curry Powder', menge: 1, einheit: 'tbsp', erledigt: true);
     Zutat rice = Zutat(name: 'Rice', menge: 1, einheit: 'cup', erledigt: true);
 
     // Define Rezept objects for each recipe
@@ -50,7 +50,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
         name: 'Pizza',
         zutaten: [dough, tomatoSauce, mozzarella],
         zubereitung:
-            'Spread the sauce on the dough and sprinkle with cheese. Bake until golden.',
+        'Spread the sauce on the dough and sprinkle with cheese. Bake until golden.',
         notizen: 'Add your favorite toppings.');
     Rezept chickenCurry = Rezept(
         imagePath: 'assets/chicken_curry.png',
@@ -81,9 +81,9 @@ class _MeineRezepteState extends State<MeineRezepte> {
     } else {
       results = _allrezepte
           .where((rezept) => rezept['name']
-              .toString()
-              .toLowerCase()
-              .contains(enteredKeyword.toLowerCase()))
+          .toString()
+          .toLowerCase()
+          .contains(enteredKeyword.toLowerCase()))
           .toList();
     }
     setState(() {
@@ -122,7 +122,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
                       subtitle: Text(
                         _foundrezepte[index]['bewertung'].toString(),
                         style:
-                            const TextStyle(fontSize: 24, color: Colors.white),
+                        const TextStyle(fontSize: 24, color: Colors.white),
                       ),
                       trailing: const Icon(Icons.more_vert),
                       onTap: () {},

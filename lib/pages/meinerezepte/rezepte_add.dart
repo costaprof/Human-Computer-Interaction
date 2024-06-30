@@ -199,14 +199,6 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           if (parsedValue != null) {
                             _menge = parsedValue;
                             print('Saved value: $_menge'); // Add this line
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                    'Invalid input: Please enter a valid number'),
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
                           }
                         },
                         validator: (value) {
