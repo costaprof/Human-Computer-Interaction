@@ -298,7 +298,28 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                       ),
                     ),
                   )
-              )
+              ),
+              Container(
+                width: 450.0, // Set the width of the Container
+                padding: EdgeInsets.all(10.0),
+                child: TextFormField(
+                  maxLines: null,
+                  keyboardType: TextInputType.multiline,
+                  decoration: InputDecoration(
+                    labelText: 'Zubereitung',
+                    border: OutlineInputBorder(), // Add a border to the input field
+                  ),
+                  onSaved: (value) {
+                    // Save the value to the Zubereitung attribute of the Rezept
+                  },
+                  validator: (value) {
+                    if (value!.isEmpty) {
+                      return 'Please enter a Zubereitung';
+                    }
+                    return null;
+                  },
+                ),
+              ),
             ],
           ),
         ),
@@ -311,4 +332,3 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
 final _nameController = TextEditingController();
 final _mengeController = TextEditingController();
 final _einheitController = TextEditingController();
-
