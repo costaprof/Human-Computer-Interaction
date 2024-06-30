@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:was_essen/Zutat.dart';
 import 'package:was_essen/Rezept.dart';
@@ -35,15 +34,35 @@ class _MeineRezepteState extends State<MeineRezepte> {
     Zutat rice = Zutat('Rice', 1, 'cup', true);
 
     // Define Rezept objects for each recipe
-    Rezept burger = Rezept('assets/burger.png', 'Burger', [bun, beef, cheese], 'Cook the beef and put it between the buns with cheese.', 'Delicious with ketchup.');
-    Rezept pizza = Rezept('assets/pizza.png', 'Pizza', [dough, tomatoSauce, mozzarella], 'Spread the sauce on the dough and sprinkle with cheese. Bake until golden.', 'Add your favorite toppings.');
-    Rezept chickenCurry = Rezept('assets/chicken_curry.png', 'Chicken Curry', [chicken, curryPowder, rice], 'Cook the chicken with curry powder and serve with rice.', 'Spicy and flavorful.');
+    Rezept burger = Rezept(
+        'assets/burger.png',
+        'Burger',
+        [bun, beef, cheese],
+        'Cook the beef and put it between the buns with cheese.',
+        'Delicious with ketchup.');
+    Rezept pizza = Rezept(
+        'assets/pizza.png',
+        'Pizza',
+        [dough, tomatoSauce, mozzarella],
+        'Spread the sauce on the dough and sprinkle with cheese. Bake until golden.',
+        'Add your favorite toppings.');
+    Rezept chickenCurry = Rezept(
+        'assets/chicken_curry.png',
+        'Chicken Curry',
+        [chicken, curryPowder, rice],
+        'Cook the chicken with curry powder and serve with rice.',
+        'Spicy and flavorful.');
 
     // Add the Rezept objects to the _allrezepte list
     _allrezepte = [
       {'id': 1, 'name': burger.getName, 'bewertung': 5, 'rezept': burger},
       {'id': 2, 'name': pizza.getName, 'bewertung': 4, 'rezept': pizza},
-      {'id': 3, 'name': chickenCurry.getName, 'bewertung': 3, 'rezept': chickenCurry},
+      {
+        'id': 3,
+        'name': chickenCurry.getName,
+        'bewertung': 3,
+        'rezept': chickenCurry
+      },
     ];
 
     _foundrezepte = _allrezepte;
@@ -55,52 +74,58 @@ class _MeineRezepteState extends State<MeineRezepte> {
       results = _allrezepte;
     } else {
       results = _allrezepte
-          .where((rezept) =>
-          rezept['name'].toString().toLowerCase().contains(enteredKeyword.toLowerCase()))
+          .where((rezept) => rezept['name']
+              .toString()
+              .toLowerCase()
+              .contains(enteredKeyword.toLowerCase()))
           .toList();
     }
     setState(() {
       _foundrezepte = results;
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Padding(
           padding: const EdgeInsets.all(10.0),
-          child: Column(children: [
-            const SizedBox(height: 20),
-            TextField(
-              onChanged: (value) => _runFilter(value),
-              decoration: InputDecoration(
-                  labelText: 'Search', suffixIcon: Icon(Icons.search)
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+              TextField(
+                onChanged: (value) => _runFilter(value),
+                decoration: InputDecoration(
+                    labelText: 'Search', suffixIcon: Icon(Icons.search)),
               ),
-            ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: _foundrezepte.length,
-                itemBuilder: (context, index) => Card(
-                  key: ValueKey(_foundrezepte[index]['id']),
-                  color: Colors.blue[600],
-                  elevation: 4,
-                  margin: const EdgeInsets.symmetric(vertical: 10),
-                  child: ListTile(
-                    leading: Image(image: AssetImage(_foundrezepte[index]['rezept'].getImagePath)), // Use AssetImage here
-                    title: Text(_foundrezepte[index]['name'],
-                        style: const TextStyle(fontSize: 24, color: Colors.white)
+              Expanded(
+                child: ListView.builder(
+                  itemCount: _foundrezepte.length,
+                  itemBuilder: (context, index) => Card(
+                    key: ValueKey(_foundrezepte[index]['id']),
+                    color: Colors.blue[600],
+                    elevation: 4,
+                    margin: const EdgeInsets.symmetric(vertical: 10),
+                    child: ListTile(
+                      leading: Image(
+                          image: AssetImage(_foundrezepte[index]['rezept']
+                              .getImagePath)), // Use AssetImage here
+                      title: Text(_foundrezepte[index]['name'],
+                          style: const TextStyle(
+                              fontSize: 24, color: Colors.white)),
+                      subtitle: Text(
+                        _foundrezepte[index]['bewertung'].toString(),
+                        style:
+                            const TextStyle(fontSize: 24, color: Colors.white),
+                      ),
+                      trailing: const Icon(Icons.more_vert),
+                      onTap: () {},
                     ),
-                    subtitle: Text(
-                      _foundrezepte[index]['bewertung'].toString(),
-                      style: const TextStyle(fontSize: 24, color: Colors.white),
-                    ),
-                    trailing: const Icon(Icons.more_vert),
-                    onTap: () {},
                   ),
                 ),
               ),
-            ),
-          ],)
-      ),
+            ],
+          )),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
@@ -143,12 +168,14 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       });
     }
   }
+
   void addZutat() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
 
       // Check if a Zutat with the same name already exists
-      var existingZutat = _zutaten.firstWhereOrNull((z) => z.name.toLowerCase() == _name.toLowerCase());
+      var existingZutat = _zutaten
+          .firstWhereOrNull((z) => z.name.toLowerCase() == _name.toLowerCase());
 
       if (existingZutat != null) {
         // If it does, add the amounts together
@@ -167,6 +194,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       _einheitController.clear();
     }
   }
+
   void saveRezept() {
     _formKey.currentState!.save();
 
@@ -183,7 +211,12 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     bool saveSuccessful = false;
     try {
       setState(() {
-        _allrezepte.add({'id': _allrezepte.length + 1, 'name': newRezept.getName, 'bewertung': 5, 'rezept': newRezept});
+        _allrezepte.add({
+          'id': _allrezepte.length + 1,
+          'name': newRezept.getName,
+          'bewertung': 5,
+          'rezept': newRezept
+        });
         saveSuccessful = true;
       });
     } catch (e) {
@@ -235,7 +268,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                   maxLength: 30,
                   decoration: InputDecoration(
                     labelText: 'Rezept Name',
-                    border: OutlineInputBorder(), // Add a border to the input field
+                    border:
+                        OutlineInputBorder(), // Add a border to the input field
                   ),
                   onSaved: (value) {
                     _name = value!;
@@ -252,8 +286,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                 onPressed: pickImage,
                 child: Text('Upload Image'),
               ),
-              if (_imageFile != null)
-                Image.file(_imageFile!),
+              if (_imageFile != null) Image.file(_imageFile!),
               Form(
                 key: _formKey,
                 child: Column(
@@ -265,7 +298,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         controller: _nameController,
                         decoration: InputDecoration(
                           labelText: 'Zutat',
-                          border: OutlineInputBorder(), // Add a border to the input field
+                          border:
+                              OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
                           _name = value!;
@@ -288,7 +322,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         controller: _mengeController,
                         decoration: InputDecoration(
                           labelText: 'Amount',
-                          border: OutlineInputBorder(), // Add a border to the input field
+                          border:
+                              OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
                           double? parsedValue = double.tryParse(value!);
@@ -298,7 +333,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Invalid input: Please enter a valid number'),
+                                content: Text(
+                                    'Invalid input: Please enter a valid number'),
                                 duration: Duration(seconds: 2),
                               ),
                             );
@@ -308,7 +344,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           if (value!.isEmpty) {
                             return 'Please enter an amount';
                           }
-                          if (!RegExp(r'^\d+(\.\d+)?([eE][+]?\d+)?$').hasMatch(value)) {
+                          if (!RegExp(r'^\d+(\.\d+)?([eE][+]?\d+)?$')
+                              .hasMatch(value)) {
                             return 'Please enter a valid number';
                           }
                           return null;
@@ -349,7 +386,6 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                   ],
                 ),
               ),
-
               SingleChildScrollView(
                   scrollDirection: Axis.vertical,
                   child: Card(
@@ -371,26 +407,30 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                             label: Text(''),
                           ),
                         ],
-                        rows: _zutaten.map((zutat) => DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text(zutat.name)),
-                            DataCell(Center(child: Text(zutat.menge.toString()))),
-                            DataCell(Center(child: Text(zutat.einheit))),
-                            DataCell(IconButton(
-                              icon: Icon(Icons.delete),
-                              onPressed: () {
-                                setState(() {
-                                  _zutaten.remove(zutat);
-                                });
-                              },
-                            ),
-                            ),
-                          ],
-                        )).toList(),
+                        rows: _zutaten
+                            .map((zutat) => DataRow(
+                                  cells: <DataCell>[
+                                    DataCell(Text(zutat.name)),
+                                    DataCell(Center(
+                                        child: Text(zutat.menge.toString()))),
+                                    DataCell(
+                                        Center(child: Text(zutat.einheit))),
+                                    DataCell(
+                                      IconButton(
+                                        icon: Icon(Icons.delete),
+                                        onPressed: () {
+                                          setState(() {
+                                            _zutaten.remove(zutat);
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ))
+                            .toList(),
                       ),
                     ),
-                  )
-              ),
+                  )),
               Container(
                 width: 450.0, // Set the width of the Container
                 padding: EdgeInsets.all(10.0),
@@ -399,7 +439,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                   keyboardType: TextInputType.multiline,
                   decoration: InputDecoration(
                     labelText: 'Zubereitung',
-                    border: OutlineInputBorder(), // Add a border to the input field
+                    border:
+                        OutlineInputBorder(), // Add a border to the input field
                   ),
                   onSaved: (value) {
                     // Save the value to the Zubereitung attribute of the Rezept
@@ -420,7 +461,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                   maxLength: 50,
                   decoration: InputDecoration(
                     labelText: 'Notizen',
-                    border: OutlineInputBorder(), // Add a border to the input field
+                    border:
+                        OutlineInputBorder(), // Add a border to the input field
                   ),
                   onSaved: (value) {
                     // Save the value to the Notizen attribute of the Rezept
@@ -441,15 +483,28 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         onPressed: saveRezept,
         child: Text('Save'),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black, // Set the text color to black for visibility
+        foregroundColor:
+            Colors.black, // Set the text color to black for visibility
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
-
   }
 }
 
 final _nameController = TextEditingController();
 final _mengeController = TextEditingController();
 final _einheitController = TextEditingController();
-List<String> _units = ['teaspoon', 'tablespoon', 'cup', 'ounce', 'pound', 'piece', 'pinch', 'dash', 'milliliter', 'liter', 'gram', 'kilogram'];
+List<String> _units = [
+  'teaspoon',
+  'tablespoon',
+  'cup',
+  'ounce',
+  'pound',
+  'piece',
+  'pinch',
+  'dash',
+  'milliliter',
+  'liter',
+  'gram',
+  'kilogram'
+];

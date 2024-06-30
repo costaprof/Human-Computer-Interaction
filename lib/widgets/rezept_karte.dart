@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:styled_widget/styled_widget.dart';
-import '../../DatenDb/model/rezept.dart'; // Update the path accordingly
+import '../model/rezept.dart';
 import 'dart:typed_data';
 
 class RezeptKarte extends StatelessWidget {

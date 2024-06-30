@@ -1,20 +1,21 @@
 import 'package:flutter/cupertino.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:was_essen/DatenDb/database_service.dart';
-import 'package:was_essen/DatenDb/model/rezept.dart';
-import 'dart:typed_data';
+import 'package:was_essen/model/rezept.dart';
 import 'package:flutter/services.dart';
 
-
 class DatenDb extends ChangeNotifier {
-
-  initialData() async{
+  initialData() async {
     final ByteData data1 =
-    await rootBundle.load('assets/all-american-burger.png');
+        await rootBundle.load('assets/all-american-burger.png');
     Uint8List bytes = data1.buffer.asUint8List();
     final rawRezept = await fetchRawRezeptByID(0);
-    if (rawRezept.isNotEmpty){
-      addRezept(name: 'All American Burger', zubereitung: "Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\nDas Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\nIn der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\nDie Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten.\nAnschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren.\nTipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden. ", image: bytes);
+    if (rawRezept.isNotEmpty) {
+      addRezept(
+          name: 'All American Burger',
+          zubereitung:
+              "Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\nDas Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\nIn der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\nDie Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten.\nAnschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren.\nTipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden. ",
+          image: bytes);
     }
   }
 
@@ -89,10 +90,11 @@ class DatenDb extends ChangeNotifier {
     );""");
   }
 
-  Future addRezept({required String name,
-    String zubereitung = "",
-    String notizen = "",
-    image}) async {
+  Future addRezept(
+      {required String name,
+      String zubereitung = "",
+      String notizen = "",
+      image}) async {
     final database = await DatabaseService().database;
     await database.insert("Rezepte", {
       "name": name,
@@ -108,15 +110,14 @@ class DatenDb extends ChangeNotifier {
     final database = await DatabaseService().database;
     //return await database.rawQuery(
     //    '''SELECT * from Rezepte ORDER BY COALESCE(id,name,bewertung,zubereitung,notizen,image)''');
-    return await database.query("Rezepte",
-        columns: [
-          "id",
-          "name",
-          "bewertung",
-          "zubereitung",
-          "notizen",
-          "image"
-        ]);
+    return await database.query("Rezepte", columns: [
+      "id",
+      "name",
+      "bewertung",
+      "zubereitung",
+      "notizen",
+      "image"
+    ]);
   }
 
   Future<List<Rezept>> fetchRezepte() async {
@@ -132,8 +133,7 @@ class DatenDb extends ChangeNotifier {
     return await database.query("Rezepte",
         columns: ["id", "name", "bewertung", "zubereitung", "notizen", "image"],
         where: 'id = ?',
-        whereArgs: [id]
-    );
+        whereArgs: [id]);
   }
 
   Future<Rezept> fetchRezeptById(int id) async {
