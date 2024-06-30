@@ -19,7 +19,7 @@ class ApiService {
         "$BASE_URL/chat/completions",
         options: Options(
           headers: {
-            HttpHeaders.authorizationHeader: 'Bearer $API_KEY',
+            HttpHeaders.authorizationHeader: 'Bearer $OPENAI_API_KEY',
             HttpHeaders.contentTypeHeader: "application/json",
           },
         ),
@@ -59,7 +59,7 @@ class ApiService {
         "$BASE_URL/chat/completions",
         options: Options(
           headers: {
-            HttpHeaders.authorizationHeader: 'Bearer $API_KEY',
+            HttpHeaders.authorizationHeader: 'Bearer $OPENAI_API_KEY',
             HttpHeaders.contentTypeHeader: "application/json",
           },
         ),

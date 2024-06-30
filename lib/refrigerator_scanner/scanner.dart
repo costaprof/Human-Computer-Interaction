@@ -127,7 +127,7 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
                     ),
                   ],
                 ),
-                child: Column(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: <Widget>[
@@ -176,9 +176,9 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
             ],
           ),
           _selectedImage == null
-              ? Container(
+              ? SizedBox(
                   height: MediaQuery.of(context).size.height * 0.5,
-                  child: Image.asset('assets/images/pick1.png'),
+                  child: Image.asset('assets/'),
                 )
               : Expanded(
                   child: Container(
