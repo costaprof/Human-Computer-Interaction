@@ -170,10 +170,14 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                 child: Column(
                   children: <Widget>[
                     Container(
+                      width: 300.0, // Set the width of the Container
                       padding: EdgeInsets.all(10.0),
                       child: TextFormField(
                         controller: _nameController,
-                        decoration: InputDecoration(labelText: 'Zutat'),
+                        decoration: InputDecoration(
+                          labelText: 'Zutat',
+                          border: OutlineInputBorder(), // Add a border to the input field
+                        ),
                         onSaved: (value) {
                           _name = value!;
                         },
@@ -186,10 +190,14 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                       ),
                     ),
                     Container(
+                      width: 300.0, // Set the width of the Container
                       padding: EdgeInsets.all(10.0),
                       child: TextFormField(
                         controller: _mengeController,
-                        decoration: InputDecoration(labelText: 'Amount'),
+                        decoration: InputDecoration(
+                          labelText: 'Amount',
+                          border: OutlineInputBorder(), // Add a border to the input field
+                        ),
                         onSaved: (value) {
                           _menge = double.parse(value!);
                         },
@@ -202,10 +210,14 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                       ),
                     ),
                     Container(
+                      width: 300.0, // Set the width of the Container
                       padding: EdgeInsets.all(10.0),
                       child: TextFormField(
                         controller: _einheitController,
-                        decoration: InputDecoration(labelText: 'Unit'),
+                        decoration: InputDecoration(
+                          labelText: 'Unit',
+                          border: OutlineInputBorder(), // Add a border to the input field
+                        ),
                         onSaved: (value) {
                           _einheit = value!;
                         },
