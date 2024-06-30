@@ -294,8 +294,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           double? parsedValue = double.tryParse(value!);
                           if (parsedValue != null) {
                             _menge = parsedValue;
+                            print('Saved value: $_menge'); // Add this line
                           } else {
-                            // Handle the case where the value is not a valid double
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text('Invalid input: Please enter a valid number'),
@@ -308,7 +308,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           if (value!.isEmpty) {
                             return 'Please enter an amount';
                           }
-                          if (!RegExp(r'^\d+(\.\d+)?$').hasMatch(value)) {
+                          if (!RegExp(r'^\d+(\.\d+)?([eE][+]?\d+)?$').hasMatch(value)) {
                             return 'Please enter a valid number';
                           }
                           return null;
