@@ -7,7 +7,6 @@ import './pages/kochverlauf.dart';
 import 'pages/meinerezepte/meine_rezepte.dart';
 import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
-import 'search_reciep.dart';
 import 'global_vars.dart';
 
 void main() {

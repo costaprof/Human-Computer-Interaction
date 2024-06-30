@@ -4,7 +4,7 @@ import 'package:was_essen/models/zutat.dart';
 import './rezepte_add.dart';
 
 class MeineRezepte extends StatefulWidget {
-  const MeineRezepte({Key? key}) : super(key: key);
+  const MeineRezepte({super.key});
 
   @override
   _MeineRezepteState createState() => _MeineRezepteState();
@@ -101,7 +101,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
               const SizedBox(height: 20),
               TextField(
                 onChanged: (value) => _runFilter(value),
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                     labelText: 'Search', suffixIcon: Icon(Icons.search)),
               ),
               Expanded(
@@ -136,7 +136,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => AddRezeptScreen()),
+            MaterialPageRoute(builder: (context) => const AddRezeptScreen()),
           );
         },
         backgroundColor: Colors.blue[600],

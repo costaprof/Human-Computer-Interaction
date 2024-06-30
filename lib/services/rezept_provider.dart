@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/models/rezept.dart';
-import '../models/rezept.dart';
 
 class RecipesProvider extends ChangeNotifier {
   final List<Rezept> _recipes = [];

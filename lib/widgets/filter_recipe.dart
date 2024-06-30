@@ -42,7 +42,7 @@ class _FilterWidgetState extends State<FilterWidget> {
               const SizedBox(
                 height: 10,
               ),
-              Text(
+              const Text(
                 "Filter List",
                 style: TextStyle(color: Colors.black, fontSize: 25),
               ),
@@ -69,7 +69,7 @@ class _FilterWidgetState extends State<FilterWidget> {
         height: 50,
         width: MediaQuery.of(context).size.width / 1.1,
         decoration: getBoxDeco(8, Colors.white),
-        child: Center(
+        child: const Center(
           child: Text(
             "Apply Filters",
             style: TextStyle(color: Colors.black, fontSize: 20),

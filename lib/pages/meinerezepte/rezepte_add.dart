@@ -103,14 +103,14 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     // Show a SnackBar with a success message
     if (saveSuccessful) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Rezept saved successfully!'),
           duration: Duration(seconds: 2),
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Failed to save Rezept!'),
           duration: Duration(seconds: 2),
         ),
@@ -122,7 +122,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Add a new Rezept'),
+        title: const Text('Add a new Rezept'),
       ),
       body: SingleChildScrollView(
         child: Center(
@@ -130,11 +130,11 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
             children: <Widget>[
               Container(
                 width: 450.0, // Set the width of the Container
-                padding: EdgeInsets.all(10.0),
+                padding: const EdgeInsets.all(10.0),
                 child: TextFormField(
                   maxLines: 1,
                   maxLength: 30,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Rezept Name',
                     border:
                         OutlineInputBorder(), // Add a border to the input field
@@ -152,7 +152,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
               ),
               ElevatedButton(
                 onPressed: pickImage,
-                child: Text('Upload Image'),
+                child: const Text('Upload Image'),
               ),
               if (_imageFile != null) Image.file(_imageFile!),
               Form(
@@ -161,10 +161,10 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                   children: <Widget>[
                     Container(
                       width: 200.0, // Set the width of the Container
-                      padding: EdgeInsets.all(10.0),
+                      padding: const EdgeInsets.all(10.0),
                       child: TextFormField(
                         controller: _nameController,
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           labelText: 'Zutat',
                           border:
                               OutlineInputBorder(), // Add a border to the input field
@@ -185,11 +185,11 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     ),
                     Container(
                       width: 200.0, // Set the width of the Container
-                      padding: EdgeInsets.all(10.0),
+                      padding: const EdgeInsets.all(10.0),
                       child: TextFormField(
                         keyboardType: TextInputType.number,
                         controller: _mengeController,
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           labelText: 'Amount',
                           border:
                               OutlineInputBorder(), // Add a border to the input field
@@ -223,9 +223,9 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     ),
                     Container(
                       width: 200.0, // Set the width of the Container
-                      padding: EdgeInsets.all(10.0),
+                      padding: const EdgeInsets.all(10.0),
                       child: DropdownButtonFormField<String>(
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           labelText: 'Unit',
                           border: OutlineInputBorder(),
                         ),
@@ -250,7 +250,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     ),
                     ElevatedButton(
                       onPressed: addZutat,
-                      child: Text('Add Zutat'),
+                      child: const Text('Add Zutat'),
                     ),
                   ],
                 ),
@@ -286,7 +286,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                                         Center(child: Text(zutat.einheit))),
                                     DataCell(
                                       IconButton(
-                                        icon: Icon(Icons.delete),
+                                        icon: const Icon(Icons.delete),
                                         onPressed: () {
                                           setState(() {
                                             _zutaten.remove(zutat);
@@ -302,11 +302,11 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                   )),
               Container(
                 width: 450.0, // Set the width of the Container
-                padding: EdgeInsets.all(10.0),
+                padding: const EdgeInsets.all(10.0),
                 child: TextFormField(
                   maxLines: null,
                   keyboardType: TextInputType.multiline,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Zubereitung',
                     border:
                         OutlineInputBorder(), // Add a border to the input field
@@ -324,11 +324,11 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
               ),
               Container(
                 width: 450.0, // Set the width of the Container
-                padding: EdgeInsets.all(10.0),
+                padding: const EdgeInsets.all(10.0),
                 child: TextFormField(
                   maxLines: 1,
                   maxLength: 50,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Notizen',
                     border:
                         OutlineInputBorder(), // Add a border to the input field
@@ -350,10 +350,10 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: saveRezept,
-        child: Text('Save'),
         backgroundColor: Colors.white,
         foregroundColor:
-            Colors.black, // Set the text color to black for visibility
+            Colors.black,
+        child: const Text('Save'), // Set the text color to black for visibility
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );

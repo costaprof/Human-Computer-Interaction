@@ -3,8 +3,6 @@ import 'package:was_essen/global_decoration.dart';
 import 'package:was_essen/search_box.dart';
 import 'models/types.dart';
 import 'widgets/filter_recipe.dart';
-import 'widgets/filter_recipe.dart';
-import '';
 
 class SearchReciepe extends StatefulWidget {
   final List<Recipe> reciepeList;
