@@ -318,18 +318,25 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     Container(
                       width: 200.0, // Set the width of the Container
                       padding: EdgeInsets.all(10.0),
-                      child: TextFormField(
-                        controller: _einheitController,
+                      child: DropdownButtonFormField<String>(
                         decoration: InputDecoration(
                           labelText: 'Unit',
-                          border: OutlineInputBorder(), // Add a border to the input field
+                          border: OutlineInputBorder(),
                         ),
-                        onSaved: (value) {
-                          _einheit = value!;
+                        items: _units.map((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(value),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _einheit = newValue!;
+                          });
                         },
                         validator: (value) {
-                          if (value!.isEmpty) {
-                            return 'Please enter a unit';
+                          if (value == null || value.isEmpty) {
+                            return 'Please select a unit';
                           }
                           return null;
                         },
@@ -445,3 +452,4 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
 final _nameController = TextEditingController();
 final _mengeController = TextEditingController();
 final _einheitController = TextEditingController();
+List<String> _units = ['teaspoon', 'tablespoon', 'cup', 'ounce', 'pound', 'piece', 'pinch', 'dash', 'milliliter', 'liter', 'gram', 'kilogram'];
