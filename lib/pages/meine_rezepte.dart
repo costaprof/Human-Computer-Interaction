@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:was_essen/Zutat.dart';
 import 'package:was_essen/Rezept.dart';
@@ -275,8 +276,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         rows: _zutaten.map((zutat) => DataRow(
                           cells: <DataCell>[
                             DataCell(Text(zutat.name)),
-                            DataCell(Text(zutat.menge.toString())),
-                            DataCell(Text(zutat.einheit)),
+                            DataCell(Center(child: Text(zutat.menge.toString()))),
+                            DataCell(Center(child: Text(zutat.einheit))),
                             DataCell(IconButton(
                               icon: Icon(Icons.delete),
                               onPressed: () {
