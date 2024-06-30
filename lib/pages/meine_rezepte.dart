@@ -268,12 +268,24 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           DataColumn(
                             label: Text('Unit'),
                           ),
+                          DataColumn(
+                            label: Text(''),
+                          ),
                         ],
                         rows: _zutaten.map((zutat) => DataRow(
                           cells: <DataCell>[
                             DataCell(Text(zutat.name)),
                             DataCell(Text(zutat.menge.toString())),
                             DataCell(Text(zutat.einheit)),
+                            DataCell(IconButton(
+                              icon: Icon(Icons.delete),
+                              onPressed: () {
+                                setState(() {
+                                  _zutaten.remove(zutat);
+                                });
+                              },
+                            ),
+                            ),
                           ],
                         )).toList(),
                       ),
