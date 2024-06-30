@@ -127,7 +127,11 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   String _name = '';
   double _menge = 0.0;
   String _einheit = '';
-
+  String _zubereitung = '';
+  String _notizen = '';
+  List<Map<String, dynamic>> _allrezepte = [];
+  final TextEditingController _zubereitungController = TextEditingController();
+  final TextEditingController _notizenController = TextEditingController();
   Future pickImage() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.image,
@@ -163,6 +167,55 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       _einheitController.clear();
     }
   }
+  void saveRezept() {
+    _formKey.currentState!.save();
+
+    // Create a new Rezept object
+    Rezept newRezept = Rezept(
+      _imageFile!.path, // Image path
+      _name, // Name
+      _zutaten, // Zutaten
+      _zubereitung, // Zubereitung
+      _notizen, // Notizen
+    );
+
+    // Add the new Rezept to the _allrezepte list
+    bool saveSuccessful = false;
+    try {
+      setState(() {
+        _allrezepte.add({'id': _allrezepte.length + 1, 'name': newRezept.getName, 'bewertung': 5, 'rezept': newRezept});
+        saveSuccessful = true;
+      });
+    } catch (e) {
+      saveSuccessful = false;
+    }
+
+    // Clear the form
+    _nameController.clear();
+    _mengeController.clear();
+    _einheitController.clear();
+    _zubereitungController.clear();
+    _notizenController.clear();
+    _zutaten.clear();
+    _imageFile = null;
+
+    // Show a SnackBar with a success message
+    if (saveSuccessful) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Rezept saved successfully!'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to save Rezept!'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -174,6 +227,27 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         child: Center(
           child: Column(
             children: <Widget>[
+              Container(
+                width: 450.0, // Set the width of the Container
+                padding: EdgeInsets.all(10.0),
+                child: TextFormField(
+                  maxLines: 1,
+                  maxLength: 30,
+                  decoration: InputDecoration(
+                    labelText: 'Rezept Name',
+                    border: OutlineInputBorder(), // Add a border to the input field
+                  ),
+                  onSaved: (value) {
+                    _name = value!;
+                  },
+                  validator: (value) {
+                    if (value!.isEmpty) {
+                      return 'Please enter a name';
+                    }
+                    return null;
+                  },
+                ),
+              ),
               ElevatedButton(
                 onPressed: pickImage,
                 child: Text('Upload Image'),
@@ -217,7 +291,18 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           border: OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
-                          _menge = double.parse(value!);
+                          double? parsedValue = double.tryParse(value!);
+                          if (parsedValue != null) {
+                            _menge = parsedValue;
+                          } else {
+                            // Handle the case where the value is not a valid double
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Invalid input: Please enter a valid number'),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          }
                         },
                         validator: (value) {
                           if (value!.isEmpty) {
@@ -320,10 +405,38 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                   },
                 ),
               ),
+              Container(
+                width: 450.0, // Set the width of the Container
+                padding: EdgeInsets.all(10.0),
+                child: TextFormField(
+                  maxLines: 1,
+                  maxLength: 50,
+                  decoration: InputDecoration(
+                    labelText: 'Notizen',
+                    border: OutlineInputBorder(), // Add a border to the input field
+                  ),
+                  onSaved: (value) {
+                    // Save the value to the Notizen attribute of the Rezept
+                  },
+                  validator: (value) {
+                    if (value!.isEmpty) {
+                      return 'Please enter a Notizen';
+                    }
+                    return null;
+                  },
+                ),
+              ),
             ],
           ),
         ),
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: saveRezept,
+        child: Text('Save'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black, // Set the text color to black for visibility
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
 
   }
