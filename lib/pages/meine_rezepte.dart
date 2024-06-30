@@ -185,7 +185,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                 child: Column(
                   children: <Widget>[
                     Container(
-                      width: 300.0, // Set the width of the Container
+                      width: 200.0, // Set the width of the Container
                       padding: EdgeInsets.all(10.0),
                       child: TextFormField(
                         controller: _nameController,
@@ -200,12 +200,15 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           if (value!.isEmpty) {
                             return 'Please enter a name';
                           }
+                          if (RegExp(r'^\d+$').hasMatch(value)) {
+                            return 'Please enter a non-integer value';
+                          }
                           return null;
                         },
                       ),
                     ),
                     Container(
-                      width: 300.0, // Set the width of the Container
+                      width: 200.0, // Set the width of the Container
                       padding: EdgeInsets.all(10.0),
                       child: TextFormField(
                         controller: _mengeController,
@@ -220,12 +223,15 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           if (value!.isEmpty) {
                             return 'Please enter an amount';
                           }
+                          if (!RegExp(r'^\d+(\.\d+)?$').hasMatch(value)) {
+                            return 'Please enter a valid number';
+                          }
                           return null;
                         },
                       ),
                     ),
                     Container(
-                      width: 300.0, // Set the width of the Container
+                      width: 200.0, // Set the width of the Container
                       padding: EdgeInsets.all(10.0),
                       child: TextFormField(
                         controller: _einheitController,
@@ -305,3 +311,4 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
 final _nameController = TextEditingController();
 final _mengeController = TextEditingController();
 final _einheitController = TextEditingController();
+
