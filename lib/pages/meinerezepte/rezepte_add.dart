@@ -82,7 +82,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         _allrezepte.add({
           'id': _allrezepte.length + 1,
           'name': newRezept.getName,
-          'bewertung': 5,
+          'bewertung': 0,
           'rezept': newRezept
         });
         saveSuccessful = true;
