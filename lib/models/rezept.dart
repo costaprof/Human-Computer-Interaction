@@ -1,4 +1,3 @@
-
 import 'package:was_essen/models/zutat.dart';
 
 class Rezept {
@@ -20,17 +19,18 @@ class Rezept {
     required this.notizen,
   });
 
-  // Factory constructor for creating a new Rezept instance from a map.
-  factory Rezept.fromSqfliteDatabase(Map<String, dynamic> map) {
+  factory Rezept.fromSqfliteDatabase(Map<String, dynamic> data) {
     return Rezept(
-      id: map['id']?.toInt() ?? -1,
-      imagePath: map['imagePath'] ?? '',
-      name: map['name'] ?? '',
-      bewertung: map['bewertung']?.toInt() ?? 0,
-      zutaten:
-          (map['zutaten'] as List).map((item) => Zutat.fromMap(item)).toList(),
-      zubereitung: map['zubereitung'] ?? '',
-      notizen: map['notizen'] ?? '',
+      id: data['id'] as int,
+      name: data['name'] as String,
+      bewertung: data['bewertung'] as int? ?? 0,
+      zubereitung: data['zubereitung'] as String? ?? '',
+      notizen: data['notizen'] as String? ?? '',
+      imagePath: data['image'] as String? ?? '',
+      zutaten: (data['zutaten'] as List<dynamic>?)
+              ?.map((item) => Zutat.fromMap(item as Map<String, dynamic>))
+              .toList() ??
+          [],
     );
   }
 
