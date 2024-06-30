@@ -3,6 +3,7 @@ import 'package:was_essen/Zutat.dart';
 import 'package:was_essen/Rezept.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:io';
+import 'package:was_essen/list_extension.dart';
 
 class MeineRezepte extends StatefulWidget {
   const MeineRezepte({Key? key}) : super(key: key);
@@ -140,12 +141,25 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   void addZutat() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      setState(() {
-        _zutaten.add(Zutat(_name, _menge, _einheit, true));
-        _nameController.clear();
-        _mengeController.clear();
-        _einheitController.clear();
-      });
+
+      // Check if a Zutat with the same name already exists
+      var existingZutat = _zutaten.firstWhereOrNull((z) => z.name.toLowerCase() == _name.toLowerCase());
+
+      if (existingZutat != null) {
+        // If it does, add the amounts together
+        setState(() {
+          existingZutat.menge += _menge;
+        });
+      } else {
+        // If it doesn't, add the Zutat to the list as before
+        setState(() {
+          _zutaten.add(Zutat(_name, _menge, _einheit, true));
+        });
+      }
+
+      _nameController.clear();
+      _mengeController.clear();
+      _einheitController.clear();
     }
   }
 
