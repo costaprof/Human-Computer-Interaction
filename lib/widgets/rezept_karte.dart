@@ -37,12 +37,7 @@ class RezeptKarte extends StatelessWidget {
               },
             ),
             Center(
-              child: rezept.imagePath is Uint8List
-                  ? Image.memory(placeholderImg, height: 200, fit: BoxFit.cover)
-                      .center()
-                  : Image.network(rezept.imagePath,
-                          height: 200, fit: BoxFit.cover)
-                      .center(),
+              child: rezept.image,
             ),
             const SizedBox(height: 16.0),
             Text(

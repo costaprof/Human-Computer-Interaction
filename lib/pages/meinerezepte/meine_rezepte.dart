@@ -62,10 +62,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
                     elevation: 4,
                     margin: const EdgeInsets.symmetric(vertical: 10),
                     child: ListTile(
-                      leading: Image(
-                          image: Image.memory(Uint8List.fromList(
-                                  _foundRezepte.elementAt(index).image))
-                              .image),
+                      leading: _foundRezepte.elementAt(index).image,
                       // AssetImage(foundRezepte[index]['rezept']
                       //     .getImagePath)), // Use AssetImage here
                       title: Text(_foundRezepte.elementAt(index).name,
