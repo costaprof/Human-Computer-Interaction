@@ -63,60 +63,60 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     }
   }
 
-  void saveRezept() {
-    _formKey.currentState!.save();
-
-    // Create a new Rezept object
-    Rezept newRezept = Rezept(
-      imagePath: _imageFile!.path,
-      name: _name,
-      zutaten: _zutaten,
-      zubereitung: _zubereitung,
-      notizen: _notizen,
-    );
-
-    // Add the new Rezept to the _allrezepte list
-    bool saveSuccessful = false;
-    try {
-      setState(() {
-        _allrezepte.add({
-          'id': _allrezepte.length + 1,
-          'name': newRezept.getName,
-          'bewertung': 5,
-          'rezept': newRezept
-        });
-        saveSuccessful = true;
-      });
-    } catch (e) {
-      saveSuccessful = false;
-    }
-
-    // Clear the form
-    _nameController.clear();
-    _mengeController.clear();
-    _einheitController.clear();
-    _zubereitungController.clear();
-    _notizenController.clear();
-    _zutaten.clear();
-    _imageFile = null;
-
-    // Show a SnackBar with a success message
-    if (saveSuccessful) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Rezept saved successfully!'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to save Rezept!'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    }
-  }
+  // void saveRezept() {
+  //   _formKey.currentState!.save();
+  //
+  //   // Create a new Rezept object
+  //   Rezept newRezept = Rezept(
+  //     imagePath: _imageFile!.path,
+  //     name: _name,
+  //     zutaten: _zutaten,
+  //     zubereitung: _zubereitung,
+  //     notizen: _notizen,
+  //   );
+  //
+  //   // Add the new Rezept to the _allrezepte list
+  //   bool saveSuccessful = false;
+  //   try {
+  //     setState(() {
+  //       _allrezepte.add({
+  //         'id': _allrezepte.length + 1,
+  //         'name': newRezept.getName,
+  //         'bewertung': 5,
+  //         'rezept': newRezept
+  //       });
+  //       saveSuccessful = true;
+  //     });
+  //   } catch (e) {
+  //     saveSuccessful = false;
+  //   }
+  //
+  //   // Clear the form
+  //   _nameController.clear();
+  //   _mengeController.clear();
+  //   _einheitController.clear();
+  //   _zubereitungController.clear();
+  //   _notizenController.clear();
+  //   _zutaten.clear();
+  //   _imageFile = null;
+  //
+  //   // Show a SnackBar with a success message
+  //   if (saveSuccessful) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Rezept saved successfully!'),
+  //         duration: Duration(seconds: 2),
+  //       ),
+  //     );
+  //   } else {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Failed to save Rezept!'),
+  //         duration: Duration(seconds: 2),
+  //       ),
+  //     );
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -349,7 +349,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: saveRezept,
+        onPressed: () {}/*saveRezept*/,
         backgroundColor: Colors.white,
         foregroundColor:
             Colors.black,

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import './pages/einkaufsliste/einkaufsliste.dart';
-import 'pages/home_page.dart';
+import './pages/home_page.dart';
 import './pages/inventar.dart';
 import './pages/kochverlauf.dart';
-import 'pages/meinerezepte/meine_rezepte.dart';
+import './pages/meinerezepte/meine_rezepte.dart';
 import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
-import 'global_vars.dart';
+import './global_vars.dart';
 
 void main() {
   runApp(
@@ -28,8 +29,6 @@ class WasSollIchEssen extends StatelessWidget {
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
     hinzufugen(datendb);
-    //datendb.fetchRezeptById(100);
-    //datendb.fetchRezepte();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Was soll ich essen?',
@@ -61,7 +60,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    var datendb = context.watch<DatenDb>();
+
     Widget body;
     Text title;
     switch (_selectedIndex) {
