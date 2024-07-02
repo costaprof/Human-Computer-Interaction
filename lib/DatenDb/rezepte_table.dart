@@ -50,12 +50,12 @@ class RezepteTable{
         whereArgs: [id]);
   }
 
-  Future<Rezept> fetchRezeptById(int id) async {
+  Future<Rezept> fetchRezeptByID(int id) async {
     final rawRezept = await fetchRawRezeptByID(id);
     return Rezept.fromSqfliteDatabase(rawRezept.first);
   }
 
-// Future<int> update({required int id, String? title}) async {
+// Future<int> updateRezept({required int id, String? title}) async {
 //   final database = await DatabaseService().database;
 //   return await database.update(
 //     tableName,
@@ -69,7 +69,7 @@ class RezepteTable{
 //   );
 // }
 //
-// Future<void> delete(int id) async{
+// Future<void> deleteRezept(int id) async{
 //   final database = await DatabaseService().database;
 //   await database.rawDelete('''DELETE FROM $tableName WHERE id = ?''', [id]);
 // }

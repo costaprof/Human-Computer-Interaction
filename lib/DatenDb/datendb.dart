@@ -7,13 +7,13 @@ import 'rezepte_table.dart';
 
 class DatenDb extends ChangeNotifier {
   List<Rezept> rezepte = [];
-/*  Rezept rezeptById = Rezept(
+  Rezept rezeptById = Rezept(
       id: -1,
       name: "name",
       bewertung: -1,
       zubereitung: "zubereitung",
       notizen: "notizen",
-      image: Image.memory(bytes));*/
+      image: Image.asset('assets/all-american-burger.png'));
   RezepteTable rezepteTable = RezepteTable();
 
   initialData() async {
