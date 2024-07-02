@@ -4,6 +4,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:was_essen/models/rezept.dart';
 
 import 'rezepte_table.dart';
+import 'rezept_zutaten_table.dart';
+import 'zutaten_table.dart';
 
 class DatenDb extends ChangeNotifier {
   List<Rezept> rezepte = [];
@@ -13,15 +15,18 @@ class DatenDb extends ChangeNotifier {
       bewertung: -1,
       zubereitung: "zubereitung",
       notizen: "notizen",
-      image: Image.asset('assets/all-american-burger.png'));
+      image: Image.asset('assets/all-american-burger.png')
+  );
   RezepteTable rezepteTable = RezepteTable();
+  RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
+  ZutatenTable zutatenTable = ZutatenTable();
 
   initialData() async {
+    //https://www.chefkoch.de/rezepte/452791137770019/All-American-Burger.html
     final ByteData data1 =
         await rootBundle.load('assets/all-american-burger.png');
     Uint8List bytes = data1.buffer.asUint8List();
-    final rawRezept = await rezepteTable.fetchRawRezeptByID(0);
-    if (rawRezept.isEmpty) {
+
       rezepteTable.addRezept(
           id: 0,
           name: 'All American Burger',
@@ -29,8 +34,11 @@ class DatenDb extends ChangeNotifier {
               "Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\nDas Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\nIn der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\nDie Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten.\nAnschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren.\nTipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden. ",
           notizen: "",
           image: bytes);
-    }
+
     rezepte = await rezepteTable.fetchRezepte();
+    //1 Zwiebel
+
+    //await rezeptZutatenTable.addZutatZuRezept(rezeptID: 0, zutatID: zutatID, anzahl: anzahl, einheit: einheit)
   }
 
   Future<void> createTable(Database database) async {
