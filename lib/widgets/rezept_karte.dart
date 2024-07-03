@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:styled_widget/styled_widget.dart';
-import '../models/rezept.dart';
 import 'dart:typed_data';
+import 'package:provider/provider.dart';
+
+import '../models/rezept.dart';
+import '../models/rezept_zutat.dart';
+import '../DatenDb/rezept_zutaten_table.dart';
+import '../DatenDb/datendb.dart';
 
 Uint8List placeholderImg = Uint8List(5);
 
@@ -17,6 +22,8 @@ class RezeptKarte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var datendb = context.watch<DatenDb>();
+    List<RezeptZutat> _zutaten = rezept.zutaten;
     return Card(
       margin: const EdgeInsets.all(16.0),
       shape: RoundedRectangleBorder(
@@ -37,12 +44,7 @@ class RezeptKarte extends StatelessWidget {
               },
             ),
             Center(
-              child: rezept.imagePath is Uint8List
-                  ? Image.memory(placeholderImg, height: 200, fit: BoxFit.cover)
-                      .center()
-                  : Image.network(rezept.imagePath,
-                          height: 200, fit: BoxFit.cover)
-                      .center(),
+              child: rezept.image,
             ),
             const SizedBox(height: 16.0),
             Text(
@@ -53,16 +55,58 @@ class RezeptKarte extends StatelessWidget {
               'Bewertung: ${rezept.bewertung}',
               style: TextStyle(fontSize: 16, color: Colors.grey[600]),
             ).padding(bottom: 4),
-            Text(
-              'Notizen: ${rezept.notizen}',
-              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-            ).padding(bottom: 8),
+            const Text(
+              'Zutaten:',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ).padding(bottom: 4, top: 8),
+            SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Card(
+                  margin: const EdgeInsets.all(8.0),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: DataTable(
+                      columnSpacing: 10,
+                      columns: const <DataColumn>[
+                        DataColumn(
+                          label: Text('Name'),
+                        ),
+                        DataColumn(
+                          label: Text('Menge'),
+                        ),
+                        DataColumn(
+                          label: Text('Einheit'),
+                        ),
+                      ],
+                      rows: _zutaten
+                          .map((zutat) => DataRow(
+                        cells: <DataCell>[
+                          DataCell(Text(zutat.name)),
+                          DataCell(Center(
+                              child: Text(zutat.anzahl.toString()))),
+                          DataCell(
+                            Text(zutat.einheit),
+                          ),
+                        ],
+                      ))
+                          .toList(),
+                    ),
+                  ),
+                )),
             const Text(
               'Zubereitung:',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ).padding(bottom: 4, top: 8),
             Text(
               rezept.zubereitung,
+              style: const TextStyle(fontSize: 16),
+            ).padding(bottom: 8),
+            const Text(
+              'Notizen:',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ).padding(bottom: 8),
+            Text(
+              rezept.notizen,
               style: const TextStyle(fontSize: 16),
             ).padding(bottom: 8),
             //button group
