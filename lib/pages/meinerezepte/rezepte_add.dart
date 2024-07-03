@@ -233,6 +233,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           if (_einheitController.text == '') {
                             return const Iterable<String>.empty();
                           }
+                          _einheit = _einheitController.text;
                           return _units.where((String option) {
                             return option.toLowerCase().contains(_einheitController.text.toLowerCase());
                           });
