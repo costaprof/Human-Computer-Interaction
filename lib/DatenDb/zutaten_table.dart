@@ -15,7 +15,7 @@ class ZutatenTable {
   }
 
   Future<bool> checkIfZutatIdNotExists({required int id}) async{
-    if(id>=0) {
+    if(id>=1) {
       List<Map<String, Object?>> rawZutat = await fetchRawZutatByID(id);
       if (rawZutat.isEmpty) {
         return true;

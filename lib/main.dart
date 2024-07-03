@@ -23,6 +23,7 @@ void main() {
 
 class WasSollIchEssen extends StatelessWidget {
   const WasSollIchEssen({super.key});
+
   hinzufugen(DatenDb datendb) async {
     datendb.initialData();
   }

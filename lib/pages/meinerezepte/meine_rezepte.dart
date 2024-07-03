@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../DatenDb/datendb.dart';
 import '../../models/rezept.dart';
+import '../../widgets/rezept_karte.dart';
 import './rezepte_add.dart';
 
 class MeineRezepte extends StatefulWidget {
@@ -15,6 +15,7 @@ class MeineRezepte extends StatefulWidget {
 
 class _MeineRezepteState extends State<MeineRezepte> {
   List<Rezept> _foundRezepte = [];
+
   // List<Rezept> _alleRezepte = [];
 
   @override
@@ -28,14 +29,35 @@ class _MeineRezepteState extends State<MeineRezepte> {
       results = datendb.rezepte;
     } else {
       results = datendb.rezepte
-          .where((rezept) => rezept.name
-              .toLowerCase()
-              .contains(enteredKeyword.toLowerCase()))
+          .where((rezept) =>
+              rezept.name
+                  .toLowerCase()
+                  .contains(enteredKeyword.toLowerCase()))
           .toList();
     }
     setState(() {
       _foundRezepte = results;
     });
+  }
+
+  void _onItemClicked(BuildContext context, Rezept rezept) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 1.0,
+        minChildSize: 0.4,
+        maxChildSize: 1.0,
+        expand: true,
+        builder: (context, scrollController) => SingleChildScrollView(
+          controller: scrollController,
+          child: RezeptKarte(
+            rezept: rezept,
+            scrollController: scrollController,
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -63,8 +85,6 @@ class _MeineRezepteState extends State<MeineRezepte> {
                     margin: const EdgeInsets.symmetric(vertical: 10),
                     child: ListTile(
                       leading: _foundRezepte.elementAt(index).image,
-                      // AssetImage(foundRezepte[index]['rezept']
-                      //     .getImagePath)), // Use AssetImage here
                       title: Text(_foundRezepte.elementAt(index).name,
                           style: const TextStyle(
                               fontSize: 24, color: Colors.white)),
@@ -74,7 +94,9 @@ class _MeineRezepteState extends State<MeineRezepte> {
                             const TextStyle(fontSize: 24, color: Colors.white),
                       ),
                       trailing: const Icon(Icons.more_vert),
-                      onTap: () {},
+                      onTap: () {
+                        _onItemClicked(context, _foundRezepte.elementAt(index));
+                      },
                     ),
                   ),
                 ),

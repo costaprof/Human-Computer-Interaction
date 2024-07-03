@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class RezeptZutat {
-  final int rezeptID;
+  // final int rezeptID;
   final int zutatID;
   final String name;
   final double anzahl;
   final String einheit;
   RezeptZutat(
-      {required this.rezeptID,
+      {/*required this.rezeptID,*/
       required this.zutatID,
       required this.name,
       required this.anzahl,
@@ -16,7 +16,7 @@ class RezeptZutat {
 
   factory RezeptZutat.fromSqfliteDatabase(Map<String, dynamic> map) =>
       RezeptZutat(
-          rezeptID: map['rezeptID'],
+          // rezeptID: map['rezeptID'],
           zutatID: map['zutatID'],
           name: map['name'],
           anzahl: map['anzahl'],

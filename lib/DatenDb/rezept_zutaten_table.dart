@@ -8,24 +8,52 @@ class RezeptZutatenTable {
       required double anzahl,
       required String einheit}) async {
     final database = await DatabaseService().database;
-    await database.insert("RezeptZutaten", {
-      "rezeptID": rezeptID,
-      "zutatID": zutatID,
-      "anzahl": anzahl,
-      "einheit": einheit
-    });
+    if(await checkIfRezeptIdNotExists(rezeptID: rezeptID, zutatID: zutatID
+    )){
+      await database.insert("RezeptZutaten", {
+        "rezeptID": rezeptID,
+        "zutatID": zutatID,
+        "anzahl": anzahl,
+        "einheit": einheit
+      });
+    }
+  }
+
+  Future<bool> checkIfRezeptIdNotExists({required int rezeptID, required int zutatID}) async{
+    if(rezeptID>=1) {
+      List<Map<String, Object?>> rawRezept = await fetchRawRezeptZutatenByIDs(rezeptID: rezeptID, zutatID: zutatID);
+      if (rawRezept.isEmpty) {
+        return true;
+      } else {
+        return false;
+      }
+    }else{
+      return true;
+    }
+  }
+
+  Future<List<Map<String, Object?>>> fetchRawRezeptZutatenByIDs(
+      {required int rezeptID, required int zutatID}) async {
+    final database = await DatabaseService().database;
+    return await database.rawQuery(
+        """SELECT zutatID,name,anzahl,einheit FROM RezeptZutaten JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID WHERE rezeptID = ? AND zutatID = ?;""", [rezeptID,zutatID]);
   }
 
   Future<List<Map<String, Object?>>> fetchRawZutatenByID(
       {required int rezeptID}) async {
     final database = await DatabaseService().database;
     return await database.rawQuery(
-        """SELECT zutatID,name,anzahl,einheit FROM RezeptZutaten JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID ;""");
+        """SELECT zutatID,name,anzahl,einheit FROM RezeptZutaten JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID WHERE rezeptID = ?;""", [rezeptID]);
   }
 
   Future<List<RezeptZutat>> fetchZutatenByID(
       {required int rezeptID}) async{
     List<Map<String, Object?>> lrezepte = await fetchRawZutatenByID(rezeptID: rezeptID);
-    return lrezepte.map((rezeptZutat) => RezeptZutat.fromSqfliteDatabase(rezeptZutat)).toList();
+    if(lrezepte.isEmpty){
+      return [];
+    }else{
+      return lrezepte.map((rezeptZutat) => RezeptZutat.fromSqfliteDatabase(rezeptZutat)).toList();
+    }
+
   }
 }

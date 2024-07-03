@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import './rezept_zutat.dart';
+import '../DatenDb/rezept_zutaten_table.dart';
 
 class Rezept {
   final int id;
@@ -8,6 +10,7 @@ class Rezept {
   final String zubereitung;
   final String notizen;
   final Image image;
+  List<RezeptZutat> zutaten = [];
   Rezept(
       {required this.id,
       required this.name,

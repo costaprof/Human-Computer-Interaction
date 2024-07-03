@@ -22,7 +22,7 @@ class RezepteTable{
   }
 
   Future<bool> checkIfRezeptIdNotExists({required int id}) async{
-      if(id>=0) {
+      if(id>=1) {
         List<Map<String, Object?>> rawRezept = await fetchRawRezeptByID(id);
         if (rawRezept.isEmpty) {
           return true;
@@ -50,9 +50,14 @@ class RezepteTable{
 
   Future<List<Rezept>> fetchRezepte() async {
     List<Map<String, Object?>> lrezepte = await fetchRawRezepte();
-    return lrezepte
-        .map((rezept) => Rezept.fromSqfliteDatabase(rezept))
-        .toList();
+    if(lrezepte.isEmpty){
+      return [];
+    }else{
+      return lrezepte
+          .map((rezept) => Rezept.fromSqfliteDatabase(rezept))
+          .toList();
+    }
+
   }
 
   Future<List<Map<String, Object?>>> fetchRawRezeptByID(int id) async {
