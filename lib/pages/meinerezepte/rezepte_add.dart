@@ -24,6 +24,9 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   final List<Map<String, dynamic>> _allrezepte = [];
   final TextEditingController _zubereitungController = TextEditingController();
   final TextEditingController _notizenController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _mengeController = TextEditingController();
+  final TextEditingController _einheitController = TextEditingController();
 
   Future pickImage() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -226,12 +229,12 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 10),
                       child: Autocomplete<String>(
-                        optionsBuilder: (TextEditingValue textEditingValue) {
-                          if (textEditingValue.text == '') {
+                        optionsBuilder: (_einheitController) {
+                          if (_einheitController.text == '') {
                             return const Iterable<String>.empty();
                           }
                           return _units.where((String option) {
-                            return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                            return option.toLowerCase().contains(_einheitController.text.toLowerCase());
                           });
                         },
                         onSelected: (String selection) {
@@ -259,7 +262,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                               border: OutlineInputBorder(),
                             ),
                             validator: (value) {
-                              if (value == null || value.isEmpty || !_units.contains(value)) {
+                              if (value == null || value.isEmpty /*|| !_units.contains(value)*/) {
                                 return 'Bitte wählen Sie eine Einheit aus';
                               }
                               return null;
@@ -413,10 +416,6 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     );
   }
 }
-
-final _nameController = TextEditingController();
-final _mengeController = TextEditingController();
-final _einheitController = TextEditingController();
 
 List<String> _units = [
   'teaspoon',
