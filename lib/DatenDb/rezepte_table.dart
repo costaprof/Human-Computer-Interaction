@@ -1,37 +1,39 @@
+import 'package:was_essen/models/zutat.dart';
+
 import './database_service.dart';
 import '../models/rezept.dart';
 
-class RezepteTable{
+class RezepteTable {
   Future addRezept(
       {required String name,
-        required int id,
-        required String zubereitung,
-        required String notizen,
-        required image}) async {
+      required int id,
+      required String zubereitung,
+      required String notizen,
+      required image}) async {
     final database = await DatabaseService().database;
-      if(await checkIfRezeptIdNotExists(id: id)){
-        await database.insert("Rezepte", {
-          "id": id==-1 ? '' : id,
-          "name": name,
-          "bewertung": -1,
-          "zubereitung": zubereitung,
-          "notizen": notizen,
-          "image": image
-        });
-      }
+    if (await checkIfRezeptIdNotExists(id: id)) {
+      await database.insert("Rezepte", {
+        "id": id == -1 ? '' : id,
+        "name": name,
+        "bewertung": -1,
+        "zubereitung": zubereitung,
+        "notizen": notizen,
+        "image": image
+      });
+    }
   }
 
-  Future<bool> checkIfRezeptIdNotExists({required int id}) async{
-      if(id>=1) {
-        List<Map<String, Object?>> rawRezept = await fetchRawRezeptByID(id);
-        if (rawRezept.isEmpty) {
-          return true;
-        } else {
-          return false;
-        }
-      }else{
+  Future<bool> checkIfRezeptIdNotExists({required int id}) async {
+    if (id >= 1) {
+      List<Map<String, Object?>> rawRezept = await fetchRawRezeptByID(id);
+      if (rawRezept.isEmpty) {
         return true;
+      } else {
+        return false;
       }
+    } else {
+      return true;
+    }
   }
 
   Future<List<Map<String, Object?>>> fetchRawRezepte() async {
@@ -50,25 +52,22 @@ class RezepteTable{
 
   Future<List<Rezept>> fetchRezepte() async {
     List<Map<String, Object?>> lrezepte = await fetchRawRezepte();
-    if(lrezepte.isEmpty){
+    if (lrezepte.isEmpty) {
       return [];
-    }else{
+    } else {
       return lrezepte
           .map((rezept) => Rezept.fromSqfliteDatabase(rezept))
           .toList();
     }
-
   }
 
   Future<List<Map<String, Object?>>> fetchRawRezeptByID(int id) async {
     final database = await DatabaseService().database;
     //return await database.rawQuery('''SELECT * from Rezepte WHERE id = ?''', [id]);
-    return await database.query(
-        "Rezepte",
+    return await database.query("Rezepte",
         columns: ["id", "name", "bewertung", "zubereitung", "notizen", "image"],
         where: 'id = ?',
-        whereArgs: [id]
-    );
+        whereArgs: [id]);
   }
 
   Future<Rezept> fetchRezeptByID(int id) async {

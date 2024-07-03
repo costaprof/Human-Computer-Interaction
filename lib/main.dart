@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import './models/types.dart';
 import './pages/einkaufsliste/einkaufsliste.dart';
@@ -12,7 +13,9 @@ import './DatenDb/datendb.dart';
 import 'search_reciep.dart';
 import 'global_vars.dart';
 
-void main() {
+Future main() async {
+  await dotenv.load();
+
   runApp(
     ChangeNotifierProvider(
       create: (context) => DatenDb(),
@@ -121,7 +124,7 @@ class _MyHomePageState extends State<MyHomePage> {
                       //set search value
                       setState(() {
                         isSearchReciepPressed.value =
-                        !isSearchReciepPressed.value;
+                            !isSearchReciepPressed.value;
                       });
                     },
                     child: Icon(

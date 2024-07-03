@@ -15,6 +15,7 @@ class DatenDb extends ChangeNotifier {
       bewertung: -1,
       zubereitung: "zubereitung",
       notizen: "notizen",
+      zutaten: [],
       image: Image.memory(Uint8List(0)));
   RezepteTable rezepteTable = RezepteTable();
   RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
@@ -33,7 +34,6 @@ class DatenDb extends ChangeNotifier {
             "Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\nDas Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\nIn der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\nDie Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten.\nAnschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren.\nTipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden. ",
         notizen: "",
         image: bytes);
-
 
     //1 Zwiebel
     await zutatenTable.addZutat(name: "Zwiebel", id: 1);

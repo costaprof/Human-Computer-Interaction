@@ -1,7 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class MealApiService {
-  static const String _baseUrl = 'https://www.themealdb.com/api/json/v1/1';
+  static final String _apiKey = dotenv.env['API_KEY'] ?? '';
+
+  static final String _baseUrl =
+      'https://www.themealdb.com/api/json/v2/$_apiKey';
+
   final Dio _dio = Dio();
 
   // Search meal by name
