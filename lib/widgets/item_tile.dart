@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:styled_widget/styled_widget.dart';
-import '../../../models/zutat.dart';
+import '../../../models/list_zutat.dart';
 
 class ItemTile extends StatelessWidget {
-  final Zutat item;
-  final Function(Zutat, bool?) onChanged;
-  final Function(Zutat) onDelete;
+  final ListZutat item;
+  final Function(ListZutat, bool?) onChanged;
+  final Function(ListZutat) onDelete;
 
   const ItemTile({
     required this.item,
