@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import './models/types.dart';
 import './pages/einkaufsliste/einkaufsliste.dart';
 import 'pages/home_page.dart';
 import './pages/inventar.dart';
 import './pages/kochverlauf.dart';
-import 'pages/meinerezepte/meine_rezepte.dart';
+import './pages/meinerezepte/meine_rezepte.dart';
 import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
+import 'search_reciep.dart';
 import 'global_vars.dart';
 
 void main() {
@@ -20,6 +23,7 @@ void main() {
 
 class WasSollIchEssen extends StatelessWidget {
   const WasSollIchEssen({super.key});
+
   hinzufugen(DatenDb datendb) async {
     datendb.initialData();
   }
@@ -28,8 +32,8 @@ class WasSollIchEssen extends StatelessWidget {
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
     hinzufugen(datendb);
-    //datendb.fetchRezeptById(100);
-    //datendb.fetchRezepte();
+    //insertInitialData(datendb);
+    //datendb.fetchAll();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Was soll ich essen?',
@@ -62,6 +66,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
+    // datendb.initialData();
     Widget body;
     Text title;
     switch (_selectedIndex) {
@@ -93,9 +98,8 @@ class _MyHomePageState extends State<MyHomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: title,
-      ),
+          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+          title: isHomePage() ? titleAndSearchBtn(title.data!) : title),
       body: Center(
         child: body,
       ),
@@ -117,7 +121,7 @@ class _MyHomePageState extends State<MyHomePage> {
                       //set search value
                       setState(() {
                         isSearchReciepPressed.value =
-                            !isSearchReciepPressed.value;
+                        !isSearchReciepPressed.value;
                       });
                     },
                     child: Icon(

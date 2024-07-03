@@ -1,69 +1,30 @@
-import 'package:was_essen/models/zutat.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import './rezept_zutat.dart';
+import '../DatenDb/rezept_zutaten_table.dart';
 
 class Rezept {
   final int id;
-  String imagePath;
-  String name;
-  int bewertung;
-  List<Zutat> zutaten;
-  String zubereitung;
-  String notizen;
+  final String name;
+  final int bewertung;
+  final String zubereitung;
+  final String notizen;
+  final Image image;
+  List<RezeptZutat> zutaten = [];
+  Rezept(
+      {required this.id,
+      required this.name,
+      required this.bewertung,
+      required this.zubereitung,
+      required this.notizen,
+      required this.image});
 
-  Rezept({
-    this.id = 0,
-    required this.imagePath,
-    required this.name,
-    this.bewertung = 0,
-    required this.zutaten,
-    required this.zubereitung,
-    required this.notizen,
-  });
-
-  factory Rezept.fromSqfliteDatabase(Map<String, dynamic> data) {
-    return Rezept(
-      id: data['id'] as int,
-      name: data['name'] as String,
-      bewertung: data['bewertung'] as int? ?? 0,
-      zubereitung: data['zubereitung'] as String? ?? '',
-      notizen: data['notizen'] as String? ?? '',
-      imagePath: data['image'] as String? ?? '',
-      zutaten: (data['zutaten'] as List<dynamic>?)
-              ?.map((item) => Zutat.fromMap(item as Map<String, dynamic>))
-              .toList() ??
-          [],
-    );
-  }
-
-  // Getters
-  String get getImagePath => imagePath;
-  String get getName => name;
-  int get getBewertung => bewertung;
-  List<Zutat> get getZutaten => zutaten;
-  String get getZubereitung => zubereitung;
-  String get getNotizen => notizen;
-
-  // Setters
-  set setImagePath(String newImagePath) {
-    imagePath = newImagePath;
-  }
-
-  set setName(String newName) {
-    name = newName;
-  }
-
-  set setBewertung(int newBewertung) {
-    bewertung = newBewertung;
-  }
-
-  set setZutaten(List<Zutat> newZutaten) {
-    zutaten = newZutaten;
-  }
-
-  set setZubereitung(String newZubereitung) {
-    zubereitung = newZubereitung;
-  }
-
-  set setNotizen(String newNotizen) {
-    notizen = newNotizen;
-  }
+  factory Rezept.fromSqfliteDatabase(Map<String, dynamic> map) => Rezept(
+        id: map['id']?.toInt() ?? -1,
+        name: map['name'] ?? '',
+        bewertung: map['bewertung'] ?? '',
+        zubereitung: map['zubereitung'] ?? '',
+        notizen: map['notizen'] ?? '',
+        image: Image.memory(Uint8List.fromList(map['image'])),
+      );
 }
