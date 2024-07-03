@@ -36,19 +36,19 @@ class DatenDb extends ChangeNotifier {
 
 
     //1 Zwiebel
-    await zutatenTable.addZutat(name: "Zwiebel", id: 1);
+    await zutatenTable.addZutat(name: "Zwiebel", id: 1, einheit: '');
     await rezeptZutatenTable.addZutatZuRezept(
-        rezeptID: 1, zutatID: 1, anzahl: 1, einheit: '');
+        rezeptID: 1, zutatID: 1, anzahl: 1);
     await fetchRezepte();
   }
 
   Future<void> createTable(Database database) async {
     await database.execute("""CREATE TABLE IF NOT EXISTS Rezepte(
     "id" INTEGER, 
-    "name" TEXT DEFAULT "", 
-    "bewertung" INTEGER DEFAULT 0, 
-    "zubereitung" TEXT DEFAULT "", 
-    "notizen" TEXT DEFAULT "",
+    "name" TEXT, 
+    "bewertung" INTEGER, 
+    "zubereitung" TEXT, 
+    "notizen" TEXT,
     "image" JSON , 
     PRIMARY KEY("id" AUTOINCREMENT)
     );""");
@@ -56,6 +56,7 @@ class DatenDb extends ChangeNotifier {
     await database.execute("""CREATE TABLE IF NOT EXISTS Zutaten(
     "id" INTEGER, 
     "name" TEXT,
+    "einheit" TEXT,
     PRIMARY KEY("id" AUTOINCREMENT)
     );""");
 
@@ -67,14 +68,16 @@ class DatenDb extends ChangeNotifier {
 
     await database.execute("""CREATE TABLE IF NOT EXISTS Einkaufsliste(
     "zutatID" INTEGER,
-    "eingekauft" INTEGER,
+    "menge" INTEGER,
+    "erledigt" INTEGER,
     PRIMARY KEY("zutatID"),
     FOREIGN KEY (zutatID) REFERENCES Zutaten(id)
     );""");
 
     await database.execute("""CREATE TABLE IF NOT EXISTS Inventar(
     "zutatID" INTEGER,
-    "eingekauft" INTEGER,
+    "menge" INTEGER,
+    "erledigt" INTEGER,
     PRIMARY KEY("zutatID"),
     FOREIGN KEY (zutatID) REFERENCES Zutaten(id)
     );""");
@@ -98,7 +101,6 @@ class DatenDb extends ChangeNotifier {
     "rezeptID" INTEGER,
     "zutatID" INTEGER,
     "anzahl" DOUBLE,
-    "einheit" TEXT,
     PRIMARY KEY(rezeptID,zutatID),
     FOREIGN KEY (rezeptID) REFERENCES Rezepte(id),
     FOREIGN KEY (zutatID) REFERENCES Zutaten(id)

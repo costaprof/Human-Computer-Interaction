@@ -3,7 +3,7 @@ import 'package:was_essen/widgets/item_tile.dart';
 
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import 'package:was_essen/widgets/item_list.dart';
-import '../../models/zutat.dart';
+import '../../models/list_zutat.dart';
 
 class Einkaufsliste extends StatelessWidget {
   const Einkaufsliste({super.key});
@@ -14,30 +14,14 @@ class Einkaufsliste extends StatelessWidget {
   }
 }
 
-List<Zutat> mockShoppingItems = [
-  Zutat(name: 'Milch', erledigt: false, menge: 2, einheit: 'liter'),
-  Zutat(name: 'Brot', erledigt: false, menge: 0),
-  Zutat(name: 'Eier', erledigt: false, menge: 0),
-  Zutat(
-    name: 'Käse',
-    erledigt: true,
-    menge: 0,
-  ),
-  Zutat(
-    name: 'Butter',
-    erledigt: true,
-    menge: 0,
-  ),
-  Zutat(
-    name: 'Apfel',
-    erledigt: false,
-    menge: 0,
-  ),
-  Zutat(
-    name: 'Bananen',
-    erledigt: false,
-    menge: 0,
-  ),
+List<ListZutat> mockShoppingItems = [
+  ListZutat(zutatID: 0, listID: 0, name: 'Milch', erledigt: false, menge: 2, einheit: 'liter'),
+  ListZutat(zutatID: 0, listID: 0, name: 'Brot', erledigt: false, menge: 2, einheit: ''),
+  ListZutat(zutatID: 0, listID: 0, name: 'Eier', erledigt: false, menge: 2, einheit: ''),
+  ListZutat(zutatID: 0, listID: 0, name: 'Käse', erledigt: false, menge: 2, einheit: ''),
+  ListZutat(zutatID: 0, listID: 0, name: 'Butter', erledigt: true, menge: 2, einheit: ''),
+  ListZutat(zutatID: 0, listID: 0, name: 'Apfel', erledigt: false, menge: 2, einheit: 'liter'),
+  ListZutat(zutatID: 0, listID: 0, name: 'Bananen', erledigt: false, menge: 2, einheit: ''),
 ];
 
 class CheckboxListTileExample extends StatefulWidget {
@@ -49,9 +33,9 @@ class CheckboxListTileExample extends StatefulWidget {
 }
 
 class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
-  final List<Zutat> pendingItems =
+  final List<ListZutat> pendingItems =
       mockShoppingItems.where((item) => !item.erledigt).toList();
-  final List<Zutat> completedItems =
+  final List<ListZutat> completedItems =
       mockShoppingItems.where((item) => item.erledigt).toList();
 
   final GlobalKey<AnimatedListState> _pendingListKey =
@@ -59,7 +43,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
   final GlobalKey<AnimatedListState> _completedListKey =
       GlobalKey<AnimatedListState>();
 
-  void _handleCheckboxChange(Zutat item, bool? value) {
+  void _handleCheckboxChange(ListZutat item, bool? value) {
     setState(() {
       item.erledigt = value!;
     });
@@ -75,7 +59,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
     });
   }
 
-  void _handleDeleteItem(Zutat item) {
+  void _handleDeleteItem(ListZutat item) {
     setState(() {
       if (item.erledigt) {
         completedItems.remove(item);
@@ -96,7 +80,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
     });
   }
 
-  void _moveToCompleted(Zutat item) {
+  void _moveToCompleted(ListZutat item) {
     final int index = pendingItems.indexOf(item);
     if (index != -1) {
       pendingItems.removeAt(index);
@@ -113,7 +97,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
     }
   }
 
-  void _moveToPending(Zutat item) {
+  void _moveToPending(ListZutat item) {
     final int index = completedItems.indexOf(item);
     if (index != -1) {
       completedItems.removeAt(index);
@@ -137,8 +121,8 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
         return ZutatHinzufuegenBottomSheet(
           onAddItem: (title, value) {
             setState(() {
-              Zutat newItem =
-                  Zutat(name: title, menge: value.toDouble(), erledigt: false);
+              ListZutat newItem =
+                  ListZutat(listID: 0, zutatID: 0, name: title, menge: value.toDouble(), erledigt: false, einheit: '');
               mockShoppingItems.add(newItem);
               pendingItems.add(newItem);
               _pendingListKey.currentState?.insertItem(pendingItems.length - 1);
