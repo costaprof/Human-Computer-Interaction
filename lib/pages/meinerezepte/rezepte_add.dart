@@ -41,23 +41,19 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
 
-      // Check if a Zutat with the same name already exists
-      var existingZutat = _zutaten
-          .firstWhereOrNull((z) => z.name.toLowerCase() == _name.toLowerCase());
+      var existingZutat = _zutaten.firstWhereOrNull((z) => z.name.toLowerCase() == _name.toLowerCase());
 
       if (existingZutat != null) {
-        // If it does, add the amounts together
         setState(() {
           existingZutat.menge += _menge;
         });
       } else {
-        // If it doesn't, add the Zutat to the list as before
         setState(() {
-          _zutaten.add(Zutat(
-              name: _name, menge: _menge, einheit: _einheit, erledigt: true));
+          _zutaten.add(Zutat(name: _name, menge: _menge, einheit: _einheit, erledigt: true));
         });
       }
 
+      // Clear the input fields after adding a Zutat
       _nameController.clear();
       _mengeController.clear();
       _einheitController.clear();
@@ -228,29 +224,77 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 30.0, vertical: 10),
-                      child: DropdownButtonFormField<String>(
-                        decoration: const InputDecoration(
-                          labelText: 'Einheit',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: _units.map((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(value),
-                          );
-                        }).toList(),
-                        onChanged: (String? newValue) {
-                          setState(() {
-                            _einheit = newValue!;
+                      padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 10),
+                      child: Autocomplete<String>(
+                        optionsBuilder: (TextEditingValue textEditingValue) {
+                          if (textEditingValue.text == '') {
+                            return const Iterable<String>.empty();
+                          }
+                          return _units.where((String option) {
+                            return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
                           });
                         },
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Bitte wählen Sie eine Einheit aus';
+                        onSelected: (String selection) {
+                          if (_units.contains(selection)) {
+                            setState(() {
+                              _einheit = selection;
+                            });
+                          } else {
+                            // Reset the field or handle invalid input
+                            _einheitController.clear();
+                            // Optionally, show an error message to the user
                           }
-                          return null;
+                        },
+                        fieldViewBuilder: (
+                            BuildContext context,
+                            TextEditingController fieldTextEditingController,
+                            FocusNode fieldFocusNode,
+                            VoidCallback onFieldSubmitted,
+                            ) {
+                          return TextFormField(
+                            controller: fieldTextEditingController,
+                            focusNode: fieldFocusNode,
+                            decoration: const InputDecoration(
+                              labelText: 'Einheit',
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty || !_units.contains(value)) {
+                                return 'Bitte wählen Sie eine Einheit aus';
+                              }
+                              return null;
+                            },
+                          );
+                        },
+                        optionsViewBuilder: (
+                            BuildContext context,
+                            AutocompleteOnSelected<String> onSelected,
+                            Iterable<String> options,
+                            ) {
+                          return Align(
+                            alignment: Alignment.topLeft,
+                            child: Material(
+                              child: Container(
+                                width: 300,
+                                height: 200,
+                                child: ListView.builder(
+                                  padding: EdgeInsets.all(10.0),
+                                  itemCount: options.length,
+                                  itemBuilder: (BuildContext context, int index) {
+                                    final String option = options.elementAt(index);
+                                    return GestureDetector(
+                                      onTap: () {
+                                        onSelected(option);
+                                      },
+                                      child: ListTile(
+                                        title: Text(option),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          );
                         },
                       ),
                     ),
