@@ -3,7 +3,9 @@ import './database_service.dart';
 class ZutatenTable {
   Future addZutat(
       {required String name,
-        int id = -1, String einheit = ""}) async {
+        int id = -1,
+        String einheit = ""
+      }) async {
     final database = await DatabaseService().database;
     if (await checkIfZutatIdNotExists(id: id)) {
       await database.insert("Zutaten",

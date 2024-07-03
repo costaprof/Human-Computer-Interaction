@@ -36,9 +36,9 @@ class DatenDb extends ChangeNotifier {
 
 
     //1 Zwiebel
-    await zutatenTable.addZutat(name: "Zwiebel", id: 1);
+    await zutatenTable.addZutat(name: "Zwiebel", id: 1, einheit: '');
     await rezeptZutatenTable.addZutatZuRezept(
-        rezeptID: 1, zutatID: 1, anzahl: 1, einheit: '');
+        rezeptID: 1, zutatID: 1, anzahl: 1);
     await fetchRezepte();
   }
 
