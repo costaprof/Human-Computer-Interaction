@@ -31,6 +31,18 @@ class MealApiService {
     }
   }
 
+  // Filter by ingredients
+  Future<Map<String, dynamic>?> filterByIngredients(
+      List<String> ingredients) async {
+    final response = await _dio.get('$_baseUrl/filter.php',
+        queryParameters: {'i': ingredients.join(',')});
+    if (response.statusCode == 200) {
+      return response.data;
+    } else {
+      throw Exception('Failed to load meals by ingredients');
+    }
+  }
+
   // Lookup full meal details by id
   Future<Map<String, dynamic>?> lookupMealById(String id) async {
     final response =
