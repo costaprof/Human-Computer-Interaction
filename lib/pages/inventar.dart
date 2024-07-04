@@ -22,13 +22,55 @@ class InventarList extends StatefulWidget {
 
 class InventarState extends State<InventarList> {
   List<ListZutat> inventoryItems = [
-    ListZutat(zutatID: 0, listID: 0, name: 'Milch', erledigt: false, menge: 2, einheit: 'liter'),
-    ListZutat(zutatID: 0, listID: 0, name: 'Brot', erledigt: false, menge: 2, einheit: ''),
-    ListZutat(zutatID: 0, listID: 0, name: 'Eier', erledigt: false, menge: 2, einheit: ''),
-    ListZutat(zutatID: 0, listID: 0, name: 'Käse', erledigt: false, menge: 2, einheit: ''),
-    ListZutat(zutatID: 0, listID: 0, name: 'Butter', erledigt: true, menge: 2, einheit: ''),
-    ListZutat(zutatID: 0, listID: 0, name: 'Apfel', erledigt: false, menge: 2, einheit: 'liter'),
-    ListZutat(zutatID: 0, listID: 0, name: 'Bananen', erledigt: false, menge: 2, einheit: ''),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Milch',
+        erledigt: false,
+        menge: 2,
+        einheit: 'liter'),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Brot',
+        erledigt: false,
+        menge: 2,
+        einheit: ''),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Eier',
+        erledigt: false,
+        menge: 2,
+        einheit: ''),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Käse',
+        erledigt: false,
+        menge: 2,
+        einheit: ''),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Butter',
+        erledigt: true,
+        menge: 2,
+        einheit: ''),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Apfel',
+        erledigt: false,
+        menge: 2,
+        einheit: 'liter'),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Bananen',
+        erledigt: false,
+        menge: 2,
+        einheit: ''),
   ];
 
   void _removeItem(ListZutat item) {
@@ -56,12 +98,18 @@ class InventarState extends State<InventarList> {
 
   void _handleAddItem() {
     showModalBottomSheet(
+      isScrollControlled: true,
       context: context,
       builder: (BuildContext bc) {
         return ZutatHinzufuegenBottomSheet(
-          onAddItem: (String name, int menge) {
-            _addItem(
-                ListZutat(listID: 0, zutatID: 0, name: name, erledigt: false, menge: menge.toDouble(), einheit: ''));
+          onAddItem: (String name, double menge) {
+            _addItem(ListZutat(
+                listID: 0,
+                zutatID: 0,
+                name: name,
+                erledigt: false,
+                menge: menge,
+                einheit: ''));
           },
         );
       },
