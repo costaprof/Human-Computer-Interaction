@@ -97,6 +97,26 @@ class ZutatHinzufuegenBottomSheetState
                   ),
                 ),
                 const SizedBox(width: 8.0),
+                Column(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_drop_up),
+                      onPressed: () {
+                        setState(() {
+                          newItemValue++;
+                        });
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_drop_down),
+                      onPressed: () {
+                        setState(() {
+                          if (newItemValue > 0) newItemValue--;
+                        });
+                      },
+                    ),
+                  ],
+                ),
                 Expanded(
                   flex: 3,
                   child: DropdownButtonFormField<String>(
@@ -122,26 +142,6 @@ class ZutatHinzufuegenBottomSheetState
                       return null;
                     },
                   ),
-                ),
-                Column(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_drop_up),
-                      onPressed: () {
-                        setState(() {
-                          newItemValue++;
-                        });
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.arrow_drop_down),
-                      onPressed: () {
-                        setState(() {
-                          if (newItemValue > 0) newItemValue--;
-                        });
-                      },
-                    ),
-                  ],
                 ),
               ],
             ),
