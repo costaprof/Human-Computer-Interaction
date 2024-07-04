@@ -5,7 +5,7 @@ import 'package:was_essen/services/my_food_db.dart';
 import 'package:was_essen/widgets/item_carousel.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
-import '../../models/zutat.dart';
+import '../../models/list_zutat.dart';
 
 class Inventar extends StatelessWidget {
   const Inventar({super.key});
@@ -24,14 +24,56 @@ class InventarList extends StatefulWidget {
 }
 
 class InventarState extends State<InventarList> {
-  List<Zutat> inventoryItems = [
-    Zutat(name: 'Tomato', erledigt: false, menge: 2, einheit: 'liter'),
-    Zutat(name: 'Lettuce', erledigt: false, menge: 0),
-    Zutat(name: 'Eggs', erledigt: false, menge: 0),
-    Zutat(name: 'Chocolate', erledigt: true, menge: 1, einheit: 'bar'),
-    Zutat(name: 'Butter', erledigt: true, menge: 0),
-    Zutat(name: 'Apfel', erledigt: false, menge: 0),
-    Zutat(name: 'Bananen', erledigt: false, menge: 0),
+  List<ListZutat> inventoryItems = [
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Milch',
+        erledigt: false,
+        menge: 2,
+        einheit: 'liter'),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Brot',
+        erledigt: false,
+        menge: 2,
+        einheit: ''),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Eier',
+        erledigt: false,
+        menge: 2,
+        einheit: ''),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Käse',
+        erledigt: false,
+        menge: 2,
+        einheit: ''),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Butter',
+        erledigt: true,
+        menge: 2,
+        einheit: ''),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Apfel',
+        erledigt: false,
+        menge: 2,
+        einheit: 'liter'),
+    ListZutat(
+        zutatID: 0,
+        listID: 0,
+        name: 'Bananen',
+        erledigt: false,
+        menge: 2,
+        einheit: ''),
   ];
 
   List<DisplayableItem> recipes = [];
@@ -64,26 +106,26 @@ class InventarState extends State<InventarList> {
     }
   }
 
-  void _removeItem(Zutat item) {
+  void _removeItem(ListZutat item) {
     setState(() {
       inventoryItems.remove(item);
       _fetchAndLogRecipes();
     });
   }
 
-  void _updateItem(Zutat updatedItem, bool? erledigt) {
+  void _updateItem(ListZutat updatedItem, bool? erledigt) {
     setState(() {
       int index =
           inventoryItems.indexWhere((item) => item.name == updatedItem.name);
       if (index != -1) {
         inventoryItems[index].erledigt =
             erledigt ?? inventoryItems[index].erledigt;
-        _fetchAndLogRecipes(); // Fetch and log recipes after updating an item
+        _fetchAndLogRecipes();
       }
     });
   }
 
-  void _addItem(Zutat newItem) {
+  void _addItem(ListZutat newItem) {
     setState(() {
       inventoryItems.add(newItem);
       _fetchAndLogRecipes(); // Fetch and log recipes after adding an item
@@ -92,13 +134,23 @@ class InventarState extends State<InventarList> {
 
   void _handleAddItem() {
     showModalBottomSheet(
+      isScrollControlled: true,
       context: context,
       builder: (BuildContext bc) {
-        return ZutatHinzufuegenBottomSheet(
-          onAddItem: (String name, int menge) {
-            _addItem(
-                Zutat(name: name, erledigt: false, menge: menge.toDouble()));
-          },
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: ZutatHinzufuegenBottomSheet(
+              onAddItem: (String name, double menge) {
+            _addItem(ListZutat(
+                listID: 0,
+                zutatID: 0,
+                name: name,
+                erledigt: false,
+                menge: menge,
+                einheit: ''));
+          }),
         );
       },
     );

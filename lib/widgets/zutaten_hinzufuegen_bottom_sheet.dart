@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:was_essen/global_vars.dart';
 import 'package:was_essen/pages/einkaufsliste/markt_suche.dart';
 
 class ZutatHinzufuegenBottomSheet extends StatefulWidget {
-  final Function(String, int) onAddItem;
+  final Function(String, double) onAddItem;
 
   const ZutatHinzufuegenBottomSheet({super.key, required this.onAddItem});
 
@@ -13,8 +14,11 @@ class ZutatHinzufuegenBottomSheet extends StatefulWidget {
 
 class ZutatHinzufuegenBottomSheetState
     extends State<ZutatHinzufuegenBottomSheet> {
+  final TextEditingController _titleController = TextEditingController();
   String newItemTitle = '';
-  int newItemValue = 0;
+  double newItemValue = 0;
+  String einheit = '';
+  bool isButtonEnabled = false;
 
   void marktSucheAufmachen(BuildContext context) async {
     await Navigator.push(
@@ -24,84 +28,146 @@ class ZutatHinzufuegenBottomSheetState
   }
 
   @override
+  void initState() {
+    super.initState();
+    _titleController.addListener(_updateButtonState);
+  }
+
+  @override
+  void dispose() {
+    _titleController.removeListener(_updateButtonState);
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  void _updateButtonState() {
+    setState(() {
+      isButtonEnabled = _titleController.text.isNotEmpty;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Zutat hinzufügen',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-          TextField(
-            decoration: const InputDecoration(
-              labelText: 'Zutat',
-            ),
-            onChanged: (value) {
-              newItemTitle = value;
-            },
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  decoration: const InputDecoration(
-                    labelText: 'Anzahl',
-                  ),
-                  keyboardType: TextInputType.number,
-                  onChanged: (value) {
-                    newItemValue = int.tryParse(value) ?? 0;
-                  },
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 16.0,
+          right: 16.0,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 16.0,
+          top: 16.0,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Zutat hinzufügen',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            TextField(
+              controller: _titleController,
+              decoration: const InputDecoration(
+                labelText: 'Zutat',
               ),
-              Column(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_drop_up),
-                    onPressed: () {
-                      setState(() {
-                        newItemValue++;
-                      });
+              onChanged: (value) {
+                newItemTitle = value;
+              },
+            ),
+            const SizedBox(height: 16.0),
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    decoration: const InputDecoration(
+                      labelText: 'Anzahl',
+                    ),
+                    keyboardType: TextInputType.number,
+                    onChanged: (value) {
+                      newItemValue = double.tryParse(value) ?? 0;
                     },
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.arrow_drop_down),
-                    onPressed: () {
+                ),
+                const SizedBox(width: 8.0),
+                Column(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_drop_up),
+                      onPressed: () {
+                        setState(() {
+                          newItemValue++;
+                        });
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_drop_down),
+                      onPressed: () {
+                        setState(() {
+                          if (newItemValue > 0) newItemValue--;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+                Expanded(
+                  flex: 3,
+                  child: DropdownButtonFormField<String>(
+                    decoration: const InputDecoration(
+                      labelText: 'Einheit',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: units.map((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value),
+                      );
+                    }).toList(),
+                    onChanged: (String? newValue) {
                       setState(() {
-                        if (newItemValue > 0) newItemValue--;
+                        einheit = newValue!;
                       });
                     },
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Bitte wählen Sie eine Einheit aus';
+                      }
+                      return null;
+                    },
                   ),
-                ],
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              ElevatedButton(
-                onPressed: () {
-                  widget.onAddItem(newItemTitle, newItemValue);
-                  Navigator.pop(context);
-                },
-                child: const Text('Speichern'),
-              ),
-              ElevatedButton(
-                onPressed: () => marktSucheAufmachen(context),
-                child: const Text('Marktverfügbarkeit'),
-              )
-            ],
-          )
-        ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 16.0),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ElevatedButton(
+                  onPressed: isButtonEnabled
+                      ? () {
+                          widget.onAddItem(newItemTitle, newItemValue);
+                          Navigator.pop(context);
+                        }
+                      : null,
+                  child: const Text('Speichern'),
+                ),
+                ElevatedButton(
+                  onPressed: isButtonEnabled
+                      ? () => marktSucheAufmachen(context)
+                      : null,
+                  child: const Text('Marktverfügbarkeit'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
