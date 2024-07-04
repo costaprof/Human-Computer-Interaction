@@ -30,6 +30,7 @@ class ItemTile extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(item.menge.toString()).padding(horizontal: 2.0),
+                      Text(item.einheit).padding(horizontal: 2.0),
                       IconButton(
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () => onDelete(item),
