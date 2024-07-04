@@ -159,7 +159,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
     showModalBottomSheet(
       isScrollControlled: true,
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext bc) {
         return Padding(
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).viewInsets.bottom,

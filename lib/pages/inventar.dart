@@ -101,8 +101,12 @@ class InventarState extends State<InventarList> {
       isScrollControlled: true,
       context: context,
       builder: (BuildContext bc) {
-        return ZutatHinzufuegenBottomSheet(
-          onAddItem: (String name, double menge) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: ZutatHinzufuegenBottomSheet(
+              onAddItem: (String name, double menge) {
             _addItem(ListZutat(
                 listID: 0,
                 zutatID: 0,
@@ -110,7 +114,7 @@ class InventarState extends State<InventarList> {
                 erledigt: false,
                 menge: menge,
                 einheit: ''));
-          },
+          }),
         );
       },
     );
