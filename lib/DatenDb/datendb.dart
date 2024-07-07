@@ -20,6 +20,8 @@ class DatenDb extends ChangeNotifier {
   RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
   ZutatenTable zutatenTable = ZutatenTable();
 
+  get database => null;
+
   initialData() async {
     //https://www.chefkoch.de/rezepte/452791137770019/All-American-Burger.html
     final ByteData data1 =
@@ -127,4 +129,21 @@ class DatenDb extends ChangeNotifier {
           await rezeptZutatenTable.fetchZutatenByID(rezeptID: rezept.id);
     }
   }
+
+  Future<void> deleteRecipeById(int id) async {
+    final db = await database;
+    try {
+      await db.delete(
+        'Rezepte',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      await fetchRezepte(); // Refresh the list of recipes after deletion
+      notifyListeners(); // Notify UI components of the change.
+    } catch (e) {
+      print('Error deleting recipe: $e');
+    }
+  }
 }
+
+

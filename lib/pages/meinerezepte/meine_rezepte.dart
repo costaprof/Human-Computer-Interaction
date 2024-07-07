@@ -93,7 +93,20 @@ class _MeineRezepteState extends State<MeineRezepte> {
                         style:
                         const TextStyle(fontSize: 24, color: Colors.white),
                       ),
-                      trailing: const Icon(Icons.more_vert),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete),
+                        onPressed: () {
+                          var recipeId = _foundRezepte.elementAt(index).id;
+                          datendb.deleteRecipeById(recipeId);
+                          setState(() {
+                            _foundRezepte.removeAt(index);
+                            // You might also need to implement the actual deletion from the database or the source of the data
+                          });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Recipe deleted successfully')),
+                          );
+                        },
+                      ),
                       onTap: () {
                         _onItemClicked(context, _foundRezepte.elementAt(index));
                       },
