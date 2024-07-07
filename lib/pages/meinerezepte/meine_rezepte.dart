@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+
 
 import '../../DatenDb/datendb.dart';
 import '../../models/rezept.dart';
@@ -85,13 +87,26 @@ class _MeineRezepteState extends State<MeineRezepte> {
                     margin: const EdgeInsets.symmetric(vertical: 10),
                     child: ListTile(
                       leading: _foundRezepte.elementAt(index).image,
-                      title: Text(_foundRezepte.elementAt(index).name,
-                          style: const TextStyle(
-                              fontSize: 24, color: Colors.white)),
-                      subtitle: Text(
-                        _foundRezepte.elementAt(index).bewertung.toString(),
-                        style:
-                        const TextStyle(fontSize: 24, color: Colors.white),
+                      title: Text(
+                        _foundRezepte.elementAt(index).name,
+                        style: const TextStyle(fontSize: 24, color: Colors.white),
+                      ),
+                      subtitle: Row(
+                        children: [
+                          Text(
+                            _foundRezepte.elementAt(index).bewertung.toString(),
+                            style: const TextStyle(fontSize: 24, color: Colors.white),
+                          ),
+                          SizedBox(width: 4),
+                          RatingBarIndicator(
+                            rating: _foundRezepte.elementAt(index).bewertung.toDouble(),
+                            itemBuilder: (context, index) => Icon(
+                              Icons.star,
+                              color: Colors.amber,
+                            ),
+                            itemSize: 20.0,
+                          ),
+                        ],
                       ),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete),
@@ -100,7 +115,6 @@ class _MeineRezepteState extends State<MeineRezepte> {
                           datendb.deleteRecipeById(recipeId);
                           setState(() {
                             _foundRezepte.removeAt(index);
-                            // You might also need to implement the actual deletion from the database or the source of the data
                           });
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Recipe deleted successfully')),
@@ -111,9 +125,10 @@ class _MeineRezepteState extends State<MeineRezepte> {
                         _onItemClicked(context, _foundRezepte.elementAt(index));
                       },
                     ),
+
+                    ),
                   ),
                 ),
-              ),
             ],
           )),
       floatingActionButton: FloatingActionButton(
