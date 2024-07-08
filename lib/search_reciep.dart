@@ -116,7 +116,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
   Widget historySearchContainer(String searchValue) {
     return Container(
-      decoration: getBoxDeco(8, Colors.grey),
+      decoration: getBoxDeco(8, Colors.white),
       padding: const EdgeInsets.all(8),
       child: Center(
         child: Text(searchValue),

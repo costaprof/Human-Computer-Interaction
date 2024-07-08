@@ -93,7 +93,7 @@ class _SearchBoxState extends State<SearchBox> {
               enabledBorder: InputBorder.none,
               border: InputBorder.none,
               hintText: "Suche Rezept",
-              hintStyle: TextStyle(color: Colors.grey),
+              hintStyle: TextStyle(color: Colors.black),
             ),
             onEditingComplete: () {
               widget.onEditFinished(widget.controller.text);
