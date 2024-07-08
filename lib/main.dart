@@ -13,9 +13,7 @@ import './DatenDb/datendb.dart';
 import 'search_reciep.dart';
 import 'global_vars.dart';
 
-Future main() async {
-  await dotenv.load();
-
+main() {
   runApp(
     ChangeNotifierProvider(
       create: (context) => DatenDb(),

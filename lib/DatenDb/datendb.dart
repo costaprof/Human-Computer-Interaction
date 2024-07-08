@@ -39,10 +39,10 @@ class DatenDb extends ChangeNotifier {
     await zutatenTable.addZutat(name: "Zwiebel", id: 1, einheit: '');
     await rezeptZutatenTable.addZutatZuRezept(
         rezeptID: 1, zutatID: 1, anzahl: 1);
-    await fetchRezepte();
+    await fetchFullRezepte();
   }
 
-  Future<void> createTable(Database database) async {
+  Future createTable(Database database) async {
     await database.execute("""CREATE TABLE IF NOT EXISTS Rezepte(
     "id" INTEGER, 
     "name" TEXT, 
@@ -119,10 +119,14 @@ class DatenDb extends ChangeNotifier {
         zubereitung: zubereitung,
         notizen: notizen,
         image: image);
-    await fetchRezepte();
+    await fetchFullRezepte();
   }
 
-  Future fetchRezepte() async {
+  /**
+   * Aktualisiert lokale Variable List<Rezept> rezepte auf den stand der DB und
+   * befüllt die Zutatenliste der jeweiligen Rezept Objekte.
+   */
+  Future fetchFullRezepte() async {
     rezepte = await rezepteTable.fetchRezepte();
     for (var rezept in rezepte) {
       rezept.zutaten =

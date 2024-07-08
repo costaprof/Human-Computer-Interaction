@@ -73,7 +73,6 @@ flutter:
     - 'assets/burger.png'
     - 'assets/chicken_curry.png'
     - 'assets/all-american-burger.png'
-    - '.env'
     - 'assets/marktsuche.jpg'
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
