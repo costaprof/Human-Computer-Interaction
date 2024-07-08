@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/global_decoration.dart';
+import 'package:was_essen/models/search_History.dart';
 import 'package:was_essen/search_box.dart';
 import 'models/types.dart';
 import 'widgets/filter_recipe.dart';
+
+var isSearchClicked = ValueNotifier(true);
 
 class SearchReciepe extends StatefulWidget {
   final List<Recipe> reciepeList;
@@ -21,12 +24,23 @@ class _SearchReciepeState extends State<SearchReciepe> {
   //Current Reciep List that need to be filtered
   List<Recipe> currentListReciep = [];
 
+  //@ 07/07/2024
+  //Made a List<SearchHistory> Class (Check Models) That Has by Default 5 SearchHistories with the Same SearchDate (DateTime.now())
+
+  List<SearchHistory> historySearchList = [
+    SearchHistory(searchValue: "Burger", searchedAt: DateTime.now()),
+    SearchHistory(searchValue: "lasagne", searchedAt: DateTime.now()),
+    SearchHistory(searchValue: "tomatensuppe", searchedAt: DateTime.now()),
+    SearchHistory(searchValue: "salat", searchedAt: DateTime.now()),
+    SearchHistory(searchValue: "schokoladenpudding", searchedAt: DateTime.now())
+  ];
+
   @override
   void initState() {
     //initialize the reciep list with the list from home page
 
     resetData();
-
+    sortSearchHistoryByDate(historySearchList);
     super.initState();
   }
 
@@ -43,10 +57,12 @@ class _SearchReciepeState extends State<SearchReciepe> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               SearchBox(
-                  hintText: "",
-                  controller: searchRecipeController,
-                  onChanged: filterRecieps,
-                  boxWidth: MediaQuery.of(context).size.width / 1.1 - 55),
+                hintText: "",
+                controller: searchRecipeController,
+                onChanged: filterRecieps,
+                boxWidth: MediaQuery.of(context).size.width / 1.1 - 55,
+                onEditFinished: onEditSearchCompleted,
+              ),
               filterBtnWidget()
             ],
           ),
@@ -55,11 +71,72 @@ class _SearchReciepeState extends State<SearchReciepe> {
           height: 10,
         ),
 
+        //Show Last Search History filtered on DateTime
+
+        historySearchWidget(),
+        const SizedBox(
+          height: 10,
+        ),
         //Here List of Recipe after Filtring them
 
         Expanded(child: recieListWidget())
       ],
     );
+  }
+
+  Widget historySearchWidget() {
+    return ValueListenableBuilder(
+        valueListenable: isSearchClicked,
+        builder: (context, value, _) {
+          if (isSearchClicked.value) {
+            return SizedBox(
+              width: MediaQuery.of(context).size.width / 1.1,
+              child: Column(
+                children: [
+                  for (int i = 0; i < historySearchList.length; i++)
+                    Column(
+                      children: [
+                        historySearchContainer(
+                            historySearchList.elementAt(i).searchValue!),
+                        const SizedBox(
+                          height: 10,
+                        )
+                      ],
+                    )
+                ],
+              ),
+            );
+          }
+
+          return Container();
+        });
+  }
+
+  //value of History Search
+
+  Widget historySearchContainer(String searchValue) {
+    return Container(
+      decoration: getBoxDeco(8, Colors.grey),
+      padding: const EdgeInsets.all(8),
+      child: Center(
+        child: Text(searchValue),
+      ),
+    );
+  }
+
+  //delete SearchHistory Btn for specific Search Value
+  Widget deleteSearchValueBtn(String searchValue) {
+    return GestureDetector(
+        onTap: () {
+          setState(() {
+            historySearchList
+                .removeWhere((element) => element.searchValue == searchValue);
+          });
+        },
+        child: const Icon(
+          Icons.close,
+          size: 20,
+        ));
   }
 
   //--FILTER Button Widget
@@ -90,7 +167,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
         builder: (context, value, _) {
           if (currentListLength.value == 0) {
             return const Center(
-              child: Text("Empty List"),
+              child: Text("Leere Liste"),
             );
           }
           return SingleChildScrollView(
@@ -110,10 +187,21 @@ class _SearchReciepeState extends State<SearchReciepe> {
       children: [
         Container(
           decoration: getBoxDeco(8, const Color.fromARGB(95, 216, 216, 216)),
-          height: 100,
+          //height: 100,
+          padding: const EdgeInsets.all(2),
           width: MediaQuery.of(context).size.width / 1.1,
           child: Column(
-            children: [Text(r.name)],
+            children: [
+              Row(
+                children: [
+                  imageReciepe(r),
+                  const SizedBox(
+                    width: 10,
+                  ),
+                  Text(r.name)
+                ],
+              )
+            ],
           ),
         ),
         //Make Extra Sppace for the Next Recipe
@@ -124,11 +212,19 @@ class _SearchReciepeState extends State<SearchReciepe> {
     );
   }
 
+  Widget imageReciepe(Recipe r) {
+    return Image(
+      image: NetworkImage(r.imageUrl),
+      height: 200,
+      width: 200,
+    );
+  }
+
   //Main Function to Filter Recieps
   //Param : String searchValue
   void filterRecieps(String searchValue) {
     //reset controller value + reset current list to old list
-
+    currentListReciep = widget.reciepeList;
     if (searchValue != "") {
       List<Recipe> suggestion = currentListReciep.where((r) {
         String reciepeName = r.name.toLowerCase();
@@ -148,8 +244,9 @@ class _SearchReciepeState extends State<SearchReciepe> {
   void resetData() {
     setState(() {
       searchRecipeController.text = "";
-      currentListReciep = widget.reciepeList;
+      currentListReciep = [];
       currentListLength.value = currentListReciep.length;
+      isSearchClicked.value = true;
     });
   }
 
@@ -162,4 +259,38 @@ class _SearchReciepeState extends State<SearchReciepe> {
           return FilterWidget(reciepeList: currentListReciep);
         });
   }
+
+  //function that filters searchHistory by date
+  void sortSearchHistoryByDate(List<SearchHistory> historySearchList) {
+    setState(() {
+      historySearchList.sort((a, b) => b.searchedAt!.compareTo(a.searchedAt!));
+    });
+  }
+
+  //Function that addes new Search History After the Edit Complete Event Triggered
+  //When you press Enter
+  void onEditSearchCompleted(String value) {
+    if(value!=""){
+      if (searchExists(value)) {
+      int foundAtIndex = historySearchList
+          .indexWhere((element) => element.searchValue!.toLowerCase() == value.toLowerCase());
+      setState(() {
+        historySearchList.elementAt(foundAtIndex).searchedAt = DateTime.now();
+      });
+    } else {
+      setState(() {
+        historySearchList
+            .add(SearchHistory(searchValue: value, searchedAt: DateTime.now()));
+      });
+    }
+    sortSearchHistoryByDate(historySearchList);
+    }
+  }
+
+  bool searchExists(String searchValue) {
+    return historySearchList.indexWhere((element) =>
+            element.searchValue!.toLowerCase() == searchValue.toLowerCase()) !=
+        -1;
+  }
 }
+
