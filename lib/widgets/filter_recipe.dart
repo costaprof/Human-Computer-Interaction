@@ -43,7 +43,7 @@ class _FilterWidgetState extends State<FilterWidget> {
                 height: 10,
               ),
               const Text(
-                "Filter List",
+                "Filter Liste",
                 style: TextStyle(color: Colors.black, fontSize: 25),
               ),
               const SizedBox(
@@ -71,7 +71,7 @@ class _FilterWidgetState extends State<FilterWidget> {
         decoration: getBoxDeco(8, Colors.white),
         child: const Center(
           child: Text(
-            "Apply Filters",
+            "Filter anwenden",
             style: TextStyle(color: Colors.black, fontSize: 20),
           ),
         ),

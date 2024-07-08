@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
-
+import 'package:was_essen/search_reciep.dart';
 import 'global_decoration.dart';
+
+//Modified at 07/07/2024
 
 class SearchBox extends StatefulWidget {
   final String hintText;
   final TextEditingController controller;
-  final Function(String value) onChanged;
+  final Function(String value) onChanged; //every time you type anything
   final double boxWidth;
+  final Function(String value) onEditFinished; //when you press enter
   const SearchBox(
       {super.key,
       required this.hintText,
       required this.controller,
       required this.onChanged,
-      required this.boxWidth});
+      required this.boxWidth,
+      required this.onEditFinished});
 
   @override
   State<SearchBox> createState() => _SearchBoxState();
@@ -91,12 +95,23 @@ class _SearchBoxState extends State<SearchBox> {
               hintText: "Suche Rezept",
               hintStyle: TextStyle(color: Colors.grey),
             ),
-            onChanged: (val) {
-              widget.onChanged(val);
+            onEditingComplete: () {
+              widget.onEditFinished(widget.controller.text);
+              widget.onChanged(widget.controller.text);
+              isSearchClicked.value = false;
             },
+            onTap: () {
+              setState(() {
+                isSearchClicked.value = true;
+              });
+            },
+            /*onChanged: (val) {
+              widget.onChanged(val);
+            },*/
           ),
         ),
       ),
     );
   }
+
 }
