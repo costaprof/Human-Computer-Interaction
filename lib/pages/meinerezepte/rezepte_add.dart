@@ -17,7 +17,6 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   final List<Zutat> _zutaten = [];
   final _formKey = GlobalKey<FormState>();
   String _name = '';
-  double _menge = 0.0;
   String _einheit = '';
   final String _zubereitung = '';
   final String _notizen = '';
@@ -48,13 +47,13 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       if (existingZutat != null) {
         // If it does, add the amounts together
         setState(() {
-          existingZutat.menge += _menge;
+          //existingZutat.menge += _menge;
         });
       } else {
         // If it doesn't, add the Zutat to the list as before
         setState(() {
-          _zutaten.add(Zutat(
-              name: _name, menge: _menge, einheit: _einheit, erledigt: true));
+          //_zutaten.add(List(
+          //    name: _name, menge: _menge, einheit: _einheit, erledigt: true));
         });
       }
 
@@ -203,8 +202,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         onSaved: (value) {
                           double? parsedValue = double.tryParse(value!);
                           if (parsedValue != null) {
-                            _menge = parsedValue;
-                            print('Saved value: $_menge'); // Add this line
+                            //_menge = parsedValue;
+                            //print('Saved value: $_menge'); // Add this line
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -288,7 +287,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                                   cells: <DataCell>[
                                     DataCell(Text(zutat.name)),
                                     DataCell(Center(
-                                        child: Text(zutat.menge.toString()))),
+                                        child: Text(''/*zutat.menge.toString()*/))),
                                     DataCell(
                                       Text(zutat.einheit),
                                     ),

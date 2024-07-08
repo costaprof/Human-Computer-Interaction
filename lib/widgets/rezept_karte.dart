@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:styled_widget/styled_widget.dart';
 import 'dart:typed_data';
 import 'package:provider/provider.dart';
+import 'package:was_essen/DatenDb/rezepte_table.dart';
 
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
@@ -23,7 +24,7 @@ class RezeptKarte extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    List<RezeptZutat> _zutaten = rezept.zutaten;
+    List<RezeptZutat> zutaten = rezept.zutaten;
     return Card(
       margin: const EdgeInsets.all(16.0),
       shape: RoundedRectangleBorder(
@@ -78,17 +79,17 @@ class RezeptKarte extends StatelessWidget {
                           label: Text('Einheit'),
                         ),
                       ],
-                      rows: _zutaten
+                      rows: zutaten
                           .map((zutat) => DataRow(
-                        cells: <DataCell>[
-                          DataCell(Text(zutat.name)),
-                          DataCell(Center(
-                              child: Text(zutat.anzahl.toString()))),
-                          DataCell(
-                            Text(zutat.einheit),
-                          ),
-                        ],
-                      ))
+                                cells: <DataCell>[
+                                  DataCell(Text(zutat.name)),
+                                  DataCell(Center(
+                                      child: Text(zutat.anzahl.toString()))),
+                                  DataCell(
+                                    Text(zutat.einheit),
+                                  ),
+                                ],
+                              ))
                           .toList(),
                     ),
                   ),
@@ -117,13 +118,16 @@ class RezeptKarte extends StatelessWidget {
                 CustomButton(
                   initialLabel: 'Einkaufsliste',
                   confirmationLabel: 'In Einkaufsliste',
-                  onPressed: () => print('Einkaufsliste pressed'),
+                  onPressed: () => _printZutaten(zutaten),
                 ),
                 const SizedBox(height: 4),
                 CustomButton(
                   initialLabel: 'Meine Rezepte',
                   confirmationLabel: 'Rezept gespeichert!',
-                  onPressed: () => print('Meine Rezepte pressed'),
+                  onPressed: () => datendb.addRezept(
+                      name: rezept.name,
+                      id: rezept.id,
+                      zubereitung: rezept.zubereitung),
                 ),
                 const SizedBox(height: 4),
                 CustomButton(
@@ -137,6 +141,13 @@ class RezeptKarte extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _printZutaten(List<RezeptZutat> zutaten) {
+    zutaten.forEach((zutat) {
+      print(
+          'Name: ${zutat.name}, Menge: ${zutat.anzahl}, Einheit: ${zutat.einheit}');
+    });
   }
 }
 
