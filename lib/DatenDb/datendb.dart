@@ -1,14 +1,22 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:was_essen/models/rezept.dart';
 
+import '../models/list_zutat.dart';
+import '../models/rezept.dart';
+import '../models/rezept_zutat.dart';
+import '../services/my_food_db.dart';
+import 'rezept_zutaten_table.dart';
 import 'rezept_zutaten_table.dart';
 import 'rezepte_table.dart';
 import 'zutaten_table.dart';
 
 class DatenDb extends ChangeNotifier {
   List<Rezept> rezepte = [];
+  List<String> zutaten = [];
+  List<Rezept> meineRezepte = [];
+  List<ListZutat> einkaufsliste = [];
+  List<ListZutat> inventar = [];
   Rezept rezeptById = Rezept(
       id: -1,
       name: "name",
@@ -20,18 +28,19 @@ class DatenDb extends ChangeNotifier {
   RezepteTable rezepteTable = RezepteTable();
   RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
   ZutatenTable zutatenTable = ZutatenTable();
+  MealApiService mealApiService = MealApiService();
 
   initialData() async {
     //https://www.chefkoch.de/rezepte/452791137770019/All-American-Burger.html
     final ByteData data1 =
-        await rootBundle.load('assets/all-american-burger.png');
+    await rootBundle.load('assets/all-american-burger.png');
     Uint8List bytes = data1.buffer.asUint8List();
 
     rezepteTable.addRezept(
         id: 1,
         name: 'All American Burger',
         zubereitung:
-            "Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\nDas Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\nIn der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\nDie Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten.\nAnschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren.\nTipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden. ",
+        "Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\nDas Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\nIn der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\nDie Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten.\nAnschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren.\nTipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden. ",
         notizen: "",
         image: bytes);
 
@@ -39,6 +48,7 @@ class DatenDb extends ChangeNotifier {
     await zutatenTable.addZutat(name: "Zwiebel", id: 1, einheit: '');
     await rezeptZutatenTable.addZutatZuRezept(
         rezeptID: 1, zutatID: 1, anzahl: 1);
+    await addRezeptFromMfdId(id: 52932);
     await fetchFullRezepte();
   }
 
@@ -50,7 +60,7 @@ class DatenDb extends ChangeNotifier {
     "zubereitung" TEXT, 
     "notizen" TEXT,
     "image" JSON , 
-    PRIMARY KEY("id" AUTOINCREMENT)
+    PRIMARY KEY("id")
     );""");
 
     await database.execute("""CREATE TABLE IF NOT EXISTS Zutaten(
@@ -107,18 +117,27 @@ class DatenDb extends ChangeNotifier {
     );""");
   }
 
-  Future addRezept(
-      {required String name,
-      int id = -1,
-      String zubereitung = "",
-      String notizen = "",
-      image}) async {
+  // Future addToMeineRezepte({required int rezeptID, int bewertung = 0}) async{
+  //
+  // }
+
+  Future addRezept({required String name,
+    int id = -1,
+    String zubereitung = "",
+    String notizen = "",
+    image}) async {
     await rezepteTable.addRezept(
         name: name,
-        id: id,
+        id: id != -1 ? id : await rezepteTable.getIdCounter(),
         zubereitung: zubereitung,
         notizen: notizen,
         image: image);
+    await fetchFullRezepte();
+  }
+
+  Future addRezeptFromMfdId({required int id}) async {
+    final response = await mealApiService.lookupMealById(id.toString());
+    await rezepteTable.addRezeptFromMfd(response: response);
     await fetchFullRezepte();
   }
 
@@ -130,7 +149,7 @@ class DatenDb extends ChangeNotifier {
     rezepte = await rezepteTable.fetchRezepte();
     for (var rezept in rezepte) {
       rezept.zutaten =
-          await rezeptZutatenTable.fetchZutatenByID(rezeptID: rezept.id);
+      await rezeptZutatenTable.fetchZutatenByID(rezeptID: rezept.id);
     }
   }
 }

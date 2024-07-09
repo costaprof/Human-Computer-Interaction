@@ -16,9 +16,9 @@ class Rezept {
   Rezept({
     required this.id,
     required this.name,
-    required this.bewertung,
+    this.bewertung = -1,
     required this.zubereitung,
-    required this.notizen,
+    this.notizen = "",
     required this.image,
     required this.zutaten,
   });
@@ -26,10 +26,70 @@ class Rezept {
   factory Rezept.fromSqfliteDatabase(Map<String, dynamic> map) => Rezept(
         id: map['id']?.toInt() ?? -1,
         name: map['name'] ?? '',
-        bewertung: map['bewertung'] ?? 0,
+        bewertung: map['bewertung'] ?? -1,
         zubereitung: map['zubereitung'] ?? '',
         notizen: map['notizen'] ?? '',
         image: Image.memory(Uint8List.fromList(map['image'])),
         zutaten: [],
       );
+
+  factory Rezept.fromMFDresponse(Map<String, dynamic> map){
+    List<RezeptZutat> zutaten = [];
+    for (int i = 1; i <= 20; i++) {
+      final ingredient = map['strIngredient$i'];
+      final measureRaw = map['strMeasure$i'];
+      String measure = "";
+      String splittedMeasure2nd = "";
+      double anzahl = 1.0;
+      if (ingredient != null && ingredient.isNotEmpty) {
+        List<String> splittedMeasure = measureRaw.toString().split(' ');
+        int zahlenabschnitte = 0;
+        for(var measure in splittedMeasure){
+          if(double.tryParse(measure)!=null) zahlenabschnitte+=1;
+        }
+        if(zahlenabschnitte<=1){
+          for(int i=1;i<splittedMeasure.length;i++){
+            splittedMeasure2nd += ("${splittedMeasure.elementAt(i)} ");
+          }
+          final anzahlRaw = double.tryParse(splittedMeasure.elementAt(0));
+          if(anzahlRaw!=null){
+            anzahl = anzahlRaw;
+            measure = splittedMeasure2nd;
+          }else if(splittedMeasure.elementAt(0).contains('/')){
+            List<String> bruchzahl = splittedMeasure.elementAt(0).split('/');
+            var zahl0 = double.tryParse(bruchzahl.elementAt(0));
+            var zahl1 = double.tryParse(bruchzahl.elementAt(1));
+            if(bruchzahl.length==2 && zahl0!=null && zahl1!=null){
+              anzahl = zahl0/zahl1;
+              measure = splittedMeasure2nd;
+            }
+          }else if(measureRaw.replaceAll(new RegExp(r'[0-9]'),'')=='g'){
+            final anzahlRaw = double.tryParse(measureRaw.replaceAll(new RegExp(r'[^0-9]'),''));
+            if(anzahlRaw!=null){
+              anzahl = anzahlRaw;
+              measure = 'gramm';
+            }
+          }
+        }else{
+          anzahl = 1.0;
+          measure = measureRaw;
+        }
+
+        zutaten.add(RezeptZutat(
+          zutatID: 0,
+          name: ingredient,
+          anzahl: anzahl,
+          einheit: measure,
+        ));
+      }
+    }
+
+    return Rezept(
+      id: map['idMeal']?.toInt(),
+      name: map['strMeal'],
+      zubereitung: map['strInstructions'],
+      image: Image.network(map['strMealThumb']),
+      zutaten: zutaten
+    );
+  }
 }

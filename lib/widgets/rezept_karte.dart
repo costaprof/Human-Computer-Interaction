@@ -84,7 +84,7 @@ class RezeptKarte extends StatelessWidget {
                                 cells: <DataCell>[
                                   DataCell(Text(zutat.name)),
                                   DataCell(Center(
-                                      child: Text(zutat.anzahl.toString()))),
+                                      child: Text(zutat.anzahl.toStringAsFixed(2)))),
                                   DataCell(
                                     Text(zutat.einheit),
                                   ),

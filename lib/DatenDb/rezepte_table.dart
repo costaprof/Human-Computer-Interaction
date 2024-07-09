@@ -1,9 +1,17 @@
-import 'package:was_essen/models/zutat.dart';
+import 'package:flutter/services.dart';
 
-import './database_service.dart';
 import '../models/rezept.dart';
+import '../services/my_food_db.dart';
+import './zutaten_table.dart';
+import 'database_service.dart';
+import 'rezept_zutaten_table.dart';
 
 class RezepteTable {
+  static int idCounter = 2;
+  MealApiService mealApiService = MealApiService();
+  RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
+  ZutatenTable zutatenTable = ZutatenTable();
+
   Future addRezept(
       {required String name,
       required int id,
@@ -13,7 +21,7 @@ class RezepteTable {
     final database = await DatabaseService().database;
     if (await checkIfRezeptIdNotExists(id: id)) {
       await database.insert("Rezepte", {
-        "id": id == -1 ? '' : id,
+        "id": id,
         "name": name,
         "bewertung": -1,
         "zubereitung": zubereitung,
@@ -21,6 +29,152 @@ class RezepteTable {
         "image": image
       });
     }
+  }
+
+  Future addRezeptFromMfd({required Map<String, dynamic>? response}) async {
+    if (response != null && response['meals'] != null) {
+      final map = response['meals'][0];
+      int idMeal = int.parse(map['idMeal']);
+      String imageUrl = map['strMealThumb'];
+
+      final ByteData data1 =
+          await NetworkAssetBundle(Uri.parse(imageUrl)).load(imageUrl);
+      Uint8List bytes = data1.buffer.asUint8List();
+      await addRezept(
+          id: idMeal,
+          name: map['strMeal'],
+          zubereitung: map['strInstructions'],
+          notizen: "",
+          image: bytes);
+
+      for (int i = 1; i <= 20; i++) {
+        final ingredient = map['strIngredient$i'];
+        final measureRaw = map['strMeasure$i'];
+        if (ingredient != null && ingredient.isNotEmpty) {
+          var (anzahl, measure) = splitApiMeasure(measureRaw: measureRaw);
+          if (await zutatenTable.checkIfZutatNotExists(name: ingredient, einheit: measure)) {
+            int zutatID = await zutatenTable.getIdCounter();
+            await zutatenTable.addZutat(
+                id: zutatID, name: ingredient, einheit: measure);
+            await rezeptZutatenTable.addZutatZuRezept(
+                rezeptID: idMeal, zutatID: zutatID, anzahl: anzahl);
+          }
+        }
+      }
+    }
+  }
+
+  (double, String) splitApiMeasure({required String measureRaw}) {
+    String measure = "";
+    String splittedMeasure2nd = "";
+    double anzahl = 1.0;
+    List<String> splittedMeasure = measureRaw.toString().split(' ');
+    int zahlenabschnitte = 0;
+    for (var measure in splittedMeasure) {
+      if (double.tryParse(measure.replaceAll(new RegExp(r'[^0-9]'), '')) !=
+          null) zahlenabschnitte += 1;
+    }
+    if (zahlenabschnitte <= 1) {
+      for (int i = 1; i < splittedMeasure.length; i++) {
+        splittedMeasure2nd += ("${splittedMeasure.elementAt(i)} ");
+      }
+      final anzahlRaw = double.tryParse(splittedMeasure.elementAt(0));
+      measure = splittedMeasure2nd;
+      if (anzahlRaw != null) {
+        anzahl = anzahlRaw;
+      } else if (splittedMeasure.elementAt(0).contains('/')) {
+        List<String> bruchzahl = splittedMeasure.elementAt(0).split('/');
+        var zahl0 = double.tryParse(bruchzahl.elementAt(0));
+        var zahl1 = double.tryParse(bruchzahl.elementAt(1));
+        if (bruchzahl.length == 2 && zahl0 != null && zahl1 != null) {
+          anzahl = zahl0 / zahl1;
+        }
+      } /*¼ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u00bc')) {
+        anzahl = 1 / 4;
+      } /*½ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u00bd')) {
+        anzahl = 1 / 2;
+      } /*¾ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u00be')) {
+        anzahl = 3 / 4;
+      } /*⅐ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2150')) {
+        anzahl = 1 / 7;
+      } /*⅑ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2151')) {
+        anzahl = 1 / 9;
+      } /*⅒ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2152')) {
+        anzahl = 1 / 10;
+      } /*⅓ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2153')) {
+        anzahl = 1 / 3;
+      } /*⅔ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2154')) {
+        anzahl = 2 / 3;
+      } /*⅕ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2155')) {
+        anzahl = 1 / 5;
+      } /*⅖ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2156')) {
+        anzahl = 2 / 5;
+      } /*⅗ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2157')) {
+        anzahl = 3 / 5;
+      } /*⅘ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2158')) {
+        anzahl = 4 / 5;
+      } /*⅙ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u2159')) {
+        anzahl = 1 / 6;
+      } /*⅚ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u215A')) {
+        anzahl = 5 / 6;
+      } /*⅛ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u215B')) {
+        anzahl = 1 / 8;
+      } /*⅜ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u215C')) {
+        anzahl = 3 / 8;
+      } /*⅞ abfangen*/ else if (splittedMeasure
+          .elementAt(0)
+          .contains('\u215E')) {
+        anzahl = 7 / 8;
+      } else if (measureRaw.replaceAll(new RegExp(r'[0-9]'), '') == 'g') {
+        final anzahlRaw =
+            double.tryParse(measureRaw.replaceAll(new RegExp(r'[^0-9]'), ''));
+        if (anzahlRaw != null) {
+          anzahl = anzahlRaw;
+          measure = 'gramm';
+        }
+      }
+    } else {
+      anzahl = 1.0;
+      measure = measureRaw;
+    }
+    return (anzahl, measure);
+  }
+
+  Future<bool> checkIfIsMfdId({required int id}) async {
+    final response = await mealApiService.lookupMealById(id.toString());
+    return (response == null || response['meals'] == null);
   }
 
   Future<bool> checkIfRezeptIdNotExists({required int id}) async {
@@ -75,6 +229,18 @@ class RezepteTable {
     return Rezept.fromSqfliteDatabase(rawRezept.first);
   }
 
+  Future<int> getIdCounter() async {
+    RezepteTable.idCounter += 1;
+    bool isIdAvailable = false;
+    while (!isIdAvailable) {
+      if (await checkIfRezeptIdNotExists(id: RezepteTable.idCounter)) {
+        if (await checkIfIsMfdId(id: RezepteTable.idCounter)) {
+          isIdAvailable = true;
+        }
+      }
+    }
+    return RezepteTable.idCounter;
+  }
 // Future<int> updateRezept({required int id, String? title}) async {
 //   final database = await DatabaseService().database;
 //   return await database.update(
