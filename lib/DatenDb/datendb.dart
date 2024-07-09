@@ -176,6 +176,6 @@ class DatenDb extends ChangeNotifier {
       rezept.zutaten =
           await rezeptZutatenTable.fetchZutatenByID(rezeptID: rezept.id);
     }
-    notifyListeners();
+    //notifyListeners();
   }
 }

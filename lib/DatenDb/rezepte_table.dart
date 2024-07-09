@@ -233,9 +233,9 @@ class RezepteTable {
   }
 
   Future<int> getIdCounter() async {
-    RezepteTable.idCounter += 1;
     bool isIdAvailable = false;
     while (!isIdAvailable) {
+      RezepteTable.idCounter += 1;
       if (await checkIfRezeptIdNotExists(id: RezepteTable.idCounter)) {
         if (await checkIfIsMfdId(id: RezepteTable.idCounter)) {
           isIdAvailable = true;
