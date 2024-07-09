@@ -15,6 +15,8 @@ class RezeptZutatenTable {
         "zutatID": zutatID,
         "anzahl": anzahl,
       });
+    }else{
+      
     }
   }
 

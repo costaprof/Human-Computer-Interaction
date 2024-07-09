@@ -2,8 +2,14 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:was_essen/list_extension.dart';
-import 'package:was_essen/models/zutat.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../../DatenDb/datendb.dart';
+import '../../models/zutat.dart';
 
 class AddRezeptScreen extends StatefulWidget {
   const AddRezeptScreen({super.key});
@@ -120,6 +126,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
 
   @override
   Widget build(BuildContext context) {
+    var datendb = context.watch<DatenDb>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Rezept erstellen'),
@@ -359,7 +366,14 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {} /*saveRezept*/,
+        onPressed: () {
+          if(_imageFile!=null){
+            Uint8List data = _imageFile!.readAsBytesSync();
+            datendb.addRezept(name: _name, zubereitung: _zubereitung, notizen: _notizen, image: data);
+          }else{
+            datendb.addRezept(name: _name, zubereitung: _zubereitung, notizen: _notizen);
+          }
+    } /*saveRezept*/,
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         child: const Text('Save'), // Set the text color to black for visibility

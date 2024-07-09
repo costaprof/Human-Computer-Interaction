@@ -7,7 +7,7 @@ import '../DatenDb/rezept_zutaten_table.dart';
 class Rezept {
   final int id;
   final String name;
-  final int bewertung;
+  final double bewertung;
   final String zubereitung;
   final String notizen;
   final Image image;
@@ -26,7 +26,7 @@ class Rezept {
   factory Rezept.fromSqfliteDatabase(Map<String, dynamic> map) => Rezept(
         id: map['id']?.toInt() ?? -1,
         name: map['name'] ?? '',
-        bewertung: map['bewertung'] ?? -1,
+        bewertung: map['bewertung']?.toDouble() ?? -1.0,
         zubereitung: map['zubereitung'] ?? '',
         notizen: map['notizen'] ?? '',
         image: Image.memory(Uint8List.fromList(map['image'])),
@@ -91,5 +91,65 @@ class Rezept {
       image: Image.network(map['strMealThumb']),
       zutaten: zutaten
     );
+  }
+
+  Row getBewertungSterne(){
+    Text text = Text(
+      'Bewertung: ${bewertung}',
+      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+    );
+    if(bewertung>4.75){
+      return Row(children: [text,const Icon(Icons.star),
+          const Icon(Icons.star),const Icon(Icons.star),
+          const Icon(Icons.star),const Icon(Icons.star),],);
+    }else if(bewertung>4.25){
+      return Row(children: [text,const Icon(Icons.star),
+        const Icon(Icons.star),const Icon(Icons.star),
+        const Icon(Icons.star),const Icon(Icons.star_half),],);
+    }else if(bewertung>3.75){
+      return Row(children: [text,const Icon(Icons.star),
+        const Icon(Icons.star),const Icon(Icons.star),
+        const Icon(Icons.star),const Icon(Icons.star_border),],);
+    }else if(bewertung>3.25){
+      return Row(children: [text,const Icon(Icons.star),
+        const Icon(Icons.star),const Icon(Icons.star),
+        const Icon(Icons.star_half),const Icon(Icons.star_border),],);
+    }else if(bewertung>2.75){
+      return Row(children: [text,const Icon(Icons.star),
+        const Icon(Icons.star),const Icon(Icons.star),
+        const Icon(Icons.star_border),const Icon(Icons.star_border),],);
+    }else if(bewertung>2.25){
+      return Row(children: [text,const Icon(Icons.star),
+        const Icon(Icons.star),const Icon(Icons.star_half),
+        const Icon(Icons.star_border),const Icon(Icons.star_border),],);
+    }else if(bewertung>1.75) {
+      return Row(children: [text, const Icon(Icons.star),
+        const Icon(Icons.star), const Icon(Icons.star_border),
+        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      ],);
+    }else if(bewertung>1.25) {
+      return Row(children: [text, const Icon(Icons.star),
+        const Icon(Icons.star_half), const Icon(Icons.star_border),
+        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      ],);
+    }else if(bewertung>0.75) {
+      return Row(children: [text, const Icon(Icons.star),
+        const Icon(Icons.star_border), const Icon(Icons.star_border),
+        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      ],);
+    }else if(bewertung>0.25) {
+      return Row(children: [text, const Icon(Icons.star_half),
+        const Icon(Icons.star_border), const Icon(Icons.star_border),
+        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      ],);
+    }else if(bewertung>=0.0) {
+      return Row(children: [text, const Icon(Icons.star_border),
+        const Icon(Icons.star_border), const Icon(Icons.star_border),
+        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      ],);
+    }
+    return Row(children: [Text('Rezept wurde noch nicht bewertet',
+      style: TextStyle(fontSize: 16, color: Colors.grey[600]),)]);
+
   }
 }

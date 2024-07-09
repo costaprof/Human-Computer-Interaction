@@ -23,6 +23,10 @@ class RezeptKarte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Image image1 = Image.asset('assets/no-image-available.jpg');
+    if(image1 != rezept.image){
+      image1 = rezept.image;
+    }
     var datendb = context.watch<DatenDb>();
     List<RezeptZutat> zutaten = rezept.zutaten;
     return Card(
@@ -52,10 +56,7 @@ class RezeptKarte extends StatelessWidget {
               rezept.name,
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ).padding(bottom: 8),
-            Text(
-              'Bewertung: ${rezept.bewertung}',
-              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-            ).padding(bottom: 4),
+            rezept.getBewertungSterne().padding(bottom: 4),
             const Text(
               'Zutaten:',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),

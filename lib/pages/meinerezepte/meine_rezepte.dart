@@ -63,7 +63,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    _runFilter('', datendb);
+    if(_foundRezepte.isEmpty) _runFilter('', datendb);
     return Scaffold(
       body: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -83,7 +83,8 @@ class _MeineRezepteState extends State<MeineRezepte> {
                     color: Colors.blue[600],
                     elevation: 4,
                     margin: const EdgeInsets.symmetric(vertical: 10),
-                    child: ListTile(
+                    child:
+                    ListTile(
                       leading: _foundRezepte.elementAt(index).image,
                       title: Text(_foundRezepte.elementAt(index).name,
                           style: const TextStyle(
@@ -109,6 +110,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
             context,
             MaterialPageRoute(builder: (context) => const AddRezeptScreen()),
           );
+          _runFilter('', datendb);
         },
         backgroundColor: Colors.blue[600],
         child: const Icon(Icons.add),

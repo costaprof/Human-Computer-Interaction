@@ -1,4 +1,6 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../models/rezept.dart';
 import '../services/my_food_db.dart';
@@ -23,7 +25,7 @@ class RezepteTable {
       await database.insert("Rezepte", {
         "id": id,
         "name": name,
-        "bewertung": -1,
+        "bewertung": -1.0,
         "zubereitung": zubereitung,
         "notizen": notizen,
         "image": image
@@ -52,7 +54,8 @@ class RezepteTable {
         final measureRaw = map['strMeasure$i'];
         if (ingredient != null && ingredient.isNotEmpty) {
           var (anzahl, measure) = splitApiMeasure(measureRaw: measureRaw);
-          if (await zutatenTable.checkIfZutatNotExists(name: ingredient, einheit: measure)) {
+          if (await zutatenTable.checkIfZutatNotExists(
+              name: ingredient, einheit: measure)) {
             int zutatID = await zutatenTable.getIdCounter();
             await zutatenTable.addZutat(
                 id: zutatID, name: ingredient, einheit: measure);
@@ -241,22 +244,42 @@ class RezepteTable {
     }
     return RezepteTable.idCounter;
   }
-// Future<int> updateRezept({required int id, String? title}) async {
-//   final database = await DatabaseService().database;
-//   return await database.update(
-//     tableName,
-//     {
-//       if(title != null) 'title': title,
-//       'updated_at': DateTime.now().millisecondsSinceEpoch,
-//     },
-//     where: 'id = ?',
-//     conflictAlgorithm: ConflictAlgorithm.rollback,
-//     whereArgs: [id],
-//   );
-// }
-//
-// Future<void> deleteRezept(int id) async{
-//   final database = await DatabaseService().database;
-//   await database.rawDelete('''DELETE FROM $tableName WHERE id = ?''', [id]);
-// }
+
+  Future<void> updateRezept(
+      {required int id,
+      String name = "",
+      double bewertung = -1,
+      String zubereitung = "",
+      String notizen = ""}) async {
+    final database = await DatabaseService().database;
+    if (name != "") {
+      await database.update("Rezepte", {'name': name},
+          where: 'id = ?', whereArgs: [id]);
+    }
+    if (bewertung != -1) {
+      await database.update("Rezepte", {'bewertung': bewertung},
+          where: 'id = ?', whereArgs: [id]);
+    }
+    if (zubereitung != "") {
+      await database.update("Rezepte", {'zubereitung': zubereitung},
+          where: 'id = ?', whereArgs: [id]);
+    }
+    if (notizen != -1) {
+      await database.update("Rezepte", {'notizen': notizen},
+          where: 'id = ?', whereArgs: [id]);
+    }
+    //'updated_at': DateTime.now().millisecondsSinceEpoch,
+  }
+
+  Future<void> updateRezeptImage(
+      {required int id, required Uint8List image}) async {
+    final database = await DatabaseService().database;
+    await database.update("Rezepte", {'image': image},
+        where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteRezept({required int id}) async {
+    final database = await DatabaseService().database;
+    await database.delete("Rezepte", where: 'id = ?', whereArgs: [id]);
+  }
 }
