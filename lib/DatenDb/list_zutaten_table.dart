@@ -29,8 +29,9 @@ class ListZutatenTable {
         """SELECT id,zutatID,name,einheit,anzahl,erledigt FROM ${table} JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID;""");
   }
 
-  Future<List<ListZutat>> fetchRezepte({required String table}) async {
-    List<Map<String, Object?>> lrezepte = await fetchRawListZutaten(table: table);
+  Future<List<ListZutat>> fetchListZutaten({required String table}) async {
+    List<Map<String, Object?>> lrezepte =
+        await fetchRawListZutaten(table: table);
     if (lrezepte.isEmpty) {
       return [];
     } else {
@@ -38,5 +39,27 @@ class ListZutatenTable {
           .map((rezept) => ListZutat.fromSqfliteDatabase(rezept))
           .toList();
     }
+  }
+
+  Future<void> updateListZutat(
+      {required String table,
+      required int zutatID,
+      int anzahl = -1,
+      int erledigt = -1}) async {
+    final database = await DatabaseService().database;
+    if (anzahl != -1) {
+      await database.update(table, {'anzahl': anzahl},
+          where: 'zutatID = ?', whereArgs: [zutatID]);
+    }
+    if (erledigt != -1) {
+      await database.update(table, {'erledigt': erledigt},
+          where: 'zutatID = ?', whereArgs: [zutatID]);
+    }
+  }
+
+  Future<void> deleteListZutat({required String table,
+    required int zutatID}) async{
+    final database = await DatabaseService().database;
+    await database.delete(table, where: 'zutatID = ?', whereArgs: [zutatID]);
   }
 }
