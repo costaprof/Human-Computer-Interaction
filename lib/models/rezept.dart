@@ -93,63 +93,65 @@ class Rezept {
     );
   }
 
-  Row getBewertungSterne(){
+  Row getBewertungSterne({double fontSize = 16, Color textColor = Colors.grey,
+    String text1 = 'Bewertung: ',
+    String text2 = 'Rezept wurde noch nicht bewertet',
+  Color iconColor = Colors.black}) {
     Text text = Text(
-      'Bewertung: ${bewertung}',
-      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+      '${text1}${bewertung}',
+      style: TextStyle(fontSize: fontSize, color: textColor),
     );
     if(bewertung>4.75){
-      return Row(children: [text,const Icon(Icons.star),
-          const Icon(Icons.star),const Icon(Icons.star),
-          const Icon(Icons.star),const Icon(Icons.star),],);
+      return Row(children: [text, Icon(Icons.star, color: iconColor),
+          Icon(Icons.star, color: iconColor),Icon(Icons.star, color: iconColor),
+          Icon(Icons.star, color: iconColor),Icon(Icons.star, color: iconColor),],);
     }else if(bewertung>4.25){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star_half),],);
+      return Row(children: [text,Icon(Icons.star, color: iconColor),
+        Icon(Icons.star, color: iconColor),Icon(Icons.star, color: iconColor),
+        Icon(Icons.star, color: iconColor),Icon(Icons.star_half, color: iconColor),],);
     }else if(bewertung>3.75){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star_border),],);
+      return Row(children: [text,Icon(Icons.star, color: iconColor),
+        Icon(Icons.star, color: iconColor),Icon(Icons.star, color: iconColor),
+        Icon(Icons.star, color: iconColor),Icon(Icons.star_border, color: iconColor),],);
     }else if(bewertung>3.25){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star),
-        const Icon(Icons.star_half),const Icon(Icons.star_border),],);
+      return Row(children: [text,Icon(Icons.star, color: iconColor),
+        Icon(Icons.star, color: iconColor),Icon(Icons.star, color: iconColor),
+        Icon(Icons.star_half, color: iconColor),Icon(Icons.star_border, color: iconColor),],);
     }else if(bewertung>2.75){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star),
-        const Icon(Icons.star_border),const Icon(Icons.star_border),],);
+      return Row(children: [text,Icon(Icons.star, color: iconColor),
+        Icon(Icons.star, color: iconColor),Icon(Icons.star, color: iconColor),
+        Icon(Icons.star_border, color: iconColor),Icon(Icons.star_border, color: iconColor),],);
     }else if(bewertung>2.25){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star_half),
-        const Icon(Icons.star_border),const Icon(Icons.star_border),],);
+      return Row(children: [text,Icon(Icons.star, color: iconColor),
+        Icon(Icons.star, color: iconColor),Icon(Icons.star_half, color: iconColor),
+        Icon(Icons.star_border, color: iconColor),Icon(Icons.star_border, color: iconColor),],);
     }else if(bewertung>1.75) {
-      return Row(children: [text, const Icon(Icons.star),
-        const Icon(Icons.star), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      return Row(children: [text, Icon(Icons.star, color: iconColor),
+        Icon(Icons.star, color: iconColor), Icon(Icons.star_border, color: iconColor),
+        Icon(Icons.star_border, color: iconColor), Icon(Icons.star_border, color: iconColor),
       ],);
     }else if(bewertung>1.25) {
-      return Row(children: [text, const Icon(Icons.star),
-        const Icon(Icons.star_half), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      return Row(children: [text, Icon(Icons.star, color: iconColor),
+        Icon(Icons.star_half, color: iconColor), Icon(Icons.star_border, color: iconColor),
+        Icon(Icons.star_border, color: iconColor), Icon(Icons.star_border, color: iconColor),
       ],);
     }else if(bewertung>0.75) {
-      return Row(children: [text, const Icon(Icons.star),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      return Row(children: [text, Icon(Icons.star, color: iconColor),
+        Icon(Icons.star_border, color: iconColor), Icon(Icons.star_border, color: iconColor),
+        Icon(Icons.star_border, color: iconColor), Icon(Icons.star_border, color: iconColor),
       ],);
     }else if(bewertung>0.25) {
-      return Row(children: [text, const Icon(Icons.star_half),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      return Row(children: [text, Icon(Icons.star_half, color: iconColor),
+        Icon(Icons.star_border, color: iconColor), Icon(Icons.star_border, color: iconColor),
+        Icon(Icons.star_border, color: iconColor), Icon(Icons.star_border, color: iconColor),
       ],);
     }else if(bewertung>=0.0) {
-      return Row(children: [text, const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
+      return Row(children: [text, Icon(Icons.star_border, color: iconColor),
+        Icon(Icons.star_border, color: iconColor), Icon(Icons.star_border, color: iconColor),
+        Icon(Icons.star_border, color: iconColor), Icon(Icons.star_border, color: iconColor),
       ],);
     }
-    return Row(children: [Text('Rezept wurde noch nicht bewertet',
-      style: TextStyle(fontSize: 16, color: Colors.grey[600]),)]);
-
+    return Row(children: [Text(text2,
+      style: TextStyle(fontSize: fontSize, color: textColor),)]);
   }
 }

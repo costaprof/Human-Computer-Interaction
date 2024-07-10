@@ -66,7 +66,7 @@ class DatenDb extends ChangeNotifier {
     await rezepteTable.updateRezept(
         id: 1,
         name: "Hungarian Burger",
-        bewertung: -1,
+        bewertung: 1.5,
         zubereitung: "bla",
         notizen: "noted");
 
@@ -186,20 +186,6 @@ class DatenDb extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> deleteRecipeById(int id) async {
-    final db = await database;
-    try {
-      await db.delete(
-        'Rezepte',
-        where: 'id = ?',
-        whereArgs: [id],
-      );
-      await fetchRezepte(); // Refresh the list of recipes after deletion
-      notifyListeners(); // Notify UI components of the change.
-    } catch (e) {
-      print('Error deleting recipe: $e');
-    }
-  }
 }
 
 

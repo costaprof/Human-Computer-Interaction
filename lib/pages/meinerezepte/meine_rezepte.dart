@@ -99,28 +99,12 @@ class _MeineRezepteState extends State<MeineRezepte> {
                         _foundRezepte.elementAt(index).name,
                         style: const TextStyle(fontSize: 24, color: Colors.white),
                       ),
-                      subtitle: Row(
-                        children: [
-                          Text(
-                            _foundRezepte.elementAt(index).bewertung.toString(),
-                            style: const TextStyle(fontSize: 24, color: Colors.white),
-                          ),
-                          SizedBox(width: 4),
-                          RatingBarIndicator(
-                            rating: _foundRezepte.elementAt(index).bewertung.toDouble(),
-                            itemBuilder: (context, index) => Icon(
-                              Icons.star,
-                              color: Colors.amber,
-                            ),
-                            itemSize: 20.0,
-                          ),
-                        ],
-                      ),
+                      subtitle: _foundRezepte.elementAt(index).getBewertungSterne(textColor: Colors.white, text1: "", text2: "", iconColor: Colors.yellow),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete),
                         onPressed: () {
                           var recipeId = _foundRezepte.elementAt(index).id;
-                          datendb.deleteRecipeById(recipeId);
+                          datendb.rezepteTable.deleteRezept(id: recipeId);
                           setState(() {
                             _foundRezepte.removeAt(index);
                           });
