@@ -15,7 +15,7 @@ class ListZutat{
     required this.erledigt
 });
 
-  factory ListZutat.fromMap(Map<String, dynamic> map) {
+  factory ListZutat.fromSqfliteDatabase(Map<String, dynamic> map) {
     return ListZutat(
       listID: map['id'],
       zutatID: map['zutatID'],

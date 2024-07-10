@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart'; // Import the package
+import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/models/types.dart';
 import 'package:was_essen/services/my_food_db.dart';
 import 'package:was_essen/widgets/item_carousel.dart';
@@ -28,17 +29,10 @@ class InventarState extends State<InventarList> {
     ListZutat(
         zutatID: 0,
         listID: 0,
-        name: 'Milch',
+        name: 'Milk',
         erledigt: false,
         menge: 2,
         einheit: 'liter'),
-    ListZutat(
-        zutatID: 0,
-        listID: 0,
-        name: 'Brot',
-        erledigt: false,
-        menge: 2,
-        einheit: ''),
     ListZutat(
         zutatID: 0,
         listID: 0,
@@ -49,7 +43,7 @@ class InventarState extends State<InventarList> {
     ListZutat(
         zutatID: 0,
         listID: 0,
-        name: 'Käse',
+        name: 'Cheese',
         erledigt: false,
         menge: 2,
         einheit: ''),
@@ -63,20 +57,20 @@ class InventarState extends State<InventarList> {
     ListZutat(
         zutatID: 0,
         listID: 0,
-        name: 'Apfel',
+        name: 'Rice',
         erledigt: false,
         menge: 2,
-        einheit: 'liter'),
+        einheit: 'gramm'),
     ListZutat(
         zutatID: 0,
         listID: 0,
-        name: 'Bananen',
+        name: 'Banana',
         erledigt: false,
         menge: 2,
-        einheit: ''),
+        einheit: 'pieces'),
   ];
 
-  List<DisplayableItem> recipes = [];
+  List<Rezept> recipes = [];
 
   @override
   void initState() {

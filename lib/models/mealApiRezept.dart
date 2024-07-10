@@ -22,12 +22,12 @@ class MealApiRezept {
   // Factory constructor for creating a new Rezept instance from a map.
   factory MealApiRezept.fromSqfliteDatabase(Map<String, dynamic> map) {
     return MealApiRezept(
-      id: map['id']?.toInt() ?? -1,
+      id: int.parse(map['id']) ?? -1,
       imagePath: map['imagePath'] ?? '',
       name: map['name'] ?? '',
-      bewertung: map['bewertung']?.toInt() ?? 0,
+      bewertung: int.parse(map['bewertung']) ?? 0,
       zutaten:
-          (map['zutaten'] as List).map((item) => Zutat.fromMap(item)).toList(),
+          (map['zutaten'] as List).map((item) => Zutat.fromSqfliteDatabase(item)).toList(),
       zubereitung: map['zubereitung'] ?? '',
       notizen: map['notizen'] ?? '',
     );

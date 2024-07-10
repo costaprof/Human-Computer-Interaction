@@ -15,7 +15,8 @@ class MeineRezepte extends StatefulWidget {
 
 class _MeineRezepteState extends State<MeineRezepte> {
   List<Rezept> _foundRezepte = [];
-
+  List<Rezept> rezepte = [];
+  String suchbegriff = "";
   // List<Rezept> _alleRezepte = [];
 
   @override
@@ -25,10 +26,13 @@ class _MeineRezepteState extends State<MeineRezepte> {
 
   void _runFilter(String enteredKeyword, DatenDb datendb) {
     List<Rezept> results = [];
+    if(rezepte.length != datendb.rezepte.length){
+      rezepte = datendb.rezepte;
+    }
     if (enteredKeyword.isEmpty) {
-      results = datendb.rezepte;
+      results = rezepte;
     } else {
-      results = datendb.rezepte
+      results = rezepte
           .where((rezept) =>
               rezept.name
                   .toLowerCase()
@@ -63,7 +67,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    _runFilter('', datendb);
+    _runFilter(suchbegriff, datendb);
     return Scaffold(
       body: Padding(
           padding: const EdgeInsets.all(10.0),
@@ -71,7 +75,10 @@ class _MeineRezepteState extends State<MeineRezepte> {
             children: [
               const SizedBox(height: 20),
               TextField(
-                onChanged: (value) => _runFilter(value, datendb),
+                onChanged: (value) {
+                  suchbegriff = value;
+                  _runFilter(value, datendb);
+                  },
                 decoration: const InputDecoration(
                     labelText: 'Search', suffixIcon: Icon(Icons.search)),
               ),
@@ -83,7 +90,8 @@ class _MeineRezepteState extends State<MeineRezepte> {
                     color: Colors.blue[600],
                     elevation: 4,
                     margin: const EdgeInsets.symmetric(vertical: 10),
-                    child: ListTile(
+                    child:
+                    ListTile(
                       leading: _foundRezepte.elementAt(index).image,
                       title: Text(_foundRezepte.elementAt(index).name,
                           style: const TextStyle(
