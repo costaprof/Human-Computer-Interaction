@@ -14,12 +14,17 @@ Future<List<Rezept>> fetchRecipesByCategory(
     final response = await apiService.filterByCategory(category);
     if (response != null && response['meals'] != null) {
       final List<dynamic> meals = response['meals'];
-      for(var meal in meals){
+      for (var meal in meals) {
         int idMeal = int.parse(meal['idMeal']);
-        if(await RezepteTable().checkIfRezeptIdNotExists(id: idMeal)){
+        if (await RezepteTable().checkIfRezeptIdNotExists(id: idMeal)) {
           Image image = Image.network(meal['strMealThumb']);
-          rezepte.add(Rezept(id: idMeal, name: meal['strMeal'], zubereitung: "", image: image, zutaten: []));
-        }else{
+          rezepte.add(Rezept(
+              id: idMeal,
+              name: meal['strMeal'],
+              zubereitung: "",
+              image: image,
+              zutaten: []));
+        } else {
           rezepte.add(await RezepteTable().fetchRezeptByID(id: idMeal));
         }
       }
@@ -31,10 +36,10 @@ Future<List<Rezept>> fetchRecipesByCategory(
   return [];
 }
 
-Future<void> handleItemClicked(
-    BuildContext context, Rezept recipe, MealApiService apiService) async {
+Future<void> handleRecipeClicked(BuildContext context, Rezept recipe) async {
   try {
-    final response = await apiService.lookupMealById(recipe.id.toString());
+    final response =
+        await MealApiService().lookupMealById(recipe.id.toString());
     if (response != null && response['meals'] != null) {
       final meal = response['meals'][0];
 
@@ -49,33 +54,34 @@ Future<void> handleItemClicked(
         if (ingredient != null && ingredient.isNotEmpty) {
           List<String> splittedMeasure = measureRaw.toString().split(' ');
           int zahlenabschnitte = 0;
-          for(var measure in splittedMeasure){
-            if(double.tryParse(measure)!=null) zahlenabschnitte+=1;
+          for (var measure in splittedMeasure) {
+            if (double.tryParse(measure) != null) zahlenabschnitte += 1;
           }
-          if(zahlenabschnitte<=1){
-            for(int i=1;i<splittedMeasure.length;i++){
+          if (zahlenabschnitte <= 1) {
+            for (int i = 1; i < splittedMeasure.length; i++) {
               splittedMeasure2nd += ("${splittedMeasure.elementAt(i)} ");
             }
             final anzahlRaw = double.tryParse(splittedMeasure.elementAt(0));
-            if(anzahlRaw!=null){
+            if (anzahlRaw != null) {
               anzahl = anzahlRaw;
               measure = splittedMeasure2nd;
-            }else if(splittedMeasure.elementAt(0).contains('/')){
+            } else if (splittedMeasure.elementAt(0).contains('/')) {
               List<String> bruchzahl = splittedMeasure.elementAt(0).split('/');
               var zahl0 = double.tryParse(bruchzahl.elementAt(0));
               var zahl1 = double.tryParse(bruchzahl.elementAt(1));
-              if(bruchzahl.length==2 && zahl0!=null && zahl1!=null){
-                anzahl = zahl0/zahl1;
+              if (bruchzahl.length == 2 && zahl0 != null && zahl1 != null) {
+                anzahl = zahl0 / zahl1;
                 measure = splittedMeasure2nd;
               }
-            }else if(measureRaw.replaceAll(new RegExp(r'[0-9]'),'')=='g'){
-              final anzahlRaw = double.tryParse(measureRaw.replaceAll(new RegExp(r'[^0-9]'),''));
-              if(anzahlRaw!=null){
+            } else if (measureRaw.replaceAll(new RegExp(r'[0-9]'), '') == 'g') {
+              final anzahlRaw = double.tryParse(
+                  measureRaw.replaceAll(new RegExp(r'[^0-9]'), ''));
+              if (anzahlRaw != null) {
                 anzahl = anzahlRaw;
                 measure = 'gramm';
               }
             }
-          }else{
+          } else {
             anzahl = 1.0;
             measure = measureRaw;
           }
