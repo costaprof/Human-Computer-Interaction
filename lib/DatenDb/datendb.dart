@@ -108,7 +108,7 @@ class DatenDb extends ChangeNotifier {
     FOREIGN KEY (zutatID) REFERENCES Zutaten(id)
     );""");
 
-    await database.execute("""CREATE TABLE IF NOT EXISTS ,(
+    await database.execute("""CREATE TABLE IF NOT EXISTS Inventar(
     "zutatID" INTEGER,
     "anzahl" INTEGER,
     "erledigt" INTEGER,
