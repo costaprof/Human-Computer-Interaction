@@ -10,7 +10,7 @@ class Zutat {
   });
 
   // Factory method to create a Zutat instance from a map
-  factory Zutat.fromMap(Map<String, dynamic> map) {
+  factory Zutat.fromSqfliteDatabase(Map<String, dynamic> map) {
     return Zutat(
       id: map['id'],
       name: map['name'] ?? '',
