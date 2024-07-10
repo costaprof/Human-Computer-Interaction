@@ -54,14 +54,15 @@ class RezepteTable {
         final measureRaw = map['strMeasure$i'];
         if (ingredient != null && ingredient.isNotEmpty) {
           var (anzahl, measure) = splitApiMeasure(measureRaw: measureRaw);
-          if (await zutatenTable.checkIfZutatNotExists(
-              name: ingredient, einheit: measure)) {
-            int zutatID = await zutatenTable.getIdCounter();
+          int zutatID = await zutatenTable.getZutatId(
+              name: ingredient, einheit: measure);
+          if (zutatID ==-1) {
+            zutatID = await zutatenTable.getIdCounter();
             await zutatenTable.addZutat(
                 id: zutatID, name: ingredient, einheit: measure);
-            await rezeptZutatenTable.addZutatZuRezept(
-                rezeptID: idMeal, zutatID: zutatID, anzahl: anzahl);
           }
+          await rezeptZutatenTable.addZutatZuRezept(
+              rezeptID: idMeal, zutatID: zutatID, anzahl: anzahl);
         }
       }
     }
@@ -182,7 +183,7 @@ class RezepteTable {
 
   Future<bool> checkIfRezeptIdNotExists({required int id}) async {
     if (id >= 1) {
-      List<Map<String, Object?>> rawRezept = await fetchRawRezeptByID(id);
+      List<Map<String, Object?>> rawRezept = await fetchRawRezeptByID(id: id);
       if (rawRezept.isEmpty) {
         return true;
       } else {
@@ -218,7 +219,7 @@ class RezepteTable {
     }
   }
 
-  Future<List<Map<String, Object?>>> fetchRawRezeptByID(int id) async {
+  Future<List<Map<String, Object?>>> fetchRawRezeptByID({required int id}) async {
     final database = await DatabaseService().database;
     //return await database.rawQuery('''SELECT * from Rezepte WHERE id = ?''', [id]);
     return await database.query("Rezepte",
@@ -227,8 +228,8 @@ class RezepteTable {
         whereArgs: [id]);
   }
 
-  Future<Rezept> fetchRezeptByID(int id) async {
-    final rawRezept = await fetchRawRezeptByID(id);
+  Future<Rezept> fetchRezeptByID({required int id}) async {
+    final rawRezept = await fetchRawRezeptByID(id: id);
     return Rezept.fromSqfliteDatabase(rawRezept.first);
   }
 

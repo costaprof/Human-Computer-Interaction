@@ -55,6 +55,5 @@ class RezeptZutatenTable {
     }else{
       return lrezepte.map((rezeptZutat) => RezeptZutat.fromSqfliteDatabase(rezeptZutat)).toList();
     }
-
   }
 }

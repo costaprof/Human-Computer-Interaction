@@ -1,12 +1,12 @@
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:was_essen/DatenDb/meine_rezepte_table.dart';
 
 import '../models/list_zutat.dart';
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
+import '../models/zutat.dart';
 import '../services/my_food_db.dart';
 import 'rezept_zutaten_table.dart';
 import 'rezept_zutaten_table.dart';
@@ -18,7 +18,7 @@ import 'zutaten_table.dart';
 class DatenDb extends ChangeNotifier {
   // RezepteListChangeCallback? onRezepteChange;
   List<Rezept> rezepte = [];
-  List<String> zutaten = [];
+  List<Zutat> zutaten = [];
   List<Rezept> meineRezepte = [];
   List<ListZutat> einkaufsliste = [];
   List<ListZutat> inventar = [];
@@ -41,6 +41,7 @@ class DatenDb extends ChangeNotifier {
   RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
   ZutatenTable zutatenTable = ZutatenTable();
   MealApiService mealApiService = MealApiService();
+  MeineRezepteTable meineRezepteTable = MeineRezepteTable();
 
   initialData() async {
     //https://www.chefkoch.de/rezepte/452791137770019/All-American-Burger.html
@@ -140,9 +141,10 @@ class DatenDb extends ChangeNotifier {
     );""");
   }
 
-  // Future addToMeineRezepte({required int rezeptID, int bewertung = 0}) async{
-  //
-  // }
+  Future addToMeineRezepte({required int rezeptID, double bewertung = 0}) async{
+    await meineRezepteTable.addToMeineRezepte(rezeptID: rezeptID);
+    await rezepteTable.updateRezept(id: rezeptID, bewertung: bewertung);
+  }
 
   Future addRezept(
       {required String name,
@@ -150,7 +152,10 @@ class DatenDb extends ChangeNotifier {
       String zubereitung = "",
       String notizen = "",
       image}) async {
-    image ??= uNoImageAvailable;
+    if(image==null||image==Image.memory(Uint8List(0))){
+      image = uNoImageAvailable;
+    }
+
     await rezepteTable.addRezept(
         name: name,
         id: id != -1 ? id : await rezepteTable.getIdCounter(),
@@ -176,6 +181,6 @@ class DatenDb extends ChangeNotifier {
       rezept.zutaten =
           await rezeptZutatenTable.fetchZutatenByID(rezeptID: rezept.id);
     }
-    //notifyListeners();
+    notifyListeners();
   }
 }
