@@ -9,7 +9,7 @@ class Suchbegriff{
     required this.suchbegriff
 });
 
-  factory Suchbegriff.fromMFDresponse(Map<String, dynamic> map){
+  factory Suchbegriff.fromSqfliteDatabase(Map<String, dynamic> map){
     return Suchbegriff(
         id: int.parse(map['id'].toString()),
         datetime: DateTime.fromMillisecondsSinceEpoch(int.parse(map['datetime'].toString())),

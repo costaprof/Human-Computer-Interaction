@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
@@ -8,9 +10,10 @@ import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
 import '../models/zutat.dart';
 import '../services/my_food_db.dart';
-import 'rezept_zutaten_table.dart';
+import '../models/suchbegriff.dart';
 import 'rezept_zutaten_table.dart';
 import 'rezepte_table.dart';
+import 'stichwortsuchverlauf_table.dart';
 import 'zutaten_table.dart';
 
 // typedef RezepteListChangeCallback = void Function(List<Rezept> rezepte);
@@ -22,6 +25,7 @@ class DatenDb extends ChangeNotifier {
   List<Rezept> meineRezepte = [];
   List<ListZutat> einkaufsliste = [];
   List<ListZutat> inventar = [];
+  List<Suchbegriff> stichwortsuchverlauf = [];
   Uint8List uNoImageAvailable = Uint8List(0);
 
   // List<Rezept> get rezepte2 => rezepte1;
@@ -37,11 +41,13 @@ class DatenDb extends ChangeNotifier {
       notizen: "notizen",
       zutaten: [],
       image: Image.memory(Uint8List(0)));
-  RezepteTable rezepteTable = RezepteTable();
-  RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
-  ZutatenTable zutatenTable = ZutatenTable();
+
   MealApiService mealApiService = MealApiService();
   MeineRezepteTable meineRezepteTable = MeineRezepteTable();
+  RezepteTable rezepteTable = RezepteTable();
+  RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
+  StichwortsuchverlaufTable stichwortsuchverlaufTable = StichwortsuchverlaufTable();
+  ZutatenTable zutatenTable = ZutatenTable();
 
   initialData() async {
     //https://www.chefkoch.de/rezepte/452791137770019/All-American-Burger.html
@@ -171,7 +177,22 @@ class DatenDb extends ChangeNotifier {
       await rezepteTable.addRezeptFromMfd(response: response);
       await fetchFullRezepte();
     }
+  }
 
+  Future<void> addSuchbegriff(
+      {required int id, required String suchbegriff}) async {
+    int id = await stichwortsuchverlaufTable.getIdBySuchbegriff(suchbegriff: suchbegriff);
+    if(id==-1){
+      stichwortsuchverlaufTable.addSuchbegriff(id: id, suchbegriff: suchbegriff);
+    }else{
+     stichwortsuchverlaufTable.updateSuchbegriffDate(id: id);
+    }
+    fetchSuchverlauf();
+  }
+
+  Future<void> fetchSuchverlauf() async {
+    stichwortsuchverlauf = await stichwortsuchverlaufTable.fetchSuchverlauf();
+    notifyListeners();
   }
 
   /**

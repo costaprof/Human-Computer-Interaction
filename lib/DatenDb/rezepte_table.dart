@@ -269,7 +269,6 @@ class RezepteTable {
       await database.update("Rezepte", {'notizen': notizen},
           where: 'id = ?', whereArgs: [id]);
     }
-    //'updated_at': DateTime.now().millisecondsSinceEpoch,
   }
 
   Future<void> updateRezeptImage(
