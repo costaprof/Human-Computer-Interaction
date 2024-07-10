@@ -1,64 +1,12 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import '../models/rezept.dart';
-import '../widgets/rezept_karte.dart';
-import '../../widgets/item_carousel.dart';
+import 'package:was_essen/utils.dart';
+import '../widgets/item_carousel.dart';
 import '../models/types.dart';
+// import '../models/rezept.dart';
 import '../global_vars.dart';
 import '../search_reciep.dart';
 import '../services/my_food_db.dart';
-
-final List<Recipe> recipes = [
-  Recipe(
-    name: 'Burger',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/452791137770019/bilder/1519646/crop-642x428/all-american-burger.jpg',
-  ),
-  Recipe(
-    name: 'Recipe 2',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/1124231218724962/bilder/529207/crop-642x428/snickers-salat.jpg',
-  ),
-  Recipe(
-    name: 'Recipe 3',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/289591107806145/bilder/936384/crop-642x428/blaetterteigschnecken.jpg',
-  ),
-  Recipe(
-    name: 'Recipe 4',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/820791186571522/bilder/1462382/crop-642x428/blaetterteig-tomaten-quadrate.jpg',
-  ),
-  Recipe(
-    name: 'Recipe 5',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/1367341241598798/bilder/967472/crop-642x428/mini-party-quiches.jpg',
-  ),
-  Recipe(
-    name: 'Burger',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/452791137770019/bilder/1519646/crop-642x428/all-american-burger.jpg',
-  ),
-  Recipe(
-    name: 'Recipe 2',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/1124231218724962/bilder/529207/crop-642x428/snickers-salat.jpg',
-  ),
-  Recipe(
-    name: 'Recipe 3',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/289591107806145/bilder/936384/crop-642x428/blaetterteigschnecken.jpg',
-  ),
-  Recipe(
-    name: 'Recipe 4',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/820791186571522/bilder/1462382/crop-642x428/blaetterteig-tomaten-quadrate.jpg',
-  ),
-  Recipe(
-    name: 'Recipe 5',
-    imageUrl:
-    'https://img.chefkoch-cdn.de/rezepte/1367341241598798/bilder/967472/crop-642x428/mini-party-quiches.jpg',
-  ),
-];
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -69,44 +17,39 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final MealApiService _mealApiService = MealApiService();
-  final ScrollController _scrollController = ScrollController();
+  List<Recipe> _dessertRecipes = [];
+  List<Recipe> _pastaRecipes = [];
+  List<Recipe> _veganRecipes = [];
+
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
     isSearchReciepPressed.value = false;
+    fetchInitRecipes();
   }
 
-  Future<void> _onItemClicked(BuildContext context, Recipe recipe) async {
-    final response = await _mealApiService.lookupRandomMeal();
-    if (response != null && response['meals'] != null) {
-      final meal = response['meals'][0];
-      final rezept = Rezept(
-        id: int.parse(meal['idMeal']),
-        name: meal['strMeal'],
-        bewertung: 5, // Assuming a default rating
-        zubereitung: meal['strInstructions'],
-        notizen: meal['strTags'] ?? '',
-        image: Image.network(meal['strMealThumb']),
-      );
+  Future<void> fetchInitRecipes() async {
+    try {
+      final dessertRecipes =
+          await fetchRecipesByCategory(_mealApiService, 'Dessert');
+      final pastaRecipes =
+          await fetchRecipesByCategory(_mealApiService, 'Pasta');
+      final veganRecipes =
+          await fetchRecipesByCategory(_mealApiService, 'Vegan');
 
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) => DraggableScrollableSheet(
-          initialChildSize: 1.0,
-          minChildSize: 0.4,
-          maxChildSize: 1.0,
-          expand: true,
-          builder: (context, scrollController) => SingleChildScrollView(
-            controller: scrollController,
-            child: RezeptKarte(
-              rezept: rezept,
-              scrollController: scrollController,
-            ),
-          ),
-        ),
-      );
+      setState(() {
+        _dessertRecipes = dessertRecipes;
+        _pastaRecipes = pastaRecipes;
+        _veganRecipes = veganRecipes;
+        _isLoading = false;
+      });
+    } catch (error) {
+      print('Error fetching recipes: $error');
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
@@ -115,8 +58,11 @@ class _HomePageState extends State<HomePage> {
     return ValueListenableBuilder(
       valueListenable: isSearchReciepPressed,
       builder: (context, value, _) {
+        if (_isLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
         return isSearchReciepPressed.value
-            ? SearchReciepe(reciepeList: recipes)
+            ? SearchReciepe(reciepeList: _dessertRecipes)
             : _homePageRecieps(context);
       },
     );
@@ -126,23 +72,23 @@ class _HomePageState extends State<HomePage> {
     return SingleChildScrollView(
       child: Column(
         children: [
-          _buildItemCarousel('Klassiker', context),
-          _buildItemCarousel('Vegane Woche', context),
-          _buildItemCarousel('Dessert', context),
+          _buildItemCarousel('Pasta Party', context, _pastaRecipes),
+          _buildItemCarousel('Vegane Woche', context, _veganRecipes),
+          _buildItemCarousel('Nachtisch', context, _dessertRecipes),
         ],
       ),
     );
   }
 
-  Widget _buildItemCarousel(String title, BuildContext context) {
+  Widget _buildItemCarousel(
+      String title, BuildContext context, List<Recipe> recipes) {
     return ItemCarousel<Recipe>(
       title: title,
       items: recipes,
       onItemClicked: (itemName) {
         final recipe = recipes.firstWhere((recipe) => recipe.name == itemName);
-        _onItemClicked(context, recipe);
+        handleItemClicked(context, recipe, _mealApiService);
       },
     );
   }
 }
-

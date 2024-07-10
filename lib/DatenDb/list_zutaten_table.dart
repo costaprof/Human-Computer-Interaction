@@ -1,0 +1,42 @@
+import 'package:was_essen/models/list_zutat.dart';
+
+import 'database_service.dart';
+
+class ListZutatenTable {
+  final List<String> table = ['Einkaufsliste', 'Inventar'];
+
+  Future<void> addListZutat(
+      {required int zutatID,
+      required String table,
+      int anzahl = -1,
+      int erledigt = -1}) async {
+    final database = await DatabaseService().database;
+  }
+
+  Future<List<Map<String, Object?>>> fetchRawListZutatByID(
+      {required int zutatID, required String table}) async {
+    final database = await DatabaseService().database;
+    return await database.query(table,
+        columns: ["zutatID", "zutatID", "erledigt"],
+        where: 'zutatID = ?',
+        whereArgs: [zutatID]);
+  }
+
+  Future<List<Map<String, Object?>>> fetchRawListZutaten(
+      {required String table}) async {
+    final database = await DatabaseService().database;
+    return await database.rawQuery(
+        """SELECT id,zutatID,name,einheit,anzahl,erledigt FROM ${table} JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID;""");
+  }
+
+  Future<List<ListZutat>> fetchRezepte({required String table}) async {
+    List<Map<String, Object?>> lrezepte = await fetchRawListZutaten(table: table);
+    if (lrezepte.isEmpty) {
+      return [];
+    } else {
+      return lrezepte
+          .map((rezept) => ListZutat.fromSqfliteDatabase(rezept))
+          .toList();
+    }
+  }
+}

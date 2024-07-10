@@ -5,8 +5,8 @@ class RezeptZutatenTable {
   Future addZutatZuRezept(
       {required int rezeptID,
       required int zutatID,
-      required double anzahl,
-      required String einheit}) async {
+      required double anzahl
+      }) async {
     final database = await DatabaseService().database;
     if(await checkIfRezeptIdNotExists(rezeptID: rezeptID, zutatID: zutatID
     )){
@@ -14,8 +14,9 @@ class RezeptZutatenTable {
         "rezeptID": rezeptID,
         "zutatID": zutatID,
         "anzahl": anzahl,
-        "einheit": einheit
       });
+    }else{
+      
     }
   }
 
@@ -54,6 +55,5 @@ class RezeptZutatenTable {
     }else{
       return lrezepte.map((rezeptZutat) => RezeptZutat.fromSqfliteDatabase(rezeptZutat)).toList();
     }
-
   }
 }

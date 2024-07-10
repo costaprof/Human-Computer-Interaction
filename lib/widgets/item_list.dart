@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/widgets/item_tile.dart';
-import '../../../models/zutat.dart';
+import '../../../models/list_zutat.dart';
 
 class ItemList extends StatefulWidget {
-  final List<Zutat> items;
-  final Function(Zutat, bool?) onItemChanged;
-  final Function(Zutat) onItemDeleted;
+  final List<ListZutat> items;
+  final Function(ListZutat, bool?) onItemChanged;
+  final Function(ListZutat) onItemDeleted;
   final GlobalKey<AnimatedListState> listKey;
 
   const ItemList({
@@ -34,7 +34,7 @@ class _ItemListState extends State<ItemList> {
     );
   }
 
-  Widget _buildItem(Zutat item, Animation<double> animation) {
+  Widget _buildItem(ListZutat item, Animation<double> animation) {
     return SizeTransition(
       sizeFactor: animation,
       child: ItemTile(

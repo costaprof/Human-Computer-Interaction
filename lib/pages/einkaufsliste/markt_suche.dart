@@ -14,7 +14,9 @@ class MarktSucheScreen extends StatelessWidget {
           onPressed: () {
             Navigator.pop(context, true);
           },
-          child: const Text('da fehlt noch kram..'),
+          child: const Image(
+            image: AssetImage('./assets/marktsuche.jpg'),
+          ),
         ),
       ),
     );

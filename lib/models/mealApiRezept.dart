@@ -27,7 +27,7 @@ class MealApiRezept {
       name: map['name'] ?? '',
       bewertung: map['bewertung']?.toInt() ?? 0,
       zutaten:
-          (map['zutaten'] as List).map((item) => Zutat.fromMap(item)).toList(),
+          (map['zutaten'] as List).map((item) => Zutat.fromSqfliteDatabase(item)).toList(),
       zubereitung: map['zubereitung'] ?? '',
       notizen: map['notizen'] ?? '',
     );
