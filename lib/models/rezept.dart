@@ -24,7 +24,7 @@ class Rezept {
   });
 
   factory Rezept.fromSqfliteDatabase(Map<String, dynamic> map) => Rezept(
-        id: map['id']?.toInt() ?? -1,
+        id: int.tryParse(map['id'].toString()) ?? -1,
         name: map['name'] ?? '',
         bewertung: map['bewertung']?.toDouble() ?? -1.0,
         zubereitung: map['zubereitung'] ?? '',
@@ -85,7 +85,7 @@ class Rezept {
     }
 
     return Rezept(
-      id: map['idMeal']?.toInt(),
+      id: int.parse(map['idMeal'].toString()),
       name: map['strMeal'],
       zubereitung: map['strInstructions'],
       image: Image.network(map['strMealThumb']),

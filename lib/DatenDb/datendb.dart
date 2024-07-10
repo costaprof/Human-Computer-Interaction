@@ -167,8 +167,11 @@ class DatenDb extends ChangeNotifier {
 
   Future addRezeptFromMfdId({required int id}) async {
     final response = await mealApiService.lookupMealById(id.toString());
-    await rezepteTable.addRezeptFromMfd(response: response);
-    await fetchFullRezepte();
+    if (response != null && response['meals'] != null) {
+      await rezepteTable.addRezeptFromMfd(response: response);
+      await fetchFullRezepte();
+    }
+
   }
 
   /**
