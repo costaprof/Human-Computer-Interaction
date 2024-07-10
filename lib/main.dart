@@ -32,7 +32,7 @@ class WasSollIchEssen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    //hinzufugen(datendb);
+    hinzufugen(datendb);
     //insertInitialData(datendb);
     //datendb.fetchAll();
     return MaterialApp(
