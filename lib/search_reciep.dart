@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:was_essen/utils.dart';
 import 'models/rezept.dart';
 import 'DatenDb/datendb.dart';
 import 'package:was_essen/global_decoration.dart';
@@ -191,30 +192,35 @@ class _SearchReciepeState extends State<SearchReciepe> {
   Widget reciepContainerWidget(Rezept r) {
     return Column(
       children: [
-        Container(
-          decoration: getBoxDeco(8, const Color.fromARGB(95, 216, 216, 216)),
-          padding: const EdgeInsets.all(2),
-          width: MediaQuery.of(context).size.width / 1.1,
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  imageReciepe(r),
-                  const SizedBox(
-                    width: 10,
-                  ),
-                  Flexible(
-                    child: Text(
-                      r.name,
-                      softWrap: true,
+        InkWell(
+          onTap: () async {
+            await handleRecipeClicked(context, r);
+          },
+          child: Container(
+            decoration: getBoxDeco(8, const Color.fromARGB(95, 216, 216, 216)),
+            padding: const EdgeInsets.all(2),
+            width: MediaQuery.of(context).size.width / 1.1,
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    imageReciepe(r),
+                    const SizedBox(
+                      width: 10,
                     ),
-                  ),
-                ],
-              )
-            ],
+                    Flexible(
+                      child: Text(
+                        r.name,
+                        softWrap: true,
+                      ),
+                    ),
+                  ],
+                )
+              ],
+            ),
           ),
         ),
-        //Make Extra Sppace for the Next Recipe
+        // Make Extra Sppace for the Next Recipe
         const SizedBox(
           height: 10,
         ),
