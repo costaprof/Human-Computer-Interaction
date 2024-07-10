@@ -99,7 +99,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
                         _foundRezepte.elementAt(index).name,
                         style: const TextStyle(fontSize: 24, color: Colors.white),
                       ),
-                      subtitle: _foundRezepte.elementAt(index).getBewertungSterne(textColor: Colors.white, text1: "", text2: "", iconColor: Colors.yellow),
+                      subtitle: _foundRezepte.elementAt(index).getBewertungSterne(textColor: Colors.white, text1: "", text2: "", iconColor: Colors.yellow, iconSize: 12),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete),
                         onPressed: () {
