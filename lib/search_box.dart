@@ -87,7 +87,7 @@ class _SearchBoxState extends State<SearchBox> {
             controller: widget.controller,
             autofocus: false,
             style: const TextStyle(color: Colors.black),
-            cursorColor: Colors.grey,
+            cursorColor: Colors.black,
             decoration: const InputDecoration(
               focusedBorder: InputBorder.none,
               enabledBorder: InputBorder.none,

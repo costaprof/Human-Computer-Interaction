@@ -167,7 +167,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
         builder: (context, value, _) {
           if (currentListLength.value == 0) {
             return const Center(
-              child: Text("Leere Liste"),
+              //child: Text("Leere Liste"),
             );
           }
           return SingleChildScrollView(
