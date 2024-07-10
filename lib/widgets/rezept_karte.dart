@@ -55,11 +55,14 @@ class RezeptKarte extends StatelessWidget {
             const SizedBox(height: 16.0),
             Row(
               children: [
-                Text(
-                  rezept.name,
-                  style: const TextStyle(
-                      fontSize: 24, fontWeight: FontWeight.bold),
-                ).padding(bottom: 8),
+                Flexible(
+                  child: Text(
+                    rezept.name,
+                    softWrap: true,
+                    style: const TextStyle(
+                        fontSize: 24, fontWeight: FontWeight.bold),
+                  ).padding(bottom: 8),
+                ),
                 IconButton(
                     onPressed: () {
                       Navigator.push(
