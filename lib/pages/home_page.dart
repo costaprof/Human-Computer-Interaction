@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/utils.dart';
 import '../widgets/item_carousel.dart';
 import '../models/types.dart';
@@ -17,9 +18,9 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final MealApiService _mealApiService = MealApiService();
-  List<Recipe> _dessertRecipes = [];
-  List<Recipe> _pastaRecipes = [];
-  List<Recipe> _veganRecipes = [];
+  List<Rezept> _dessertRecipes = [];
+  List<Rezept> _pastaRecipes = [];
+  List<Rezept> _veganRecipes = [];
 
   bool _isLoading = true;
 
@@ -81,8 +82,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildItemCarousel(
-      String title, BuildContext context, List<Recipe> recipes) {
-    return ItemCarousel<Recipe>(
+      String title, BuildContext context, List<Rezept> recipes) {
+    return ItemCarousel(
       title: title,
       items: recipes,
       onItemClicked: (itemName) {

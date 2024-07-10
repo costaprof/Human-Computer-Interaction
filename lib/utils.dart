@@ -3,18 +3,16 @@ import 'package:provider/provider.dart';
 
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
- import '../models/types.dart';
-import '../models/rezept.dart';
 import '../services/my_food_db.dart';
 import '../widgets/rezept_karte.dart';
 
-Future<List<Recipe>> fetchRecipesByCategory(
+Future<List<Rezept>> fetchRecipesByCategory(
     MealApiService apiService, String category) async {
   try {
     final response = await apiService.filterByCategory(category);
     if (response != null && response['meals'] != null) {
       final List<dynamic> meals = response['meals'];
-      return meals.map((meal) => Recipe.fromJson(meal)).toList();
+      return meals.map((meal) => Rezept.fromMFDresponse(meal)).toList();
     }
   } catch (error) {
     print('Error fetching recipes: $error');
@@ -23,7 +21,7 @@ Future<List<Recipe>> fetchRecipesByCategory(
 }
 
 Future<void> handleItemClicked(
-    BuildContext context, Recipe recipe, MealApiService apiService) async {
+    BuildContext context, Rezept recipe, MealApiService apiService) async {
   try {
     final response = await apiService.lookupMealById(recipe.id.toString());
     if (response != null && response['meals'] != null) {

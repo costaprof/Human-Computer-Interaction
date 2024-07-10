@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart'; // Import the package
+import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/models/types.dart';
 import 'package:was_essen/services/my_food_db.dart';
 import 'package:was_essen/widgets/item_carousel.dart';
@@ -76,7 +77,7 @@ class InventarState extends State<InventarList> {
         einheit: ''),
   ];
 
-  List<DisplayableItem> recipes = [];
+  List<Rezept> recipes = [];
 
   @override
   void initState() {

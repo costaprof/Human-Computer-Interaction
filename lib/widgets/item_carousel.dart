@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../models/types.dart';
+import '../models/rezept.dart';
 
-class ItemCarousel<T extends DisplayableItem> extends StatelessWidget {
+class ItemCarousel extends StatelessWidget {
   final String title;
-  final List<T> items;
+  final List<Rezept> items;
   final void Function(String) onItemClicked;
 
   const ItemCarousel({
@@ -40,7 +40,7 @@ class ItemCarousel<T extends DisplayableItem> extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8.0),
                     image: DecorationImage(
-                      image: NetworkImage(item.imageUrl),
+                      image: item.image.image,
                       fit: BoxFit.cover,
                     ),
                   ),

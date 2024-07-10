@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'models/rezept.dart';
+import 'DatenDb/datendb.dart';
 import 'package:was_essen/global_decoration.dart';
 import 'package:was_essen/models/search_History.dart';
 import 'package:was_essen/search_box.dart';
-import 'models/types.dart';
+//import 'models/types.dart';
 import 'widgets/filter_recipe.dart';
 
 var isSearchClicked = ValueNotifier(true);
 
 class SearchReciepe extends StatefulWidget {
-  final List<Recipe> reciepeList;
+  final List<Rezept> reciepeList;
+  
   const SearchReciepe({super.key, required this.reciepeList});
 
   @override
@@ -22,7 +26,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
   var currentListLength = ValueNotifier(0);
 
   //Current Reciep List that need to be filtered
-  List<Recipe> currentListReciep = [];
+  List<Rezept> currentListReciep = [];
 
   //@ 07/07/2024
   //Made a List<SearchHistory> Class (Check Models) That Has by Default 5 SearchHistories with the Same SearchDate (DateTime.now())
@@ -46,6 +50,8 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
   @override
   Widget build(BuildContext context) {
+        var datendb = context.watch<DatenDb>();
+
     return Column(
       children: [
         const SizedBox(
@@ -174,7 +180,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
             child: Column(
               children: [
                 for (int i = 0; i < currentListReciep.length; i++)
-                  reciepContainerWidget(currentListReciep.elementAt(i))
+                  reciepContainerWidget(currentListReciep.elementAt(i)) 
               ],
             ),
           );
@@ -182,7 +188,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
   }
 
   //-- the Main Widget to Represent the Recipe Content
-  Widget reciepContainerWidget(Recipe r) {
+  Widget reciepContainerWidget(Rezept r) {
     return Column(
       children: [
         Container(
@@ -212,9 +218,9 @@ class _SearchReciepeState extends State<SearchReciepe> {
     );
   }
 
-  Widget imageReciepe(Recipe r) {
+  Widget imageReciepe(Rezept r) {
     return Image(
-      image: NetworkImage(r.imageUrl),
+      image: r.image.image,
       height: 200,
       width: 200,
     );
@@ -226,7 +232,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
     //reset controller value + reset current list to old list
     currentListReciep = widget.reciepeList;
     if (searchValue != "") {
-      List<Recipe> suggestion = currentListReciep.where((r) {
+      List<Rezept> suggestion = currentListReciep.where((r) {
         String reciepeName = r.name.toLowerCase();
 
         return reciepeName.contains(searchValue);
