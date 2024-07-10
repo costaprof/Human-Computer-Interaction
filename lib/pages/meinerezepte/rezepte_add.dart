@@ -51,6 +51,10 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   void addZutat() {
     if (_zutatFormKey.currentState!.validate()) {
       _zutatFormKey.currentState!.save();
+
+      // Retrieve and convert the value from _mengeController
+      double parsedMenge = double.tryParse(_mengeController.text) ?? 0;
+
       // Check if a Zutat with the same name already exists
       RezeptZutat? existingZutat = _zutaten
           .firstWhereOrNull((z) => z.name.toLowerCase() == name.toLowerCase());
@@ -59,11 +63,11 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         // If it does, add the amounts together
         RezeptZutat existingZutat1 = existingZutat;
         setState(() {
-          //existingZutat1.anzahl += _menge;
+          existingZutat1.anzahl += parsedMenge;
         });
       } else {
         setState(() {
-          _zutaten.add(RezeptZutat(zutatID: -1, name: name, anzahl: menge, einheit: _einheit));
+          _zutaten.add(RezeptZutat(zutatID: -1, name: name, anzahl: parsedMenge, einheit: _einheit));
         });
       }
 
@@ -368,7 +372,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           cells: <DataCell>[
                             DataCell(Text(zutat.name)),
                             DataCell(Center(
-                                child: Text(''/*zutat.menge.toString()*/))),
+                                child: Text(zutat.anzahl.toString()))),
                             DataCell(
                               Text(zutat.einheit),
                             ),
