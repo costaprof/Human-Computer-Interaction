@@ -3,7 +3,7 @@ import './api_key.dart';
 
 class MealApiService {
 
-  static final String _baseUrl =
+  static const String _baseUrl =
       'https://www.themealdb.com/api/json/v2/$apiKey';
 
   final Dio _dio = Dio();

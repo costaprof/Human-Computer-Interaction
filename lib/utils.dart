@@ -3,18 +3,27 @@ import 'package:provider/provider.dart';
 
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
- import '../models/types.dart';
-import '../models/rezept.dart';
 import '../services/my_food_db.dart';
 import '../widgets/rezept_karte.dart';
+import 'DatenDb/rezepte_table.dart';
 
-Future<List<Recipe>> fetchRecipesByCategory(
+Future<List<Rezept>> fetchRecipesByCategory(
     MealApiService apiService, String category) async {
+  List<Rezept> rezepte = [];
   try {
     final response = await apiService.filterByCategory(category);
     if (response != null && response['meals'] != null) {
       final List<dynamic> meals = response['meals'];
-      return meals.map((meal) => Recipe.fromJson(meal)).toList();
+      for(var meal in meals){
+        int idMeal = int.parse(meal['idMeal']);
+        if(await RezepteTable().checkIfRezeptIdNotExists(id: idMeal)){
+          Image image = Image.network(meal['strMealThumb']);
+          rezepte.add(Rezept(id: idMeal, name: meal['strMeal'], zubereitung: "", image: image, zutaten: []));
+        }else{
+          rezepte.add(await RezepteTable().fetchRezeptByID(id: idMeal));
+        }
+      }
+      return rezepte;
     }
   } catch (error) {
     print('Error fetching recipes: $error');
@@ -23,7 +32,7 @@ Future<List<Recipe>> fetchRecipesByCategory(
 }
 
 Future<void> handleItemClicked(
-    BuildContext context, Recipe recipe, MealApiService apiService) async {
+    BuildContext context, Rezept recipe, MealApiService apiService) async {
   try {
     final response = await apiService.lookupMealById(recipe.id.toString());
     if (response != null && response['meals'] != null) {
@@ -82,7 +91,7 @@ Future<void> handleItemClicked(
       }
 
       final rezept = Rezept(
-        id: int.parse(meal['idMeal']),
+        id: int.parse(meal['idMeal'].toString()),
         name: meal['strMeal'],
         bewertung: 0,
         zubereitung: meal['strInstructions'],
