@@ -7,7 +7,7 @@ class DatabaseService{
   Database? _database;
 
   Future<Database> get database async{
-    print('counter: ${DatabaseService.counter}');
+    // print('counter: ${DatabaseService.counter}');
     DatabaseService.counter += 1;
     if (_database != null){
       return _database!;

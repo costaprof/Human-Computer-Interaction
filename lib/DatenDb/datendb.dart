@@ -48,7 +48,7 @@ class DatenDb extends ChangeNotifier {
   get database => null;
 
   initialData() async {
-    print('DatenDB().initialData');
+    // print('DatenDB().initialData');
     //https://www.chefkoch.de/rezepte/452791137770019/All-American-Burger.html
     final ByteData data1 =
         await rootBundle.load('assets/all-american-burger.png');
@@ -84,7 +84,7 @@ class DatenDb extends ChangeNotifier {
   }
 
   Future createTable(Database database) async {
-    print('DatenDB.createTable()');
+    // print('DatenDB.createTable()');
     await database.execute("""CREATE TABLE IF NOT EXISTS Rezepte(
     "id" INTEGER, 
     "name" TEXT, 
@@ -151,7 +151,7 @@ class DatenDb extends ChangeNotifier {
 
   Future addToMeineRezepte(
       {required int rezeptID, double bewertung = 0}) async {
-    print('DatenDb().addToMeineRezepte(rezeptID: rezeptID)');
+    // print('DatenDb().addToMeineRezepte(rezeptID: rezeptID)');
     await meineRezepteTable.addToMeineRezepte(rezeptID: rezeptID);
     await rezepteTable.updateRezept(id: rezeptID, bewertung: bewertung);
   }
@@ -162,7 +162,7 @@ class DatenDb extends ChangeNotifier {
       String zubereitung = "",
       String notizen = "",
       image}) async {
-    print('DatenDb().addRezept(name: name)');
+    // print('DatenDb().addRezept(name: name)');
     if (image == null || image == Image.memory(Uint8List(0))) {
       image = uNoImageAvailable;
     }
@@ -176,7 +176,7 @@ class DatenDb extends ChangeNotifier {
   }
 
   Future addRezeptFromMfdId({required int id}) async {
-    print('DatenDb().addRezeptFromMfdId(id: id)');
+    // print('DatenDb().addRezeptFromMfdId(id: id)');
     final response = await mealApiService.lookupMealById(id.toString());
     if (response != null && response['meals'] != null) {
       await rezepteTable.addRezeptFromMfd(response: response);
@@ -200,7 +200,7 @@ class DatenDb extends ChangeNotifier {
 
   Future<int> addZutat(
       {required String name, int id = -1, String einheit = ""}) async {
-    print('DatenDb().addZutat(name: name)');
+    // print('DatenDb().addZutat(name: name)');
     int zutatId =
         await zutatenTable.addZutat(name: name, id: id, einheit: einheit);
     if (zutatId == -1) {
@@ -213,7 +213,7 @@ class DatenDb extends ChangeNotifier {
   }
 
   Future<void> fetchZutaten() async {
-    print('DatenDb().fetchZutaten()');
+    // print('DatenDb().fetchZutaten()');
     zutaten = await zutatenTable.fetchZutaten();
     notifyListeners();
   }
@@ -223,7 +223,7 @@ class DatenDb extends ChangeNotifier {
    * befüllt die Zutatenliste der jeweiligen Rezept Objekte.
    */
   Future fetchFullRezepte() async {
-    print('DatenDb().fetchFullRezepte()');
+    // print('DatenDb().fetchFullRezepte()');
     rezepte = await rezepteTable.fetchRezepte();
     for (var rezept in rezepte) {
       rezept.zutaten =
@@ -234,7 +234,7 @@ class DatenDb extends ChangeNotifier {
 
   //debug method
   Future fetchRezeptZutaten() async {
-    print('DatenDb().fetchRezeptZutaten()');
+    // print('DatenDb().fetchRezeptZutaten()');
     rezeptZutaten = await rezeptZutatenTable.fetchZutaten();
   }
 }

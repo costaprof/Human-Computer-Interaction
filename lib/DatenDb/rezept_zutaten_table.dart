@@ -10,7 +10,7 @@ class RezeptZutatenTable {
       required int zutatID,
       required double anzahl
       }) async {
-    print('RezeptZutatenTable().addZutatZuRezept(rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl)');
+    // print('RezeptZutatenTable().addZutatZuRezept(rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl)');
     final database = await DatabaseService().database;
     if(await checkIfRezeptIdNotExists(rezeptID: rezeptID, zutatID: zutatID
     )){
@@ -25,7 +25,7 @@ class RezeptZutatenTable {
   }
 
   Future<bool> checkIfRezeptIdNotExists({required int rezeptID, required int zutatID}) async{
-    print('RezeptZutatenTable().checkIfRezeptIdNotExists(rezeptID: rezeptID, zutatID: zutatID)');
+    // print('RezeptZutatenTable().checkIfRezeptIdNotExists(rezeptID: rezeptID, zutatID: zutatID)');
     if(rezeptID>=1) {
       List<Map<String, Object?>> rawRezept = await fetchRawRezeptZutatenByIDs(rezeptID: rezeptID, zutatID: zutatID);
       if (rawRezept.isEmpty) {
@@ -40,7 +40,7 @@ class RezeptZutatenTable {
 
   Future<List<Map<String, Object?>>> fetchRawRezeptZutatenByIDs(
       {required int rezeptID, required int zutatID}) async {
-    print('RezeptZutatenTable().fetchRawRezeptZutatenByIDs(rezeptID: rezeptID, zutatID: zutatID)');
+    // print('RezeptZutatenTable().fetchRawRezeptZutatenByIDs(rezeptID: rezeptID, zutatID: zutatID)');
     final database = await DatabaseService().database;
     return await database.rawQuery(
         """SELECT zutatID,name,anzahl,einheit FROM RezeptZutaten JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID WHERE rezeptID = ? AND zutatID = ?;""", [rezeptID,zutatID]);
@@ -48,14 +48,14 @@ class RezeptZutatenTable {
 
   Future<List<Map<String, Object?>>> fetchRawZutatenByID(
       {required int rezeptID}) async {
-    print('RezeptZutatenTable().fetchRawZutatenByID(rezeptID: rezeptID)');
+    // print('RezeptZutatenTable().fetchRawZutatenByID(rezeptID: rezeptID)');
     final database = await DatabaseService().database;
     return await database.rawQuery(
         """SELECT zutatID,name,anzahl,einheit FROM RezeptZutaten JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID WHERE rezeptID = ?;""", [rezeptID]);
   }
 
   Future<List<Map<String, Object?>>> fetchRawZutaten() async {
-    print('RezeptZutatenTable().fetchRawZutaten()');
+    // print('RezeptZutatenTable().fetchRawZutaten()');
     final database = await DatabaseService().database;
     return await database.rawQuery(
         """SELECT zutatID,name,anzahl,einheit FROM RezeptZutaten JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID;""");
@@ -63,7 +63,7 @@ class RezeptZutatenTable {
 
   Future<List<RezeptZutat>> fetchZutatenByID(
       {required int rezeptID}) async{
-    print('RezeptZutatenTable().fetchZutatenByID(rezeptID: rezeptID)');
+    // print('RezeptZutatenTable().fetchZutatenByID(rezeptID: rezeptID)');
     List<Map<String, Object?>> lrezepte = await fetchRawZutatenByID(rezeptID: rezeptID);
     if(lrezepte.isEmpty){
       return [];
@@ -73,7 +73,7 @@ class RezeptZutatenTable {
   }
 
   Future<List<RezeptZutat>> fetchZutaten() async{
-    print('RezeptZutatenTable().fetchZutaten()');
+    // print('RezeptZutatenTable().fetchZutaten()');
     List<Map<String, Object?>> lrezepte = await fetchRawZutaten();
     if(lrezepte.isEmpty){
       return [];

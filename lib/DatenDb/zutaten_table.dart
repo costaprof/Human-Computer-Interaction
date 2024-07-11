@@ -6,7 +6,7 @@ class ZutatenTable {
 
   Future<int> addZutat(
       {required String name, int id = -1, String einheit = ""}) async {
-    print('ZutatenTable().addZutat(name: name)');
+    // print('ZutatenTable().addZutat(name: name)');
     final database = await DatabaseService().database;
     int zutatId = await getZutatId(name: name, einheit: einheit);
     if(zutatId==-1){
@@ -19,7 +19,7 @@ class ZutatenTable {
   }
 
   Future<bool> checkIfZutatIdNotExists({required int id}) async {
-    print('ZutatenTable().checkIfZutatIdNotExists(id: id)');
+    // print('ZutatenTable().checkIfZutatIdNotExists(id: id)');
     if (id >= 1) {
       List<Map<String, Object?>> rawZutat = await fetchRawZutatByID(id);
       if (rawZutat.isEmpty) {
@@ -33,27 +33,27 @@ class ZutatenTable {
   }
 
   Future<List<Map<String, Object?>>> fetchRawZutatByID(int id) async {
-    print('ZutatenTable().fetchRawZutatByID(id)');
+    // print('ZutatenTable().fetchRawZutatByID(id)');
     final database = await DatabaseService().database;
     return await database.query("Zutaten",
         columns: ["id", "name", "einheit"], where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<Map<String, Object?>>> fetchRawZutaten() async {
-    print('ZutatenTable().fetchRawZutaten()');
+    // print('ZutatenTable().fetchRawZutaten()');
     final database = await DatabaseService().database;
     return await database.query("Zutaten", columns: ["id", "name", "einheit"]);
   }
 
   Future<Zutat> fetchZutatByID({required int id}) async {
-    print('ZutatenTable().fetchRawZutatByID(id)');
+    // print('ZutatenTable().fetchRawZutatByID(id)');
     List<Map<String, Object?>> lzutaten = await fetchRawZutatByID(id);
 
     return Zutat.fromSqfliteDatabase(lzutaten.first);
   }
 
   Future<List<Zutat>> fetchZutaten() async {
-    print('ZutatenTable().fetchZutaten()');
+    // print('ZutatenTable().fetchZutaten()');
     List<Map<String, Object?>> lzutaten = await fetchRawZutaten();
     if (lzutaten.isEmpty) {
       return [];
@@ -63,7 +63,7 @@ class ZutatenTable {
   }
 
   Future<int> getIdCounter() async {
-    print('ZutatenTable().getIdCounter()');
+    // print('ZutatenTable().getIdCounter()');
     bool isIdAvailable = false;
     while (!isIdAvailable) {
       ZutatenTable.idCounter += 1;
@@ -76,7 +76,7 @@ class ZutatenTable {
 
   Future<int> getZutatId(
       {required String name, required String einheit}) async {
-    print('ZutatenTable().getZutatId(name: name, einheit: einheit)');
+    // print('ZutatenTable().getZutatId(name: name, einheit: einheit)');
     final database = await DatabaseService().database;
     List<Map<String, Object?>> rawZutat = await database.query("Zutaten",
         columns: ["id", "name", "einheit"],

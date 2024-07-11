@@ -37,9 +37,6 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   final TextEditingController _einheitController = TextEditingController();
   final TextEditingController _zubereitungController = TextEditingController();
   final TextEditingController _notizenController = TextEditingController();
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _mengeController = TextEditingController();
-  final TextEditingController _einheitController = TextEditingController();
 
   Future pickImage() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
