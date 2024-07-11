@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:was_essen/utils.dart';
@@ -103,11 +104,22 @@ class _SearchReciepeState extends State<SearchReciepe> {
                   for (int i = 0; i < historySearchList.length; i++)
                     Column(
                       children: [
-                        historySearchContainer(
+                        
+                        GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            searchRecipeController.text =
+                                historySearchList.elementAt(i).searchValue!;
+                            filterRecieps(searchRecipeController.text);
+                            isSearchClicked.value = false;
+                          });
+                        },
+                        child: historySearchContainer(
                             historySearchList.elementAt(i).searchValue!),
-                        const SizedBox(
-                          height: 10,
-                        )
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      )
                       ],
                     )
                 ],
@@ -121,15 +133,17 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
   //value of History Search
 
+
   Widget historySearchContainer(String searchValue) {
     return Container(
-      decoration: getBoxDeco(8, Colors.grey),
+      decoration: getBoxDeco(8, Colors.white),
       padding: const EdgeInsets.all(8),
       child: Center(
         child: Text(searchValue),
       ),
     );
   }
+
 
   //delete SearchHistory Btn for specific Search Value
   Widget deleteSearchValueBtn(String searchValue) {
@@ -174,7 +188,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
         builder: (context, value, _) {
           if (currentListLength.value == 0) {
             return const Center(
-              child: Text("Leere Liste"),
+              //child: Text("Leere Liste"),
             );
           }
           return SingleChildScrollView(
