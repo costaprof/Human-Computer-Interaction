@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'models/rezept.dart';
@@ -102,11 +103,22 @@ class _SearchReciepeState extends State<SearchReciepe> {
                   for (int i = 0; i < historySearchList.length; i++)
                     Column(
                       children: [
-                        historySearchContainer(
+                        
+                        GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            searchRecipeController.text =
+                                historySearchList.elementAt(i).searchValue!;
+                            filterRecieps(searchRecipeController.text);
+                            isSearchClicked.value = false;
+                          });
+                        },
+                        child: historySearchContainer(
                             historySearchList.elementAt(i).searchValue!),
-                        const SizedBox(
-                          height: 10,
-                        )
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      )
                       ],
                     )
                 ],
@@ -120,6 +132,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
   //value of History Search
 
+
   Widget historySearchContainer(String searchValue) {
     return Container(
       decoration: getBoxDeco(8, Colors.white),
@@ -129,6 +142,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
       ),
     );
   }
+
 
   //delete SearchHistory Btn for specific Search Value
   Widget deleteSearchValueBtn(String searchValue) {
