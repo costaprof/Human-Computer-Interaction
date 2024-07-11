@@ -119,7 +119,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         int zutatID = await datendb.zutatenTable.getIdCounter();
         zutatID = await datendb.addZutat(
             name: zutat.name, id: zutatID, einheit: zutat.einheit);
-        await datendb.rezeptZutatenTable.addZutatZuRezept(
+        await datendb.addZutatZuRezept(
             rezeptID: rezeptID, zutatID: zutatID, anzahl: zutat.anzahl);
         await datendb.fetchFullRezepte();
         // await datendb.fetchRezeptZutaten();

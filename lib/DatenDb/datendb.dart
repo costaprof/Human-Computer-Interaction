@@ -184,19 +184,16 @@ class DatenDb extends ChangeNotifier {
     }
   }
 
-  //debug method
-  // Future<void> addZutatZuRezept(
-  //     {required int rezeptID,
-  //       required int zutatID,
-  //       required double anzahl
-  //     }) async {
-  //   print('DatenDb().addZutatZuRezept(rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl)');
-  //   await rezeptZutatenTable.addZutatZuRezept(rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl);
-  //
-  //   await fetchRezeptZutaten();
-  //   await fetchFullRezepte();
-  //   notifyListeners();
-  // }
+  // debug method
+  Future<void> addZutatZuRezept(
+      {required int rezeptID,
+        required int zutatID,
+        required double anzahl
+      }) async {
+    //print('DatenDb().addZutatZuRezept(rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl)');
+    await rezeptZutatenTable.addZutatZuRezept(rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl);
+    await fetchRezeptZutaten();
+  }
 
   Future<int> addZutat(
       {required String name, int id = -1, String einheit = ""}) async {
@@ -210,6 +207,16 @@ class DatenDb extends ChangeNotifier {
     } else {
       return zutatId;
     }
+  }
+
+  Future<void> deleteRezept({required int id}) async {
+    await rezepteTable.deleteRezept(id: id);
+    await fetchFullRezepte();
+  }
+
+  Future<void> deleteRezeptZutaten({required int rezeptID}) async {
+    await rezeptZutatenTable.deleteRezeptZutaten(rezeptID: rezeptID);
+    await fetchRezeptZutaten();
   }
 
   Future<void> fetchZutaten() async {
@@ -235,6 +242,6 @@ class DatenDb extends ChangeNotifier {
   //debug method
   Future fetchRezeptZutaten() async {
     // print('DatenDb().fetchRezeptZutaten()');
-    rezeptZutaten = await rezeptZutatenTable.fetchZutaten();
+    rezeptZutaten = await rezeptZutatenTable.fetchRezeptZutaten();
   }
 }
