@@ -31,6 +31,14 @@ class RezepteTable {
         "notizen": notizen,
         "image": image
       });
+    } else {
+      // when editing a recipe already in the collection
+      await RezepteTable().updateRezept(
+        id: id,
+        name: name,
+        zubereitung: zubereitung,
+        notizen: notizen,
+      );
     }
   }
 

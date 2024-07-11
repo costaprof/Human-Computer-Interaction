@@ -29,17 +29,10 @@ class InventarState extends State<InventarList> {
     ListZutat(
         zutatID: 0,
         listID: 0,
-        name: 'Milch',
+        name: 'Milk',
         erledigt: false,
         menge: 2,
         einheit: 'liter'),
-    ListZutat(
-        zutatID: 0,
-        listID: 0,
-        name: 'Brot',
-        erledigt: false,
-        menge: 2,
-        einheit: ''),
     ListZutat(
         zutatID: 0,
         listID: 0,
@@ -50,7 +43,7 @@ class InventarState extends State<InventarList> {
     ListZutat(
         zutatID: 0,
         listID: 0,
-        name: 'Käse',
+        name: 'Cheese',
         erledigt: false,
         menge: 2,
         einheit: ''),
@@ -64,17 +57,17 @@ class InventarState extends State<InventarList> {
     ListZutat(
         zutatID: 0,
         listID: 0,
-        name: 'Apfel',
+        name: 'Rice',
         erledigt: false,
         menge: 2,
-        einheit: 'liter'),
+        einheit: 'gramm'),
     ListZutat(
         zutatID: 0,
         listID: 0,
-        name: 'Bananen',
+        name: 'Banana',
         erledigt: false,
         menge: 2,
-        einheit: ''),
+        einheit: 'pieces'),
   ];
 
   List<Rezept> recipes = [];

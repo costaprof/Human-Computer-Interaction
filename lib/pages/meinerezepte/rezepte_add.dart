@@ -4,12 +4,18 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:was_essen/list_extension.dart';
+import 'package:flutter/services.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/models/rezept_zutat.dart';
 
 import '../../DatenDb/datendb.dart';
 
 class AddRezeptScreen extends StatefulWidget {
-  const AddRezeptScreen({super.key});
+  final Rezept? rezept;
+
+  const AddRezeptScreen({super.key, this.rezept});
 
   @override
   _AddRezeptScreenState createState() => _AddRezeptScreenState();
@@ -26,6 +32,9 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   String _zubereitung = '';
   String _notizen = '';
   final List<Map<String, dynamic>> _allrezepte = [];
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _mengeController = TextEditingController();
+  final TextEditingController _einheitController = TextEditingController();
   final TextEditingController _zubereitungController = TextEditingController();
   final TextEditingController _notizenController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
@@ -68,6 +77,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         });
       } else {
         setState(() {
+          _zutaten.add(RezeptZutat(
+              zutatID: -1, name: name, anzahl: menge, einheit: _einheit));
           _zutaten.elementAt(treffer.first).anzahl += menge;
         });
       }
@@ -185,11 +196,11 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10.0, vertical: 5),
                       child: TextFormField(
-                        maxLines: 1, // maxLength: 30,
+                        controller: _nameController,
+                        maxLines: 1,
                         decoration: const InputDecoration(
                           labelText: 'Rezept Name',
-                          border:
-                              OutlineInputBorder(), // Add a border to the input field
+                          border: OutlineInputBorder(),
                         ),
                         onSaved: (value) {
                           name = value!;
@@ -212,9 +223,9 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     if (_imageFile != null) Image.file(_imageFile!),
                     Container(
                       width: 450.0,
-                      // Set the width of the Container
                       padding: const EdgeInsets.all(10.0),
                       child: TextFormField(
+                        controller: _zubereitungController,
                         maxLines: null,
                         keyboardType: TextInputType.multiline,
                         decoration: const InputDecoration(
@@ -223,7 +234,6 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                               OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
-                          // Save the value to the Zubereitung attribute of the Rezept
                           _zubereitung = value!;
                         },
                         validator: (value) {
@@ -236,16 +246,15 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     ),
                     Container(
                       width: 450.0,
-                      // Set the width of the Container
                       padding: const EdgeInsets.all(10.0),
                       child: TextFormField(
+                        controller: _notizenController,
                         decoration: const InputDecoration(
                           labelText: 'Notizen',
                           border:
                               OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
-                          // Save the value to the Notizen attribute of the Rezept
                           _notizen = value!;
                         },
                       ),
@@ -415,7 +424,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         } /*saveRezept*/,
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
-        child: const Text('Save'), // Set the text color to black for visibility
+        child: const Text('Save'),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );

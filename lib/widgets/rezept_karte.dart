@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:styled_widget/styled_widget.dart';
 import 'dart:typed_data';
 import 'package:provider/provider.dart';
-import 'package:was_essen/DatenDb/rezepte_table.dart';
+import 'package:was_essen/pages/meinerezepte/rezepte_add.dart';
+import './rezept_karte_button.dart';
 
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
-import '../DatenDb/rezept_zutaten_table.dart';
 import '../DatenDb/datendb.dart';
 
 Uint8List placeholderImg = Uint8List(5);
@@ -24,7 +24,7 @@ class RezeptKarte extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Image image1 = Image.asset('assets/no-image-available.jpg');
-    if(image1 != rezept.image){
+    if (image1 != rezept.image) {
       image1 = rezept.image;
     }
     var datendb = context.watch<DatenDb>();
@@ -48,14 +48,30 @@ class RezeptKarte extends StatelessWidget {
                 Navigator.of(context).pop();
               },
             ),
+
             Center(
               child: rezept.image,
             ),
             const SizedBox(height: 16.0),
-            Text(
-              rezept.name,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ).padding(bottom: 8),
+            Row(
+              children: [
+                Text(
+                  rezept.name,
+                  style: const TextStyle(
+                      fontSize: 24, fontWeight: FontWeight.bold),
+                ).padding(bottom: 8),
+                IconButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                AddRezeptScreen(rezept: rezept)),
+                      );
+                    },
+                    icon: const Icon(Icons.edit_document)),
+              ],
+            ),
             rezept.getBewertungSterne().padding(bottom: 4),
             const Text(
               'Zutaten:',
@@ -85,7 +101,8 @@ class RezeptKarte extends StatelessWidget {
                                 cells: <DataCell>[
                                   DataCell(Text(zutat.name)),
                                   DataCell(Center(
-                                      child: Text(zutat.anzahl.toStringAsFixed(2)))),
+                                      child: Text(
+                                          zutat.anzahl.toStringAsFixed(2)))),
                                   DataCell(
                                     Text(zutat.einheit),
                                   ),
@@ -116,22 +133,24 @@ class RezeptKarte extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CustomButton(
+                RezeptKartenButton(
                   initialLabel: 'Einkaufsliste',
                   confirmationLabel: 'In Einkaufsliste',
                   onPressed: () => _printZutaten(zutaten),
                 ),
                 const SizedBox(height: 4),
-                CustomButton(
+                RezeptKartenButton(
                   initialLabel: 'Meine Rezepte',
                   confirmationLabel: 'Rezept gespeichert!',
-                  onPressed: () => datendb.addRezept(
-                      name: rezept.name,
-                      id: rezept.id,
-                      zubereitung: rezept.zubereitung),
+                  onPressed: () => {
+                    datendb.addRezept(
+                        name: rezept.name,
+                        id: rezept.id,
+                        zubereitung: rezept.zubereitung)
+                  },
                 ),
                 const SizedBox(height: 4),
-                CustomButton(
+                RezeptKartenButton(
                   initialLabel: 'Kochverlauf',
                   confirmationLabel: 'Mahlzeit eingetragen',
                   onPressed: () => print('Kochverlauf pressed'),
@@ -149,48 +168,5 @@ class RezeptKarte extends StatelessWidget {
       print(
           'Name: ${zutat.name}, Menge: ${zutat.anzahl}, Einheit: ${zutat.einheit}');
     });
-  }
-}
-
-class CustomButton extends StatefulWidget {
-  final String initialLabel;
-  final String confirmationLabel;
-  final VoidCallback onPressed;
-
-  const CustomButton({
-    super.key,
-    required this.initialLabel,
-    required this.confirmationLabel,
-    required this.onPressed,
-  });
-
-  @override
-  State<CustomButton> createState() => _CustomButtonState();
-}
-
-class _CustomButtonState extends State<CustomButton> {
-  bool isConfirmed = false;
-
-  void _handlePressed() {
-    widget.onPressed(); // callback
-    setState(() {
-      isConfirmed = !isConfirmed;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: _handlePressed,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(isConfirmed ? Icons.remove : Icons.add),
-          const SizedBox(width: 8),
-          Text(isConfirmed ? widget.confirmationLabel : widget.initialLabel),
-        ],
-      ),
-    );
   }
 }
