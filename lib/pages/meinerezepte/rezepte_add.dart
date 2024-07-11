@@ -409,6 +409,9 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           saveRezept(datendb);
+          if (_rezeptFormKey.currentState!.validate()) {
+            Navigator.of(context).pop();
+          }
         } /*saveRezept*/,
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
