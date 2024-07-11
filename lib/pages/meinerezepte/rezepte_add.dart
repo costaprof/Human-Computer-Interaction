@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:was_essen/list_extension.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:was_essen/main.dart';
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/models/rezept_zutat.dart';
 
@@ -32,7 +33,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   String _zubereitung = '';
   String _notizen = '';
   final List<Map<String, dynamic>> _allrezepte = [];
-  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _rezeptNameController = TextEditingController();
+  final TextEditingController _zutatNameController = TextEditingController();
   final TextEditingController _mengeController = TextEditingController();
   final TextEditingController _einheitController = TextEditingController();
   final TextEditingController _zubereitungController = TextEditingController();
@@ -108,6 +110,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     }
   }
 
+  void saveRezept(DatenDb datendb) async {
   void saveRezept(DatenDb datendb) async {
     if (_rezeptFormKey.currentState!.validate()) {
       _rezeptFormKey.currentState!.save();
@@ -193,7 +196,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10.0, vertical: 5),
                       child: TextFormField(
-                        controller: _nameController,
+                        controller: _rezeptNameController,
                         maxLines: 1,
                         decoration: const InputDecoration(
                           labelText: 'Rezept Name',
