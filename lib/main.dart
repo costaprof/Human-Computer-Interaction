@@ -17,13 +17,15 @@ main() {
   runApp(
     ChangeNotifierProvider(
       create: (context) => DatenDb(),
-      child: const WasSollIchEssen(),
+      child: WasSollIchEssen(),
     ),
   );
 }
 
 class WasSollIchEssen extends StatelessWidget {
-  const WasSollIchEssen({super.key});
+  WasSollIchEssen({super.key});
+
+  int initialisiert = 0;
 
   hinzufugen(DatenDb datendb) async {
     datendb.initialData();
@@ -32,7 +34,10 @@ class WasSollIchEssen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    hinzufugen(datendb);
+    if(initialisiert==0){
+      hinzufugen(datendb);
+      initialisiert=1;
+    }
     //insertInitialData(datendb);
     //datendb.fetchAll();
     return MaterialApp(

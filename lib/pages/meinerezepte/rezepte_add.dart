@@ -2,15 +2,11 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:was_essen/list_extension.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:provider/provider.dart';
 import 'package:was_essen/models/rezept_zutat.dart';
 
 import '../../DatenDb/datendb.dart';
-import '../../models/zutat.dart';
 
 class AddRezeptScreen extends StatefulWidget {
   const AddRezeptScreen({super.key});
@@ -55,20 +51,28 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       // Retrieve and convert the value from _mengeController
       double parsedMenge = double.tryParse(_mengeController.text) ?? 0;
 
-      // Check if a Zutat with the same name already exists
-      RezeptZutat? existingZutat = _zutaten
-          .firstWhereOrNull((z) => z.name.toLowerCase() == name.toLowerCase());
+      List<int> treffer = [];
+      for (int i = 0; i < _zutaten.length; i++) {
+        RezeptZutat zutat = _zutaten.elementAt(i);
+        if (zutat.name == name) {
+          if (zutat.einheit == _einheit) {
+            treffer.add(i);
+          }
+        }
+      }
 
-      if (existingZutat != null) {
-        // If it does, add the amounts together
-        RezeptZutat existingZutat1 = existingZutat;
+      if (treffer.isEmpty) {
         setState(() {
-          existingZutat1.anzahl += parsedMenge;
+          _zutaten.add(RezeptZutat(
+              zutatID: -1, name: name, anzahl: parsedMenge, einheit: _einheit));
         });
       } else {
         setState(() {
-          _zutaten.add(RezeptZutat(zutatID: -1, name: name, anzahl: parsedMenge, einheit: _einheit));
+          _zutaten.elementAt(treffer.first).anzahl += menge;
         });
+      }
+      if (treffer.length > 1) {
+        print('Es sind mehrere gleiche Rezeptzutaten in der Liste.');
       }
 
       // Clear the input fields after adding a Zutat
@@ -78,50 +82,40 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     }
   }
 
-  addRezept(DatenDb datendb) async {
+  addRezept(DatenDb datendb, int rezeptID) async {
     if (_imageFile != null) {
       Uint8List data = _imageFile!.readAsBytesSync();
-      await datendb.addRezept(name: name,
+      await datendb.addRezept(
+          id: rezeptID,
+          name: name,
           zubereitung: _zubereitung,
           notizen: _notizen,
           image: data);
     } else {
       await datendb.addRezept(
-          name: name, zubereitung: _zubereitung, notizen: _notizen);
+          id: rezeptID,
+          name: name,
+          zubereitung: _zubereitung,
+          notizen: _notizen);
     }
   }
 
-  void saveRezept(DatenDb datendb) {
+  void saveRezept(DatenDb datendb) async {
     if (_rezeptFormKey.currentState!.validate()) {
       _rezeptFormKey.currentState!.save();
-    }
-    // // Create a new Rezept object
-    // Rezept newRezept = Rezept(
-    //   imagePath: _imageFile!.path,
-    //   name: _name,
-    //   zutaten: _zutaten,
-    //   zubereitung: _zubereitung,
-    //   notizen: _notizen,
-    // );
-    addRezept(datendb);
+      int rezeptID = await datendb.rezepteTable.getIdCounter();
+      await addRezept(datendb, rezeptID);
+      for (var zutat in _zutaten) {
+        int zutatID = await datendb.zutatenTable.getIdCounter();
+        zutatID = await datendb.addZutat(
+            name: zutat.name, id: zutatID, einheit: zutat.einheit);
+        await datendb.rezeptZutatenTable.addZutatZuRezept(
+            rezeptID: rezeptID, zutatID: zutatID, anzahl: zutat.anzahl);
+        await datendb.fetchFullRezepte();
+        // await datendb.fetchRezeptZutaten();
+      }
 
-      // Add the new Rezept to the _allrezepte list
-      // bool saveSuccessful = false;
-      // try {
-      //   setState(() {
-      //     _allrezepte.add({
-      //       'id': _allrezepte.length + 1,
-      //       'name': newRezept.getName,
-      //       'bewertung': 5,
-      //       'rezept': newRezept
-      //     });
-      //     saveSuccessful = true;
-      //   });
-      // } catch (e) {
-      //   saveSuccessful = false;
-      // }
-      //
-      // // Clear the form
+      // Clear the form
       _nameController.clear();
       _mengeController.clear();
       _einheitController.clear();
@@ -129,24 +123,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       _notizenController.clear();
       _zutaten.clear();
       _imageFile = null;
-      //
-      // // Show a SnackBar with a success message
-      // if (saveSuccessful) {
-      //   ScaffoldMessenger.of(context).showSnackBar(
-      //     const SnackBar(
-      //       content: Text('Rezept saved successfully!'),
-      //       duration: Duration(seconds: 2),
-      //     ),
-      //   );
-      // } else {
-      //   ScaffoldMessenger.of(context).showSnackBar(
-      //     const SnackBar(
-      //       content: Text('Failed to save Rezept!'),
-      //       duration: Duration(seconds: 2),
-      //     ),
-      //   );
-      // }
-
+    }
   }
 
   @override
@@ -155,6 +132,44 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Rezept erstellen'),
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            onPressed: () {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (BuildContext context) {
+                  return AlertDialog(
+                    title: const Text(
+                      'Ohne speichern verlassen?',
+                      style: TextStyle(fontSize: 20),
+                    ),
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: const Text('Abbrechen'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          Navigator.of(context).pop();
+                          _nameController.clear();
+                          _mengeController.clear();
+                          _einheitController.clear();
+                          _zubereitungController.clear();
+                          _notizenController.clear();
+                          _zutaten.clear();
+                          _imageFile = null;
+                        },
+                        child: const Text('Ja'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            }),
       ),
       body: SingleChildScrollView(
         child: Center(
@@ -164,83 +179,77 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                 key: _rezeptFormKey,
                 child: Column(
                   children: <Widget>[
-                        Container(
-                          width: 450.0,
-                          // Set the width of the Container
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5),
-                          child: TextFormField(
-                            maxLines: 1, // maxLength: 30,
-                            decoration: const InputDecoration(
-                              labelText: 'Rezept Name',
-                              border:
-                                  OutlineInputBorder(), // Add a border to the input field
-                            ),
-                            onSaved: (value) {
-                              name = value!;
-                            },
-                            validator: (value) {
-                              if (value!.isEmpty) {
-                                return 'Please enter a name';
-                              }
-                              return null;
-                            },
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          child: ElevatedButton(
-                            onPressed: pickImage,
-                            child: const Text('Upload Image'),
-                          ),
-                        ),
-                        if (_imageFile != null) Image.file(_imageFile!),
-                        Container(
-                          width: 450.0,
-                          // Set the width of the Container
-                          padding: const EdgeInsets.all(10.0),
-                          child: TextFormField(
-                            maxLines: null,
-                            keyboardType: TextInputType.multiline,
-                            decoration: const InputDecoration(
-                              labelText: 'Zubereitung',
-                              border:
+                    Container(
+                      width: 450.0,
+                      // Set the width of the Container
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10.0, vertical: 5),
+                      child: TextFormField(
+                        maxLines: 1, // maxLength: 30,
+                        decoration: const InputDecoration(
+                          labelText: 'Rezept Name',
+                          border:
                               OutlineInputBorder(), // Add a border to the input field
-                            ),
-                            onSaved: (value) {
-                              // Save the value to the Zubereitung attribute of the Rezept
-                              _zubereitung = value!;
-                            },
-                            validator: (value) {
-                              if (value!.isEmpty) {
-                                return 'Please enter a Zubereitung';
-                              }
-                              return null;
-                            },
-                          ),
                         ),
-                        Container(
-                          width: 450.0,
-                          // Set the width of the Container
-                          padding: const EdgeInsets.all(10.0),
-                          child: TextFormField(
-                            decoration: const InputDecoration(
-                              labelText: 'Notizen',
-                              border:
+                        onSaved: (value) {
+                          name = value!;
+                        },
+                        validator: (value) {
+                          if (value!.isEmpty) {
+                            return 'Please enter a name';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: ElevatedButton(
+                        onPressed: pickImage,
+                        child: const Text('Upload Image'),
+                      ),
+                    ),
+                    if (_imageFile != null) Image.file(_imageFile!),
+                    Container(
+                      width: 450.0,
+                      // Set the width of the Container
+                      padding: const EdgeInsets.all(10.0),
+                      child: TextFormField(
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                        decoration: const InputDecoration(
+                          labelText: 'Zubereitung',
+                          border:
                               OutlineInputBorder(), // Add a border to the input field
-                            ),
-                            onSaved: (value) {
-                              // Save the value to the Notizen attribute of the Rezept
-                              _notizen = value!;
-                            },
-                            // validator: (value) {
-                            //   if (value!.isEmpty) {
-                            //     return 'Please enter a Notizen';
-                            //   }
-                            //   return null;
-                            // },
-                          ),
                         ),
+                        onSaved: (value) {
+                          // Save the value to the Zubereitung attribute of the Rezept
+                          _zubereitung = value!;
+                        },
+                        validator: (value) {
+                          if (value!.isEmpty) {
+                            return 'Please enter a Zubereitung';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    Container(
+                      width: 450.0,
+                      // Set the width of the Container
+                      padding: const EdgeInsets.all(10.0),
+                      child: TextFormField(
+                        decoration: const InputDecoration(
+                          labelText: 'Notizen',
+                          border:
+                              OutlineInputBorder(), // Add a border to the input field
+                        ),
+                        onSaved: (value) {
+                          // Save the value to the Notizen attribute of the Rezept
+                          _notizen = value!;
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -257,7 +266,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Zutat',
                           border:
-                          OutlineInputBorder(), // Add a border to the input field
+                              OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
                           name = value!;
@@ -282,7 +291,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Menge',
                           border:
-                          OutlineInputBorder(), // Add a border to the input field
+                              OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
                           double? parsedValue = double.tryParse(value!);
@@ -369,26 +378,26 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         ],
                         rows: _zutaten
                             .map((zutat) => DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text(zutat.name)),
-                            DataCell(Center(
-                                child: Text(zutat.anzahl.toString()))),
-                            DataCell(
-                              Text(zutat.einheit),
-                            ),
-                            DataCell(
-                              IconButton(
-                                icon: const Icon(Icons.delete),
-                                // constraints: const BoxConstraints(minWidth: 100.0),
-                                onPressed: () {
-                                  setState(() {
-                                    _zutaten.remove(zutat);
-                                  });
-                                },
-                              ),
-                            ),
-                          ],
-                        ))
+                                  cells: <DataCell>[
+                                    DataCell(Text(zutat.name)),
+                                    DataCell(Center(
+                                        child: Text(zutat.anzahl.toString()))),
+                                    DataCell(
+                                      Text(zutat.einheit),
+                                    ),
+                                    DataCell(
+                                      IconButton(
+                                        icon: const Icon(Icons.delete),
+                                        // constraints: const BoxConstraints(minWidth: 100.0),
+                                        onPressed: () {
+                                          setState(() {
+                                            _zutaten.remove(zutat);
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ))
                             .toList(),
                       ),
                     ),
@@ -398,8 +407,9 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {saveRezept(datendb);}
-     /*saveRezept*/,
+        onPressed: () {
+          saveRezept(datendb);
+        } /*saveRezept*/,
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         child: const Text('Save'), // Set the text color to black for visibility

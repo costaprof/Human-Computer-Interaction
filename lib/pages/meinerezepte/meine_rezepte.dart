@@ -1,7 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-
+import 'package:collection/collection.dart';
 
 import '../../DatenDb/datendb.dart';
 import '../../models/rezept.dart';
@@ -28,7 +28,8 @@ class _MeineRezepteState extends State<MeineRezepte> {
 
   void _runFilter(String enteredKeyword, DatenDb datendb) {
     List<Rezept> results = [];
-    if(rezepte.length != datendb.rezepte.length){
+    //if(rezepte.length != datendb.rezepte.length){
+      if(!listEquals(rezepte, datendb.rezepte)){
       rezepte = datendb.rezepte;
     }
     if (enteredKeyword.isEmpty) {
@@ -109,7 +110,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
                             _foundRezepte.removeAt(index);
                           });
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Recipe deleted successfully')),
+                            const SnackBar(content: Text('Recipe deleted successfully')),
                           );
                         },
                       ),

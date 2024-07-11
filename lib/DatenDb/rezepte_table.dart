@@ -20,6 +20,7 @@ class RezepteTable {
       required String zubereitung,
       required String notizen,
       required image}) async {
+    print('RezepteTable().addRezept(name: name, id: id, zubereitung: zubereitung, notizen: notizen, image: image)');
     final database = await DatabaseService().database;
     if (await checkIfRezeptIdNotExists(id: id)) {
       await database.insert("Rezepte", {
@@ -34,6 +35,7 @@ class RezepteTable {
   }
 
   Future addRezeptFromMfd({required Map<String, dynamic>? response}) async {
+    print('RezepteTable().addRezeptFromMfd(response: response)');
     if (response != null && response['meals'] != null) {
       final map = response['meals'][0];
       int idMeal = int.parse(map['idMeal']);
@@ -69,6 +71,7 @@ class RezepteTable {
   }
 
   (double, String) splitApiMeasure({required String measureRaw}) {
+    print('RezepteTable().splitApiMeasure(measureRaw: measureRaw)');
     String measure = "";
     String splittedMeasure2nd = "";
     double anzahl = 1.0;
@@ -177,11 +180,13 @@ class RezepteTable {
   }
 
   Future<bool> checkIfIsMfdId({required int id}) async {
+    print('RezepteTable().checkIfIsMfdId(id: id)');
     final response = await mealApiService.lookupMealById(id.toString());
     return (response == null || response['meals'] == null);
   }
 
   Future<bool> checkIfRezeptIdNotExists({required int id}) async {
+    print('RezepteTable().checkIfRezeptIdNotExists(id: id)');
     if (id >= 1) {
       List<Map<String, Object?>> rawRezept = await fetchRawRezeptByID(id: id);
       if (rawRezept.isEmpty) {
@@ -195,6 +200,7 @@ class RezepteTable {
   }
 
   Future<List<Map<String, Object?>>> fetchRawRezepte() async {
+    print('RezepteTable().fetchRawRezepte()');
     final database = await DatabaseService().database;
     //return await database.rawQuery(
     //    '''SELECT * from Rezepte ORDER BY COALESCE(id,name,bewertung,zubereitung,notizen,image)''');
@@ -209,6 +215,7 @@ class RezepteTable {
   }
 
   Future<List<Rezept>> fetchRezepte() async {
+    print('RezepteTable().fetchRezepte()');
     List<Map<String, Object?>> lrezepte = await fetchRawRezepte();
     if (lrezepte.isEmpty) {
       return [];
@@ -220,6 +227,7 @@ class RezepteTable {
   }
 
   Future<List<Map<String, Object?>>> fetchRawRezeptByID({required int id}) async {
+    print('RezepteTable().fetchRawRezeptByID(id: id)');
     final database = await DatabaseService().database;
     //return await database.rawQuery('''SELECT * from Rezepte WHERE id = ?''', [id]);
     return await database.query("Rezepte",
@@ -229,11 +237,13 @@ class RezepteTable {
   }
 
   Future<Rezept> fetchRezeptByID({required int id}) async {
+    print('RezepteTable().fetchRezeptByID(id: id)');
     final rawRezept = await fetchRawRezeptByID(id: id);
     return Rezept.fromSqfliteDatabase(rawRezept.first);
   }
 
   Future<int> getIdCounter() async {
+    print('RezepteTable().getIdCounter()');
     bool isIdAvailable = false;
     while (!isIdAvailable) {
       RezepteTable.idCounter += 1;
@@ -252,6 +262,7 @@ class RezepteTable {
       double bewertung = -1,
       String zubereitung = "",
       String notizen = ""}) async {
+    print('RezepteTable().updateRezept(id: id)');
     final database = await DatabaseService().database;
     if (name != "") {
       await database.update("Rezepte", {'name': name},
@@ -274,12 +285,14 @@ class RezepteTable {
 
   Future<void> updateRezeptImage(
       {required int id, required Uint8List image}) async {
+    print('RezepteTable().updateRezeptImage(id: id, image: image)');
     final database = await DatabaseService().database;
     await database.update("Rezepte", {'image': image},
         where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> deleteRezept({required int id}) async {
+    print('RezepteTable().deleteRezept(id: id)');
     final database = await DatabaseService().database;
     await database.delete("Rezepte", where: 'id = ?', whereArgs: [id]);
   }
