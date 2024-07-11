@@ -86,7 +86,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       }
 
       // Clear the input fields after adding a Zutat
-      _nameController.clear();
+      _zutatNameController.clear();
       _mengeController.clear();
       _einheitController.clear();
     }
@@ -111,7 +111,6 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   }
 
   void saveRezept(DatenDb datendb) async {
-  void saveRezept(DatenDb datendb) async {
     if (_rezeptFormKey.currentState!.validate()) {
       _rezeptFormKey.currentState!.save();
       int rezeptID = await datendb.rezepteTable.getIdCounter();
@@ -127,11 +126,12 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       }
 
       // Clear the form
-      _nameController.clear();
+      _rezeptNameController.clear();
       _mengeController.clear();
       _einheitController.clear();
       _zubereitungController.clear();
       _notizenController.clear();
+      _zutatNameController.clear();
       _zutaten.clear();
       _imageFile = null;
     }
@@ -166,11 +166,12 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         onPressed: () {
                           Navigator.of(context).pop();
                           Navigator.of(context).pop();
-                          _nameController.clear();
+                          _rezeptNameController.clear();
                           _mengeController.clear();
                           _einheitController.clear();
                           _zubereitungController.clear();
                           _notizenController.clear();
+                          _zutatNameController.clear();
                           _zutaten.clear();
                           _imageFile = null;
                         },
@@ -271,7 +272,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 30.0, vertical: 10),
                       child: TextFormField(
-                        controller: _nameController,
+                        controller: _zutatNameController,
                         decoration: const InputDecoration(
                           labelText: 'Zutat',
                           border:
