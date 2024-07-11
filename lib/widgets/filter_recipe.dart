@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:was_essen/global_decoration.dart';
-import '../models/types.dart';
+import '../models/rezept.dart';
+// import '../../models/types.dart';
 
 //FIlterOption Class To Use for My Filters List and Have Value to check if an Option is Selected or not
 class FilterOption {
@@ -11,7 +12,7 @@ class FilterOption {
 }
 
 class FilterWidget extends StatefulWidget {
-  final List<Recipe> reciepeList;
+  final List<Rezept> reciepeList;
 
   const FilterWidget({super.key, required this.reciepeList});
 
@@ -42,8 +43,8 @@ class _FilterWidgetState extends State<FilterWidget> {
               const SizedBox(
                 height: 10,
               ),
-              Text(
-                "Filter List",
+              const Text(
+                "Filter Liste",
                 style: TextStyle(color: Colors.black, fontSize: 25),
               ),
               const SizedBox(
@@ -69,9 +70,9 @@ class _FilterWidgetState extends State<FilterWidget> {
         height: 50,
         width: MediaQuery.of(context).size.width / 1.1,
         decoration: getBoxDeco(8, Colors.white),
-        child: Center(
+        child: const Center(
           child: Text(
-            "Apply Filters",
+            "Filter anwenden",
             style: TextStyle(color: Colors.black, fontSize: 20),
           ),
         ),

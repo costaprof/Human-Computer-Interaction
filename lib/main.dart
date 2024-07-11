@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import './models/types.dart';
 import './pages/einkaufsliste/einkaufsliste.dart';
 import 'pages/home_page.dart';
 import './pages/inventar.dart';
 import './pages/kochverlauf.dart';
-import './pages/meine_rezepte.dart';
+import './pages/meinerezepte/meine_rezepte.dart';
 import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
 import 'search_reciep.dart';
 import 'global_vars.dart';
 
-void main() {
+main() {
   runApp(
     ChangeNotifierProvider(
       create: (context) => DatenDb(),
-      child: const WasSollIchEssen(),
+      child: WasSollIchEssen(),
     ),
   );
 }
 
 class WasSollIchEssen extends StatelessWidget {
-  const WasSollIchEssen({super.key});
+  WasSollIchEssen({super.key});
+
+  int initialisiert = 0;
+
   hinzufugen(DatenDb datendb) async {
     datendb.initialData();
   }
@@ -30,9 +34,12 @@ class WasSollIchEssen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    hinzufugen(datendb);
-    //datendb.fetchRezeptById(100);
-    //datendb.fetchRezepte();
+    if(initialisiert==0){
+      hinzufugen(datendb);
+      initialisiert=1;
+    }
+    //insertInitialData(datendb);
+    //datendb.fetchAll();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Was soll ich essen?',
@@ -65,6 +72,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
+    // datendb.initialData();
     Widget body;
     Text title;
     switch (_selectedIndex) {

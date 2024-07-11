@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:styled_widget/styled_widget.dart';
 import 'package:was_essen/widgets/item_tile.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import 'package:was_essen/widgets/item_list.dart';
-import '../../models/zutat.dart';
+import '../../models/list_zutat.dart';
 
 class Einkaufsliste extends StatelessWidget {
   const Einkaufsliste({super.key});
@@ -14,30 +13,56 @@ class Einkaufsliste extends StatelessWidget {
   }
 }
 
-List<Zutat> mockShoppingItems = [
-  Zutat(name: 'Milch', erledigt: false, anzahl: 2, einheit: 'liter'),
-  Zutat(name: 'Brot', erledigt: false, anzahl: 0),
-  Zutat(name: 'Eier', erledigt: false, anzahl: 0),
-  Zutat(
-    name: 'Käse',
-    erledigt: true,
-    anzahl: 0,
-  ),
-  Zutat(
-    name: 'Butter',
-    erledigt: true,
-    anzahl: 0,
-  ),
-  Zutat(
-    name: 'Apfel',
-    erledigt: false,
-    anzahl: 0,
-  ),
-  Zutat(
-    name: 'Bananen',
-    erledigt: false,
-    anzahl: 0,
-  ),
+List<ListZutat> mockShoppingItems = [
+  ListZutat(
+      zutatID: 0,
+      listID: 0,
+      name: 'Milch',
+      erledigt: false,
+      menge: 2,
+      einheit: 'liter'),
+  ListZutat(
+      zutatID: 0,
+      listID: 0,
+      name: 'Brot',
+      erledigt: false,
+      menge: 2,
+      einheit: ''),
+  ListZutat(
+      zutatID: 0,
+      listID: 0,
+      name: 'Eier',
+      erledigt: false,
+      menge: 2,
+      einheit: ''),
+  ListZutat(
+      zutatID: 0,
+      listID: 0,
+      name: 'Käse',
+      erledigt: false,
+      menge: 2,
+      einheit: ''),
+  ListZutat(
+      zutatID: 0,
+      listID: 0,
+      name: 'Butter',
+      erledigt: true,
+      menge: 2,
+      einheit: ''),
+  ListZutat(
+      zutatID: 0,
+      listID: 0,
+      name: 'Apfel',
+      erledigt: false,
+      menge: 2,
+      einheit: 'liter'),
+  ListZutat(
+      zutatID: 0,
+      listID: 0,
+      name: 'Bananen',
+      erledigt: false,
+      menge: 2,
+      einheit: ''),
 ];
 
 class CheckboxListTileExample extends StatefulWidget {
@@ -49,9 +74,9 @@ class CheckboxListTileExample extends StatefulWidget {
 }
 
 class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
-  final List<Zutat> pendingItems =
+  final List<ListZutat> pendingItems =
       mockShoppingItems.where((item) => !item.erledigt).toList();
-  final List<Zutat> completedItems =
+  final List<ListZutat> completedItems =
       mockShoppingItems.where((item) => item.erledigt).toList();
 
   final GlobalKey<AnimatedListState> _pendingListKey =
@@ -59,7 +84,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
   final GlobalKey<AnimatedListState> _completedListKey =
       GlobalKey<AnimatedListState>();
 
-  void _handleCheckboxChange(Zutat item, bool? value) {
+  void _handleCheckboxChange(ListZutat item, bool? value) {
     setState(() {
       item.erledigt = value!;
     });
@@ -75,28 +100,28 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
     });
   }
 
-  void _handleDeleteItem(Zutat item) {
+  void _handleDeleteItem(ListZutat item) {
     setState(() {
       if (item.erledigt) {
-        completedItems.remove(item);
         _completedListKey.currentState?.removeItem(
           completedItems.indexOf(item),
           (context, animation) =>
               SizeTransition(sizeFactor: animation, child: Container()),
         );
+        completedItems.remove(item);
       } else {
-        pendingItems.remove(item);
         _pendingListKey.currentState?.removeItem(
           pendingItems.indexOf(item),
           (context, animation) =>
               SizeTransition(sizeFactor: animation, child: Container()),
         );
+        pendingItems.remove(item);
       }
       mockShoppingItems.remove(item);
     });
   }
 
-  void _moveToCompleted(Zutat item) {
+  void _moveToCompleted(ListZutat item) {
     final int index = pendingItems.indexOf(item);
     if (index != -1) {
       pendingItems.removeAt(index);
@@ -113,7 +138,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
     }
   }
 
-  void _moveToPending(Zutat item) {
+  void _moveToPending(ListZutat item) {
     final int index = completedItems.indexOf(item);
     if (index != -1) {
       completedItems.removeAt(index);
@@ -132,18 +157,31 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
 
   void _handleAddItem() {
     showModalBottomSheet(
+      isScrollControlled: true,
       context: context,
-      builder: (BuildContext context) {
-        return ZutatHinzufuegenBottomSheet(
-          onAddItem: (title, value) {
-            setState(() {
-              Zutat newItem =
-                  Zutat(name: title, anzahl: value.toDouble(), erledigt: false);
-              mockShoppingItems.add(newItem);
-              pendingItems.add(newItem);
-              _pendingListKey.currentState?.insertItem(pendingItems.length - 1);
-            });
-          },
+      builder: (BuildContext bc) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: ZutatHinzufuegenBottomSheet(
+            onAddItem: (title, value) {
+              setState(() {
+                ListZutat newItem = ListZutat(
+                  listID: 0,
+                  zutatID: 0,
+                  name: title,
+                  menge: value,
+                  erledigt: false,
+                  einheit: '',
+                );
+                mockShoppingItems.add(newItem);
+                pendingItems.add(newItem);
+                _pendingListKey.currentState
+                    ?.insertItem(pendingItems.length - 1);
+              });
+            },
+          ),
         );
       },
     );
@@ -153,46 +191,47 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SingleChildScrollView(
-          child: Column(
-        children: <Widget>[
-          const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Text(
-              "Einkaufen",
-              textAlign: TextAlign.left,
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
+        child: Column(
+          children: <Widget>[
+            const Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Text(
+                "Einkaufen",
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ),
-          ItemList(
-            items: pendingItems,
-            onItemChanged: _handleCheckboxChange,
-            onItemDeleted: _handleDeleteItem,
-            listKey: _pendingListKey,
-          ),
-          const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Text(
-              "Erledigt",
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
+            ItemList(
+              items: pendingItems,
+              onItemChanged: _handleCheckboxChange,
+              onItemDeleted: _handleDeleteItem,
+              listKey: _pendingListKey,
+            ),
+            const Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Text(
+                "Erledigt",
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ),
-          ItemList(
-            items: completedItems,
-            onItemChanged: _handleCheckboxChange,
-            onItemDeleted: _handleDeleteItem,
-            listKey: _completedListKey,
-          ),
-        ],
-      )),
+            ItemList(
+              items: completedItems,
+              onItemChanged: _handleCheckboxChange,
+              onItemDeleted: _handleDeleteItem,
+              listKey: _completedListKey,
+            ),
+          ],
+        ),
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: _handleAddItem,
         tooltip: 'Zutaten hinzufügen',

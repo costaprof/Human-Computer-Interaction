@@ -4,12 +4,24 @@ abstract class DisplayableItem {
   String get imageUrl;
 }
 
-class Recipe implements DisplayableItem {
+class Recipe extends DisplayableItem {
   @override
   final String name;
-
   @override
   final String imageUrl;
+  final int id;
 
-  Recipe({required this.name, required this.imageUrl});
+  Recipe({
+    required this.name,
+    required this.imageUrl,
+    required this.id,
+  });
+
+  factory Recipe.fromJson(Map<String, dynamic> json) {
+    return Recipe(
+      name: json['strMeal'],
+      imageUrl: json['strMealThumb'],
+      id: int.parse(json['idMeal']),
+    );
+  }
 }
