@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-
+import 'api_keys.dart';
 import '../constants/api_constants.dart';
+
+const VISION_SYSTEM_PROMPT = 'You are a food item detector. The image is from a refrigerator, pantry or other food items. Identify every food item, along with its approximate weight and amount. If you see some kind of container but don’t know what’s inside, include it, but put a “?” for the name. Only respond in json format';
 
 class ApiService {
   final Dio _dio = Dio();
@@ -13,7 +15,7 @@ class ApiService {
     return base64Encode(bytes);
   }
 
-  Future<String> sendMessageGPT({required String foodItems}) async {
+  Future<String> getRecipeInspiration({required String foodItems}) async {
     try {
       final response = await _dio.post(
         "$BASE_URL/chat/completions",
@@ -23,16 +25,21 @@ class ApiService {
             HttpHeaders.contentTypeHeader: "application/json",
           },
         ),
-        data: {
+        data: jsonEncode({
           "model": 'gpt-3.5-turbo',
           "messages": [
             {
               "role": "user",
               "content":
-                  "GPT, upon receiving a list of food items, construct a list of possible recipes that could be made with them. The food items are: $foodItems",
+                  "GPT, upon receiving a list of food items, construct a list of possible recipes that could be made with them. The food items are: $foodItems\nOnly respond in JSON format.",
             }
           ],
-        },
+          "temperature": 0.29,
+          "max_tokens": 44,
+          "top_p": 1,
+          "frequency_penalty": 0,
+          "presence_penalty": 0,
+        }),
       );
 
       final jsonResponse = response.data;
@@ -47,7 +54,7 @@ class ApiService {
     }
   }
 
-  Future<String> sendImageToGPT4Vision({
+  Future<String> requestIngredientListFromImage({
     required File image,
     int maxTokens = 50,
     String model = "gpt-4-vision-preview",
@@ -68,23 +75,16 @@ class ApiService {
           'messages': [
             {
               'role': 'system',
-              'content': 'You have to give concise and short answers'
+              'content': VISION_SYSTEM_PROMPT
             },
             {
               'role': 'user',
-              'content': [
-                {
-                  'type': 'text',
-                  'text':
-                      'GPT, your task is to identify the food items from this photo of the inside of a refrigerator and return a list of strings of them. Some items may be hard to see, if there is an item you cannot identify return ? for that item. If you cannot recognize anything, say "I can\'t see anything."',
+              'content': {
+                'type': 'image_url',
+                'image_url': {
+                  'url': 'data:image/jpeg;base64,$base64Image',
                 },
-                {
-                  'type': 'image_url',
-                  'image_url': {
-                    'url': 'data:image/jpeg;base64,$base64Image',
-                  },
-                },
-              ],
+              },
             },
           ],
           'max_tokens': maxTokens,
@@ -92,7 +92,7 @@ class ApiService {
       );
 
       final jsonResponse = response.data;
-
+      print(jsonResponse);
       if (jsonResponse['error'] != null) {
         throw HttpException(jsonResponse['error']["message"]);
       }

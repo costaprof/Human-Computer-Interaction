@@ -76,6 +76,7 @@ flutter:
     - "assets/pizza.png"
     - "assets/burger.png"
     - "assets/chicken_curry.png"
+    - "assets/food_to_scan.jpg"
     - "assets/all-american-burger.png"
     - "assets/marktsuche.jpg"
     - "assets/snickers-salat.png"

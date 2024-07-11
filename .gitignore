@@ -3,7 +3,7 @@
 
 *.env
 env.g.dart
-lib/services/api_key.dart
+lib/services/api_keys.dart
 # Miscellaneous
 *.class
 *.lock

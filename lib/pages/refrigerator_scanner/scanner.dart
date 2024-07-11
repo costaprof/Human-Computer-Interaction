@@ -1,15 +1,13 @@
-// wip, copied and adapted from https://medium.com/@haseebakhlaq2000/gpt4-vision-flutter-build-a-plant-disease-detection-app-5601a35db400
-
 import 'dart:io';
 
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:styled_widget/styled_widget.dart';
-import '../constants/theme.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../services/gpt_service.dart';
+import '../../services/gpt_service.dart';
+import '../../constants/theme.dart';
 
 class RefrigeratorScannerPage extends StatefulWidget {
   const RefrigeratorScannerPage({super.key});
@@ -37,30 +35,33 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
     }
   }
 
-  scanFoodItem() async {
+  Future<void> scanFoodItem() async {
     setState(() {
       scanning = true;
     });
     try {
-      foodItemName =
-          await apiService.sendImageToGPT4Vision(image: _selectedImage!);
+      foodItemDetails =
+          await apiService.requestIngredientListFromImage(image: _selectedImage!);
     } catch (error) {
       _showErrorSnackBar(error);
     } finally {
       setState(() {
         scanning = false;
       });
+      if (foodItemDetails.isNotEmpty) {
+        _showConfirmationDialog();
+      }
     }
   }
 
-  showDetails() async {
+  Future<void> loadRecipes() async {
     setState(() {
       detailsLoading = true;
     });
     try {
-      if (foodItemDetails == '') {
+      if (foodItemDetails.isEmpty) {
         foodItemDetails =
-            await apiService.sendMessageGPT(foodItems: foodItemName);
+            await apiService.requestIngredientListFromImage(image: File('./assets/food_to_scan.jpg'));
       }
       _showSuccessDialog(foodItemName, foodItemDetails);
     } catch (error) {
@@ -92,9 +93,39 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
     ).show();
   }
 
+  void _showConfirmationDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Food Items'),
+          content: Text(foodItemDetails),
+          actions: <Widget>[
+            TextButton(
+              child: Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: Text('Confirm'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                // Add logic to add the items to your inventory
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Refrigerator Scanner'),
+      ),
       body: Column(
         children: <Widget>[
           const SizedBox(height: 20),
@@ -178,7 +209,7 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
           _selectedImage == null
               ? SizedBox(
                   height: MediaQuery.of(context).size.height * 0.5,
-                  child: Image.asset('assets/'),
+                  child: Image.asset('assets/food_to_scan.jpg'),
                 )
               : Expanded(
                   child: Container(
@@ -186,53 +217,52 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
                     decoration:
                         BoxDecoration(borderRadius: BorderRadius.circular(20)),
                     padding: const EdgeInsets.all(20),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Image.file(
-                        _selectedImage!,
-                        fit: BoxFit.cover,
-                      ),
+                    child: Column(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.file(
+                            _selectedImage!,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        scanning
+                            ? SpinKitWave(
+                                color: themeColor,
+                                size: 30,
+                              )
+                            : ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: themeColor,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 30, vertical: 15),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                ),
+                                onPressed: () {
+                                  scanFoodItem();
+                                },
+                                child: const Text(
+                                  'SCAN',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                      ],
                     ),
                   ),
                 ),
-          if (_selectedImage != null)
-            scanning
-                ? SpinKitWave(
-                    color: themeColor,
-                    size: 30,
-                  )
-                : Container(
-                    width: double.infinity,
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 0, horizontal: 20),
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: themeColor,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 30, vertical: 15),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                      ),
-                      onPressed: () {
-                        scanFoodItem();
-                      },
-                      child: const Text(
-                        'SCAN',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-          if (foodItemName != '')
+          if (foodItemName.isNotEmpty)
             Column(
               children: [
                 Container(
                   height: MediaQuery.of(context).size.height * 0.2,
-                  padding: EdgeInsets.symmetric(vertical: 0, horizontal: 20),
+                  padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 20),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [Text(foodItemName).textColor(Colors.deepOrange)],
@@ -250,7 +280,7 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
                               horizontal: 30, vertical: 15),
                         ),
                         onPressed: () {
-                          showDetails();
+                          loadRecipes();
                         },
                         child: Text(
                           'DETAILS',
