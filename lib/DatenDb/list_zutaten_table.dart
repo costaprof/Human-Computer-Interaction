@@ -10,11 +10,13 @@ class ListZutatenTable {
       required String table,
       int anzahl = -1,
       int erledigt = -1}) async {
+    // print('ListZutatenTable().addListZutat(zutatID: zutatID, table: table)');
     final database = await DatabaseService().database;
   }
 
   Future<List<Map<String, Object?>>> fetchRawListZutatByID(
       {required int zutatID, required String table}) async {
+    // print('ListZutatenTable().fetchRawListZutatByID(zutatID: zutatID, table: table)');
     final database = await DatabaseService().database;
     return await database.query(table,
         columns: ["zutatID", "zutatID", "erledigt"],
@@ -24,12 +26,14 @@ class ListZutatenTable {
 
   Future<List<Map<String, Object?>>> fetchRawListZutaten(
       {required String table}) async {
+    // print('ListZutatenTable().fetchRawListZutaten(table: table)');
     final database = await DatabaseService().database;
     return await database.rawQuery(
         """SELECT id,zutatID,name,einheit,anzahl,erledigt FROM ${table} JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID;""");
   }
 
   Future<List<ListZutat>> fetchRezepte({required String table}) async {
+    // print('ListZutatenTable().fetchRezepte(table: table)');
     List<Map<String, Object?>> lrezepte = await fetchRawListZutaten(table: table);
     if (lrezepte.isEmpty) {
       return [];

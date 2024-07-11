@@ -33,7 +33,7 @@ class Rezept {
         zutaten: [],
       );
 
-  factory Rezept.fromMFDresponse(Map<String, dynamic> map){
+  factory Rezept.fromMFDresponse(Map<String, dynamic> map) {
     List<RezeptZutat> zutaten = [];
     for (int i = 1; i <= 20; i++) {
       final ingredient = map['strIngredient$i'];
@@ -44,33 +44,34 @@ class Rezept {
       if (ingredient != null && ingredient.isNotEmpty) {
         List<String> splittedMeasure = measureRaw.toString().split(' ');
         int zahlenabschnitte = 0;
-        for(var measure in splittedMeasure){
-          if(double.tryParse(measure)!=null) zahlenabschnitte+=1;
+        for (var measure in splittedMeasure) {
+          if (double.tryParse(measure) != null) zahlenabschnitte += 1;
         }
-        if(zahlenabschnitte<=1){
-          for(int i=1;i<splittedMeasure.length;i++){
+        if (zahlenabschnitte <= 1) {
+          for (int i = 1; i < splittedMeasure.length; i++) {
             splittedMeasure2nd += ("${splittedMeasure.elementAt(i)} ");
           }
           final anzahlRaw = double.tryParse(splittedMeasure.elementAt(0));
-          if(anzahlRaw!=null){
+          if (anzahlRaw != null) {
             anzahl = anzahlRaw;
             measure = splittedMeasure2nd;
-          }else if(splittedMeasure.elementAt(0).contains('/')){
+          } else if (splittedMeasure.elementAt(0).contains('/')) {
             List<String> bruchzahl = splittedMeasure.elementAt(0).split('/');
             var zahl0 = double.tryParse(bruchzahl.elementAt(0));
             var zahl1 = double.tryParse(bruchzahl.elementAt(1));
-            if(bruchzahl.length==2 && zahl0!=null && zahl1!=null){
-              anzahl = zahl0/zahl1;
+            if (bruchzahl.length == 2 && zahl0 != null && zahl1 != null) {
+              anzahl = zahl0 / zahl1;
               measure = splittedMeasure2nd;
             }
-          }else if(measureRaw.replaceAll(new RegExp(r'[0-9]'),'')=='g'){
-            final anzahlRaw = double.tryParse(measureRaw.replaceAll(new RegExp(r'[^0-9]'),''));
-            if(anzahlRaw!=null){
+          } else if (measureRaw.replaceAll(new RegExp(r'[0-9]'), '') == 'g') {
+            final anzahlRaw = double.tryParse(
+                measureRaw.replaceAll(new RegExp(r'[^0-9]'), ''));
+            if (anzahlRaw != null) {
               anzahl = anzahlRaw;
               measure = 'gramm';
             }
           }
-        }else{
+        } else {
           anzahl = 1.0;
           measure = measureRaw;
         }
@@ -85,71 +86,151 @@ class Rezept {
     }
 
     return Rezept(
-      id: int.parse(map['idMeal'].toString()),
-      name: map['strMeal'],
-      zubereitung: map['strInstructions'],
-      image: Image.network(map['strMealThumb']),
-      zutaten: zutaten
-    );
+        id: int.parse(map['idMeal'].toString()),
+        name: map['strMeal'],
+        zubereitung: map['strInstructions'],
+        image: Image.network(map['strMealThumb']),
+        zutaten: zutaten);
   }
 
-  Row getBewertungSterne(){
+  Row getBewertungSterne(
+      {double iconSize = 12,
+      double fontSize = 16,
+      Color textColor = Colors.grey,
+      String text1 = 'Bewertung: ',
+      String text2 = 'Rezept wurde noch nicht bewertet',
+      Color iconColor = Colors.black}) {
     Text text = Text(
-      'Bewertung: ${bewertung}',
-      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+      '${text1}${bewertung}',
+      style: TextStyle(fontSize: fontSize, color: textColor),
     );
-    if(bewertung>4.75){
-      return Row(children: [text,const Icon(Icons.star),
-          const Icon(Icons.star),const Icon(Icons.star),
-          const Icon(Icons.star),const Icon(Icons.star),],);
-    }else if(bewertung>4.25){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star_half),],);
-    }else if(bewertung>3.75){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star_border),],);
-    }else if(bewertung>3.25){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star),
-        const Icon(Icons.star_half),const Icon(Icons.star_border),],);
-    }else if(bewertung>2.75){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star),
-        const Icon(Icons.star_border),const Icon(Icons.star_border),],);
-    }else if(bewertung>2.25){
-      return Row(children: [text,const Icon(Icons.star),
-        const Icon(Icons.star),const Icon(Icons.star_half),
-        const Icon(Icons.star_border),const Icon(Icons.star_border),],);
-    }else if(bewertung>1.75) {
-      return Row(children: [text, const Icon(Icons.star),
-        const Icon(Icons.star), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-      ],);
-    }else if(bewertung>1.25) {
-      return Row(children: [text, const Icon(Icons.star),
-        const Icon(Icons.star_half), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-      ],);
-    }else if(bewertung>0.75) {
-      return Row(children: [text, const Icon(Icons.star),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-      ],);
-    }else if(bewertung>0.25) {
-      return Row(children: [text, const Icon(Icons.star_half),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-      ],);
-    }else if(bewertung>=0.0) {
-      return Row(children: [text, const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-        const Icon(Icons.star_border), const Icon(Icons.star_border),
-      ],);
+    if (bewertung > 4.75) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung > 4.25) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star_half, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung > 3.75) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung > 3.25) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star_half, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung > 2.75) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung > 2.25) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star_half, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung > 1.75) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung > 1.25) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star_half, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung > 0.75) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung > 0.25) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star_half, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+        ],
+      );
+    } else if (bewertung >= 0.0) {
+      return Row(
+        children: [
+          text,
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+          Icon(Icons.star_border, color: iconColor, size: iconSize),
+        ],
+      );
     }
-    return Row(children: [Text('Rezept wurde noch nicht bewertet',
-      style: TextStyle(fontSize: 16, color: Colors.grey[600]),)]);
-
+    return Row(children: [
+      Text(
+        text2,
+        style: TextStyle(fontSize: fontSize, color: textColor),
+      )
+    ]);
   }
 }

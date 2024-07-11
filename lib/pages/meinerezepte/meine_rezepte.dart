@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:collection/collection.dart';
 
 import '../../DatenDb/datendb.dart';
 import '../../models/rezept.dart';
@@ -26,7 +28,8 @@ class _MeineRezepteState extends State<MeineRezepte> {
 
   void _runFilter(String enteredKeyword, DatenDb datendb) {
     List<Rezept> results = [];
-    if(rezepte.length != datendb.rezepte.length){
+    //if(rezepte.length != datendb.rezepte.length){
+      if(!listEquals(rezepte, datendb.rezepte)){
       rezepte = datendb.rezepte;
     }
     if (enteredKeyword.isEmpty) {
@@ -93,22 +96,32 @@ class _MeineRezepteState extends State<MeineRezepte> {
                     child:
                     ListTile(
                       leading: _foundRezepte.elementAt(index).image,
-                      title: Text(_foundRezepte.elementAt(index).name,
-                          style: const TextStyle(
-                              fontSize: 24, color: Colors.white)),
-                      subtitle: Text(
-                        _foundRezepte.elementAt(index).bewertung.toString(),
-                        style:
-                            const TextStyle(fontSize: 24, color: Colors.white),
+                      title: Text(
+                        _foundRezepte.elementAt(index).name,
+                        style: const TextStyle(fontSize: 24, color: Colors.white),
                       ),
-                      trailing: const Icon(Icons.more_vert),
+                      subtitle: _foundRezepte.elementAt(index).getBewertungSterne(textColor: Colors.white, text1: "", text2: "", iconColor: Colors.yellow, iconSize: 20),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete),
+                        onPressed: () {
+                          var recipeId = _foundRezepte.elementAt(index).id;
+                          datendb.rezepteTable.deleteRezept(id: recipeId);
+                          setState(() {
+                            _foundRezepte.removeAt(index);
+                          });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Recipe deleted successfully')),
+                          );
+                        },
+                      ),
                       onTap: () {
                         _onItemClicked(context, _foundRezepte.elementAt(index));
                       },
                     ),
+
+                    ),
                   ),
                 ),
-              ),
             ],
           )),
       floatingActionButton: FloatingActionButton(

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:was_essen/list_extension.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +12,6 @@ import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/models/rezept_zutat.dart';
 
 import '../../DatenDb/datendb.dart';
-import '../../models/zutat.dart';
 
 class AddRezeptScreen extends StatefulWidget {
   final Rezept? rezept;
@@ -40,36 +40,6 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   final TextEditingController _zubereitungController = TextEditingController();
   final TextEditingController _notizenController = TextEditingController();
 
-  List<String> _units = [
-    'teaspoon',
-    'tablespoon',
-    'cup',
-    'ounce',
-    'pound',
-    'piece',
-    'pinch',
-    'dash',
-    'milliliter',
-    'liter',
-    'gram',
-    'kilogram'
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.rezept != null) {
-      final rezept = widget.rezept!;
-      name = rezept.name;
-      _zubereitung = rezept.zubereitung;
-      _notizen = rezept.notizen;
-      _zutaten.addAll(rezept.zutaten);
-      _rezeptNameController.text = rezept.name;
-      _zubereitungController.text = rezept.zubereitung;
-      _notizenController.text = rezept.notizen;
-    }
-  }
-
   Future pickImage() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.image,
@@ -85,62 +55,85 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   void addZutat() {
     if (_zutatFormKey.currentState!.validate()) {
       _zutatFormKey.currentState!.save();
-      // Check if a Zutat with the same name already exists
-      RezeptZutat? existingZutat = _zutaten
-          .firstWhereOrNull((z) => z.name.toLowerCase() == name.toLowerCase());
 
-      if (existingZutat != null) {
-        // If it does, add the amounts together
-        RezeptZutat existingZutat1 = existingZutat;
+      // Retrieve and convert the value from _mengeController
+      double parsedMenge = double.tryParse(_mengeController.text) ?? 0;
+
+      List<int> treffer = [];
+      for (int i = 0; i < _zutaten.length; i++) {
+        RezeptZutat zutat = _zutaten.elementAt(i);
+        if (zutat.name == name) {
+          if (zutat.einheit == _einheit) {
+            treffer.add(i);
+          }
+        }
+      }
+
+      if (treffer.isEmpty) {
         setState(() {
-          //existingZutat1.anzahl += _menge;
+          _zutaten.add(RezeptZutat(
+              zutatID: -1, name: name, anzahl: parsedMenge, einheit: _einheit));
         });
       } else {
-        // If it doesn't, add the Zutat to the list as before
         setState(() {
           _zutaten.add(RezeptZutat(
               zutatID: -1, name: name, anzahl: menge, einheit: _einheit));
+          _zutaten.elementAt(treffer.first).anzahl += menge;
         });
       }
+      if (treffer.length > 1) {
+        print('Es sind mehrere gleiche Rezeptzutaten in der Liste.');
+      }
 
-      _zutatNameController.clear();
+      // Clear the input fields after adding a Zutat
+      _nameController.clear();
       _mengeController.clear();
       _einheitController.clear();
     }
   }
 
-  addRezept(DatenDb datendb) async {
+  addRezept(DatenDb datendb, int rezeptID) async {
     if (_imageFile != null) {
       Uint8List data = _imageFile!.readAsBytesSync();
       await datendb.addRezept(
+          id: rezeptID,
           name: name,
           zubereitung: _zubereitung,
           notizen: _notizen,
           image: data);
     } else {
       await datendb.addRezept(
-          name: name, zubereitung: _zubereitung, notizen: _notizen);
+          id: rezeptID,
+          name: name,
+          zubereitung: _zubereitung,
+          notizen: _notizen);
     }
   }
 
   void saveRezept(DatenDb datendb) async {
+  void saveRezept(DatenDb datendb) async {
     if (_rezeptFormKey.currentState!.validate()) {
       _rezeptFormKey.currentState!.save();
-      await addRezept(datendb);
+      int rezeptID = await datendb.rezepteTable.getIdCounter();
+      await addRezept(datendb, rezeptID);
+      for (var zutat in _zutaten) {
+        int zutatID = await datendb.zutatenTable.getIdCounter();
+        zutatID = await datendb.addZutat(
+            name: zutat.name, id: zutatID, einheit: zutat.einheit);
+        await datendb.rezeptZutatenTable.addZutatZuRezept(
+            rezeptID: rezeptID, zutatID: zutatID, anzahl: zutat.anzahl);
+        await datendb.fetchFullRezepte();
+        // await datendb.fetchRezeptZutaten();
+      }
 
-      _rezeptNameController.clear();
+      // Clear the form
+      _nameController.clear();
       _mengeController.clear();
       _einheitController.clear();
       _zubereitungController.clear();
       _notizenController.clear();
       _zutaten.clear();
       _imageFile = null;
-
-      // Navigate back  main screen
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => const WasSollIchEssen()),
-        (Route<dynamic> route) => false,
-      );
     }
   }
 
@@ -149,19 +142,57 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     var datendb = context.watch<DatenDb>();
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-            widget.rezept != null ? 'Rezept bearbeiten' : 'Rezept erstellen'),
+        title: const Text('Rezept erstellen'),
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            onPressed: () {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (BuildContext context) {
+                  return AlertDialog(
+                    title: const Text(
+                      'Ohne speichern verlassen?',
+                      style: TextStyle(fontSize: 20),
+                    ),
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: const Text('Abbrechen'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          Navigator.of(context).pop();
+                          _nameController.clear();
+                          _mengeController.clear();
+                          _einheitController.clear();
+                          _zubereitungController.clear();
+                          _notizenController.clear();
+                          _zutaten.clear();
+                          _imageFile = null;
+                        },
+                        child: const Text('Ja'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            }),
       ),
       body: SingleChildScrollView(
         child: Center(
-          child: Form(
-            key: _rezeptFormKey,
-            child: Column(
-              children: <Widget>[
-                Column(
-                  children: [
+          child: Column(
+            children: [
+              Form(
+                key: _rezeptFormKey,
+                child: Column(
+                  children: <Widget>[
                     Container(
                       width: 450.0,
+                      // Set the width of the Container
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10.0, vertical: 5),
                       child: TextFormField(
@@ -199,7 +230,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         keyboardType: TextInputType.multiline,
                         decoration: const InputDecoration(
                           labelText: 'Zubereitung',
-                          border: OutlineInputBorder(),
+                          border:
+                              OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
                           _zubereitung = value!;
@@ -219,7 +251,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         controller: _notizenController,
                         decoration: const InputDecoration(
                           labelText: 'Notizen',
-                          border: OutlineInputBorder(),
+                          border:
+                              OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
                           _notizen = value!;
@@ -228,68 +261,109 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                     ),
                   ],
                 ),
-                Form(
-                  key: _zutatFormKey,
-                  child: Column(
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 30.0, vertical: 10),
-                        child: TextFormField(
-                          controller: _zutatNameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Zutat',
-                            border: OutlineInputBorder(),
-                          ),
-                          onSaved: (value) {
-                            name = value!;
-                          },
-                          validator: (value) {
-                            if (value!.isEmpty) {
-                              return 'Bitte geben Sie eine Bezeichnung ein';
-                            }
-                            if (RegExp(r'^\d+$').hasMatch(value)) {
-                              return 'Bitte geben Sie einen Buchstaben an';
-                            }
-                            return null;
-                          },
+              ),
+              Form(
+                key: _zutatFormKey,
+                child: Column(
+                  children: <Widget>[
+                    Container(
+                      // width: 200.0, // Set the width of the Container
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 30.0, vertical: 10),
+                      child: TextFormField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'Zutat',
+                          border:
+                              OutlineInputBorder(), // Add a border to the input field
                         ),
+                        onSaved: (value) {
+                          name = value!;
+                        },
+                        validator: (value) {
+                          if (value!.isEmpty) {
+                            return 'Bitte geben Sie eine Bezeichnung ein';
+                          }
+                          if (RegExp(r'^\d+$').hasMatch(value)) {
+                            return 'Bitte geben Sie einen Buchstaben an';
+                          }
+                          return null;
+                        },
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 30.0, vertical: 10),
-                        child: DropdownButtonFormField<String>(
-                          decoration: const InputDecoration(
-                            labelText: 'Einheit',
-                            border: OutlineInputBorder(),
-                          ),
-                          items: _units.map((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 30.0, vertical: 10),
+                      child: TextFormField(
+                        keyboardType: TextInputType.number,
+                        controller: _mengeController,
+                        decoration: const InputDecoration(
+                          labelText: 'Menge',
+                          border:
+                              OutlineInputBorder(), // Add a border to the input field
+                        ),
+                        onSaved: (value) {
+                          double? parsedValue = double.tryParse(value!);
+                          if (parsedValue != null) {
+                            menge = parsedValue;
+                            print('Saved value: $menge'); // Add this line
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'Ungültige Eingabe: Bitte geben Sie eine korrekte Zahl an'),
+                                duration: Duration(seconds: 2),
+                              ),
                             );
-                          }).toList(),
-                          onChanged: (String? newValue) {
-                            setState(() {
-                              _einheit = newValue!;
-                            });
-                          },
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Bitte wählen Sie eine Einheit aus';
-                            }
-                            return null;
-                          },
+                          }
+                        },
+                        validator: (value) {
+                          if (value!.isEmpty) {
+                            return 'Bitte geben Sie eine Menge an';
+                          }
+                          if (!RegExp(r'^\d+(\.\d+)?([eE][+]?\d+)?$')
+                              .hasMatch(value)) {
+                            return 'Bitte geben Sie eine korrekte Zahl an';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 30.0, vertical: 10),
+                      child: DropdownButtonFormField<String>(
+                        decoration: const InputDecoration(
+                          labelText: 'Einheit',
+                          border: OutlineInputBorder(),
                         ),
+                        items: _units.map((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(value),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _einheit = newValue!;
+                          });
+                        },
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Bitte wählen Sie eine Einheit aus';
+                          }
+                          return null;
+                        },
                       ),
-                      ElevatedButton(
-                        onPressed: addZutat,
-                        child: const Text('Add Zutat'),
-                      ),
-                    ],
-                  ),
+                    ),
+                    ElevatedButton(
+                      onPressed: addZutat,
+                      child: const Text('Add Zutat'),
+                    ),
+                  ],
                 ),
-                SingleChildScrollView(
+              ),
+              SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Card(
                     margin: const EdgeInsets.all(8.0),
@@ -315,15 +389,15 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                             .map((zutat) => DataRow(
                                   cells: <DataCell>[
                                     DataCell(Text(zutat.name)),
-                                    const DataCell(Center(
-                                        child: Text(
-                                            '' /*zutat.menge.toString()*/))),
+                                    DataCell(Center(
+                                        child: Text(zutat.anzahl.toString()))),
                                     DataCell(
                                       Text(zutat.einheit),
                                     ),
                                     DataCell(
                                       IconButton(
                                         icon: const Icon(Icons.delete),
+                                        // constraints: const BoxConstraints(minWidth: 100.0),
                                         onPressed: () {
                                           setState(() {
                                             _zutaten.remove(zutat);
@@ -336,17 +410,18 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                             .toList(),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
+                  )),
+            ],
           ),
         ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           saveRezept(datendb);
-        },
+          if (_rezeptFormKey.currentState!.validate()) {
+            Navigator.of(context).pop();
+          }
+        } /*saveRezept*/,
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         child: const Text('Save'),
@@ -355,3 +430,18 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     );
   }
 }
+
+List<String> _units = [
+  'teaspoon',
+  'tablespoon',
+  'cup',
+  'ounce',
+  'pound',
+  'piece',
+  'pinch',
+  'dash',
+  'milliliter',
+  'liter',
+  'gram',
+  'kilogram'
+];
