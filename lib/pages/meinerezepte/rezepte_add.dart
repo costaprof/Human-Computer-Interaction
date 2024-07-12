@@ -12,9 +12,9 @@ import '../../DatenDb/datendb.dart';
 import '../../models/rezept.dart';
 
 class AddRezeptScreen extends StatefulWidget {
-  Rezept? rezept;
+  final Rezept? rezept;
 
-  AddRezeptScreen({super.key, this.rezept});
+  const AddRezeptScreen({super.key, this.rezept});
 
   @override
   AddRezeptScreenState createState() => AddRezeptScreenState();
@@ -137,28 +137,19 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
               zubereitung: _zubereitung,
               notizen: _notizen);
         }
+        if (_imageFile != null) {
+          Uint8List data = _imageFile!.readAsBytesSync();
+          datendb.updateRezeptImage(id: rezeptID, image: data);
+        }
         if (!listEquals(rezept.zutaten, _zutaten)) {
           await datendb.deleteRezeptZutaten(rezeptID: rezeptID);
           await addZutaten(datendb: datendb, rezeptID: rezeptID);
         }
-        Rezept rezept2 = rezept;
-        if (_imageFile != null) {
-          Uint8List data = _imageFile!.readAsBytesSync();
-          datendb.updateRezeptImage(id: rezeptID, image: data);
-          rezept2 = Rezept(id: rezeptID, name: _name, zubereitung: _zubereitung, notizen: _notizen, zutaten: _zutaten, image: Image.file(_imageFile!));
-        }else{
-          rezept2 = Rezept(id: rezeptID, name: _name, zubereitung: _zubereitung, notizen: _notizen, zutaten: _zutaten, image: rezept.image);
-        }
-        for(var zutat in _zutaten){
-          rezept2.zutaten.add(zutat);
-        }
-        Navigator.pop(context, rezept2);
       } else {
         //rezept hinzufügen
         int rezeptID = await datendb.rezepteTable.getIdCounter();
         await addRezept(datendb: datendb, rezeptID: rezeptID);
         await addZutaten(datendb: datendb, rezeptID: rezeptID);
-        Navigator.of(context).pop();
       }
       clearTheForms();
     }
@@ -488,9 +479,10 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
         onPressed: () {
           saveRezept(datendb: datendb, context: context);
           if (saved) {
-            // if(widget.rezept!=null){
-            //   Navigator.of(context).pop();
-            // }
+            Navigator.of(context).pop();
+            if(widget.rezept!=null){
+              Navigator.of(context).pop();
+            }
           }
         } /*saveRezept*/,
         backgroundColor: Colors.white,

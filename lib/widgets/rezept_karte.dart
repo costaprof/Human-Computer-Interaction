@@ -1,46 +1,25 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:styled_widget/styled_widget.dart';
+import 'dart:typed_data';
+import 'package:provider/provider.dart';
 import 'package:was_essen/pages/meinerezepte/rezepte_add.dart';
+import './rezept_karte_button.dart';
 
-import '../DatenDb/datendb.dart';
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
-import './rezept_karte_button.dart';
+import '../DatenDb/datendb.dart';
 
 Uint8List placeholderImg = Uint8List(5);
 
-// class RezeptKarte extends StatelessWidget {
-class RezeptKarte extends StatefulWidget {
-  final Rezept? rezept;
-  final ScrollController? scrollController;
+class RezeptKarte extends StatelessWidget {
+  final Rezept rezept;
+  final ScrollController scrollController;
 
-  const RezeptKarte({super.key, this.rezept, this.scrollController});
-
-  @override
-  RezeptKarteState createState() => RezeptKarteState();
-}
-
-class RezeptKarteState extends State<RezeptKarte> {
-  Rezept rezept = Rezept(
-      id: -1,
-      name: "name",
-      bewertung: -1,
-      zubereitung: "zubereitung",
-      notizen: "notizen",
-      zutaten: [],
-      image: Image.memory(Uint8List(0)));
-  bool updated = false;
-  Image image1 = Image.asset('assets/no-image-available.jpg');
-  List<RezeptZutat> zutaten = [];
-
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-  }
+  const RezeptKarte({
+    super.key,
+    required this.rezept,
+    required this.scrollController,
+  });
 
   void _printZutaten(List<RezeptZutat> zutaten) {
     zutaten.forEach((zutat) {
@@ -49,40 +28,21 @@ class RezeptKarteState extends State<RezeptKarte> {
     });
   }
 
-  Future<void> _navigateAndDisplaySelection(BuildContext context) async {
-    rezept = await Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (context) => AddRezeptScreen(rezept: rezept))
-    );
-    setState(() {
-      rezept;
-
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    var datendb = context.watch<DatenDb>();
-
-        // setState(() {rezept = datendb.rezeptById;});
-
-    // } else {
-    if(!updated){
-      setState(() {rezept = widget.rezept!;});
+    Image image1 = Image.asset('assets/no-image-available.jpg');
+    if (image1 != rezept.image) {
+      image1 = rezept.image;
     }
-    // if (image1 != rezept.image) {
-    //   image1 = rezept.image;
-    // }
-    zutaten = rezept.zutaten;
+    var datendb = context.watch<DatenDb>();
+    List<RezeptZutat> zutaten = rezept.zutaten;
     return Card(
-        margin: const EdgeInsets.all(16.0),
-    shape: RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(12.0),
-    ),
-    elevation: 8.0,
-    child:
-    Padding(
+      margin: const EdgeInsets.all(16.0),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      elevation: 8.0,
+      child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,8 +72,12 @@ class RezeptKarteState extends State<RezeptKarte> {
                 ),
                 IconButton(
                     onPressed: () {
-                      _navigateAndDisplaySelection(context);
-                      updated = true;
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                AddRezeptScreen(rezept: rezept)),
+                      );
                     },
                     icon: const Icon(Icons.edit_document)),
               ],
@@ -144,16 +108,16 @@ class RezeptKarteState extends State<RezeptKarte> {
                       ],
                       rows: zutaten
                           .map((zutat) => DataRow(
-                                cells: <DataCell>[
-                                  DataCell(Text(zutat.name)),
-                                  DataCell(Center(
-                                      child: Text(
-                                          zutat.anzahl.toStringAsFixed(2)))),
-                                  DataCell(
-                                    Text(zutat.einheit),
-                                  ),
-                                ],
-                              ))
+                        cells: <DataCell>[
+                          DataCell(Text(zutat.name)),
+                          DataCell(Center(
+                              child: Text(
+                                  zutat.anzahl.toStringAsFixed(2)))),
+                          DataCell(
+                            Text(zutat.einheit),
+                          ),
+                        ],
+                      ))
                           .toList(),
                     ),
                   ),
