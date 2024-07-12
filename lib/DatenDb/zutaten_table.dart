@@ -2,7 +2,7 @@ import '../models/zutat.dart';
 import './database_service.dart';
 
 class ZutatenTable {
-  static int idCounter = 1;
+  static int idCounter = 0;
 
   Future<int> addZutat(
       {required String name, int id = -1, String einheit = ""}) async {
@@ -30,6 +30,11 @@ class ZutatenTable {
     } else {
       return true;
     }
+  }
+
+  Future<void> deleteZutat({required int id}) async {
+    final database = await DatabaseService().database;
+    await database.delete("Zutaten", where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<Map<String, Object?>>> fetchRawZutatByID(int id) async {
@@ -72,14 +77,20 @@ class ZutatenTable {
 
   Future<int> getIdCounter() async {
     // print('ZutatenTable().getIdCounter()');
-    bool isIdAvailable = false;
-    while (!isIdAvailable) {
-      ZutatenTable.idCounter += 1;
-      if (await checkIfZutatIdNotExists(id: ZutatenTable.idCounter)) {
-        isIdAvailable = true;
-      }
-    }
-    return ZutatenTable.idCounter;
+    // bool isIdAvailable = false;
+    // while (!isIdAvailable) {
+    //   ZutatenTable.idCounter += 1;
+    //   if (await checkIfZutatIdNotExists(id: ZutatenTable.idCounter)) {
+    //     isIdAvailable = true;
+    //   }
+    // }
+    // return ZutatenTable.idCounter;
+    final database = await DatabaseService().database;
+    List<Map<String, Object?>> map = await database.query('sqlite_sequence',
+    columns: ["*"],
+    where: "name = 'Zutaten'");
+    int idCounter = int.parse(map.first['seq'].toString());
+    return idCounter+1;
   }
 
   Future<int> getZutatId(

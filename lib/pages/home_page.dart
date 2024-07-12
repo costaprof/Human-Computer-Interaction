@@ -28,16 +28,19 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     isSearchReciepPressed.value = false;
+    fetchInitRecipes();
   }
 
-  Future<void> fetchInitRecipes(/*DatenDb datendb*/) async {
+  Future<void> fetchInitRecipes() async {
     try {
+      print('fetchInitRecipes Starttime: ${DateTime.now().toIso8601String()}');
       final dessertRecipes =
-          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Dessert', /*datendb: datendb*/);
+          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Dessert');
       final pastaRecipes =
-          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Pasta', /*datendb: datendb*/);
+          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Pasta');
       final veganRecipes =
-          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Vegan', /*datendb: datendb*/);
+          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Vegan');
+      print('fetchInitRecipes Endtime: ${DateTime.now().toIso8601String()}');
 
       setState(() {
         _dessertRecipes = dessertRecipes;
@@ -55,13 +58,19 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    //var datendb = context.watch<DatenDb>();
-    fetchInitRecipes(/*datendb*/);
+    // var datendb = context.watch<DatenDb>();
+    // datendb.fetchRezepte();
+    // datendb.fetchZutaten();
     return ValueListenableBuilder(
       valueListenable: isSearchReciepPressed,
       builder: (context, value, _) {
         if (_isLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: Row(
+            children: [
+              Text('Daten werden heruntergeladen'),
+              CircularProgressIndicator(),
+            ],
+          ));
         }
         return isSearchReciepPressed.value
             ? SearchReciepe(reciepeList: _dessertRecipes)

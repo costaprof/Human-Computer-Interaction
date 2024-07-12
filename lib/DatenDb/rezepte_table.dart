@@ -21,7 +21,15 @@ class RezepteTable {
     required image}) async {
     // print('RezepteTable().addRezept(name: name, id: id, zubereitung: zubereitung, notizen: notizen, image: image)');
     final database = await DatabaseService().database;
-    if (await checkIfRezeptIdNotExists(id: id)) {
+    if(id==-1){
+      await database.insert("Rezepte", {
+        "name": name,
+        "bewertung": -1.0,
+        "zubereitung": zubereitung,
+        "notizen": notizen,
+        "image": image
+      });
+    }else if (await checkIfRezeptIdNotExists(id: id)) {
       await database.insert("Rezepte", {
         "id": id,
         "name": name,
@@ -41,38 +49,45 @@ class RezepteTable {
     }
   }
 
-  Future addRezeptFromMfd({required Map<String, dynamic>? response}) async {
-    // print('RezepteTable().addRezeptFromMfd(response: response)');
+  Future addRezeptFromMfdId({required int id}) async {
+    // print('DatenDb().addRezeptFromMfdId(id: id)');
+    final response = await mealApiService.lookupMealById(id.toString());
     if (response != null && response['meals'] != null) {
       final map = response['meals'][0];
       int idMeal = int.parse(map['idMeal']);
       String imageUrl = map['strMealThumb'];
 
-      final ByteData data1 =
-      await NetworkAssetBundle(Uri.parse(imageUrl)).load(imageUrl);
-      Uint8List bytes = data1.buffer.asUint8List();
-      await addRezept(
-          id: idMeal,
-          name: map['strMeal'],
-          zubereitung: map['strInstructions'],
-          notizen: "",
-          image: bytes);
+      try{
+        final ByteData data1 =
+        await NetworkAssetBundle(Uri.parse(imageUrl)).load(imageUrl);
+        Uint8List bytes = data1.buffer.asUint8List();
+        await addRezept(
+            id: idMeal,
+            name: map['strMeal'],
+            zubereitung: map['strMeal'],
+            notizen: "",
+            image: bytes);
 
-      for (int i = 1; i <= 20; i++) {
-        final ingredient = map['strIngredient$i'];
-        final measureRaw = map['strMeasure$i'];
-        if (ingredient != null && ingredient.isNotEmpty) {
-          var (anzahl, measure) = splitApiMeasure(measureRaw: measureRaw);
-          int zutatID = await zutatenTable.getZutatId(
-              name: ingredient, einheit: measure);
-          if (zutatID == -1) {
-            zutatID = await zutatenTable.getIdCounter();
-            await zutatenTable.addZutat(
-                id: zutatID, name: ingredient, einheit: measure);
+        for (int i = 1; i <= 20; i++) {
+          final ingredient = map['strIngredient$i'];
+          final measureRaw = map['strMeasure$i'];
+          if (ingredient != null && ingredient.isNotEmpty) {
+            var (anzahl, measure) =
+            splitApiMeasure(measureRaw: measureRaw);
+
+            int zutatID =
+            await zutatenTable.getZutatId(name: ingredient, einheit: measure);
+            if (zutatID == -1) {
+              zutatID = idMeal*100+i;
+              await zutatenTable.addZutat(
+                  id: zutatID, name: ingredient, einheit: measure);
+            }
+            await rezeptZutatenTable.addZutatZuRezept(
+                rezeptID: idMeal, zutatID: zutatID, anzahl: anzahl);
           }
-          await rezeptZutatenTable.addZutatZuRezept(
-              rezeptID: idMeal, zutatID: zutatID, anzahl: anzahl);
         }
+      }catch(error){
+        print('Error fetching NetworkAssetBundle: $error');
       }
     }
   }

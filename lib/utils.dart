@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:was_essen/DatenDb/rezepte_table.dart';
 
@@ -8,37 +10,29 @@ import '../widgets/rezept_karte.dart';
 import 'DatenDb/datendb.dart';
 
 Future<List<Rezept>> fetchRecipesByCategory(
-    {required MealApiService apiService,
-    required String category,
-    /*required DatenDb datendb*/}) async {
+    {required MealApiService apiService, required String category}) async {
   List<Rezept> rezepte = [];
   try {
     final response = await apiService.filterByCategory(category);
     if (response != null && response['meals'] != null) {
       final List<dynamic> meals = response['meals'];
+      List<int> idMeals = [];
       for (var meal in meals) {
-        int idMeal = int.parse(meal['idMeal']);
-        Rezept? sqRezept =
-            await DatenDb().rezepteTable.fetchRezeptByID(id: idMeal);
-        if (sqRezept == null) {
-          DatenDb().addRezeptFromMfdId(id: idMeal);
-          Rezept? sqRezept =
-              await RezepteTable().fetchRezeptByID(id: idMeal);
+        idMeals.add(int.parse(meal['idMeal']));
+      }
+      RezepteTable rezepteTable = RezepteTable();
+      for (int idMeal in idMeals) {
+        if (await rezepteTable.checkIfRezeptIdNotExists(id: idMeal)) {
+          await rezepteTable.addRezeptFromMfdId(id: idMeal);
         }
-        if(sqRezept!=null){
+      }
+      // sleep(const Duration(milliseconds: 10));
+      for (int idMeal in idMeals) {
+        Rezept? sqRezept =
+            await rezepteTable.fetchRezeptByID(id: idMeal);
+        if (sqRezept != null) {
           rezepte.add(sqRezept);
         }
-        //   if (await RezepteTable().checkIfRezeptIdNotExists(id: idMeal)) {
-        //     Image image = Image.network(meal['strMealThumb']);
-        //     rezepte.add(Rezept(
-        //         id: idMeal,
-        //         name: meal['strMeal'],
-        //         zubereitung: "",
-        //         image: image,
-        //         zutaten: []));
-        //   } else {
-        //     rezepte.add(await RezepteTable().fetchRezeptByID(id: idMeal));
-        //   }
       }
       return rezepte;
     }

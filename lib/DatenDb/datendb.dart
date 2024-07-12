@@ -1,6 +1,5 @@
 import 'dart:async';
-
-import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -10,13 +9,14 @@ import 'package:was_essen/DatenDb/meine_rezepte_table.dart';
 import '../models/list_zutat.dart';
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
+import '../models/suchbegriff.dart';
 import '../models/zutat.dart';
 import '../services/my_food_db.dart';
-import '../models/suchbegriff.dart';
 import 'rezept_zutaten_table.dart';
 import 'rezepte_table.dart';
 import 'stichwortsuchverlauf_table.dart';
 import 'zutaten_table.dart';
+import 'database_service.dart';
 
 // typedef RezepteListChangeCallback = void Function(List<Rezept> rezepte);
 
@@ -41,11 +41,11 @@ class DatenDb extends ChangeNotifier {
       image: Image.asset('assets/no-image-available.jpg'));
   RezepteTable rezepteTable = RezepteTable();
   RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
-  StichwortsuchverlaufTable stichwortsuchverlaufTable = StichwortsuchverlaufTable();
+  StichwortsuchverlaufTable stichwortsuchverlaufTable =
+  StichwortsuchverlaufTable();
   ZutatenTable zutatenTable = ZutatenTable();
   MeineRezepteTable meineRezepteTable = MeineRezepteTable();
   MealApiService mealApiService = MealApiService();
-
 
   initialData() async {
     // print('DatenDB().initialData');
@@ -64,6 +64,7 @@ class DatenDb extends ChangeNotifier {
     //
     // //1 Zwiebel
     // await addZutat(name: "Zwiebel", id: 1, einheit: '');
+    // await deleteZutat(id: 1);
     // await rezeptZutatenTable.addZutatZuRezept(
     //     rezeptID: 1, zutatID: 1, anzahl: 1);
     // await rezepteTable.updateRezept(
@@ -74,13 +75,13 @@ class DatenDb extends ChangeNotifier {
     //     notizen: "noted");
 
     ByteData bNoImageAvailable =
-        await rootBundle.load('assets/no-image-available.jpg');
+    await rootBundle.load('assets/no-image-available.jpg');
     uNoImageAvailable = bNoImageAvailable.buffer.asUint8List();
     // await rezepteTable.updateRezeptImage(id: 1, image: bytes2);
 
-    await addRezeptFromMfdId(id: 52932);
-    await fetchRezepte();
-    await fetchZutaten();
+    //await addRezeptFromMfdId(id: 52932);
+    // await fetchRezepte();
+    // await fetchZutaten();
   }
 
   Future createTable(Database database) async {
@@ -156,19 +157,18 @@ class DatenDb extends ChangeNotifier {
     await rezepteTable.updateRezept(id: rezeptID, bewertung: bewertung);
   }
 
-  Future addRezept(
-      {required String name,
-      int id = -1,
-      String zubereitung = "",
-      String notizen = "",
-      image}) async {
+  Future addRezept({required String name,
+    int id = -1,
+    String zubereitung = "",
+    String notizen = "",
+    image}) async {
     // print('DatenDb().addRezept(name: name)');
     if (image == null || image == Image.memory(Uint8List(0))) {
       image = uNoImageAvailable;
     }
     await rezepteTable.addRezept(
         name: name,
-        id: id != -1 ? id : await rezepteTable.getIdCounter(),
+        id: id != -1 ? id : -1,
         zubereitung: zubereitung,
         notizen: notizen,
         image: image);
@@ -176,22 +176,80 @@ class DatenDb extends ChangeNotifier {
   }
 
   Future addRezeptFromMfdId({required int id}) async {
+    await rezepteTable.addRezeptFromMfdId(id: id);
+    await fetchRezepte();
+    await fetchZutaten();
+    await fetchRezeptZutaten();
+    notifyListeners();
+  }
+
+  Future addRezeptFromMfdIdDebug({required int id}) async {
     // print('DatenDb().addRezeptFromMfdId(id: id)');
     final response = await mealApiService.lookupMealById(id.toString());
     if (response != null && response['meals'] != null) {
-      await rezepteTable.addRezeptFromMfd(response: response);
-      await fetchRezepte();
+      final map = response['meals'][0];
+      final int idMeal = int.parse(map['idMeal']);
+      final String strMeal = map['strMeal'];
+      final String strInstructions = map['strInstructions'];
+      final String imageUrl = map['strMealThumb'];
+
+      try {
+        final ByteData imageByteData = await NetworkAssetBundle(
+            Uri.parse(imageUrl)).load(imageUrl);
+        final Uint8List imageUint8List = imageByteData.buffer.asUint8List();
+        await addRezept(
+            id: idMeal,
+            name: strMeal,
+            zubereitung: strInstructions,
+            notizen: "",
+            image: imageUint8List);
+
+
+
+        for (int i = 1; i <= 20; i++) {
+          final ingredient = map['strIngredient$i'];
+          final measureRaw = map['strMeasure$i'];
+          if (ingredient != null && ingredient.isNotEmpty) {
+            var (anzahl, measure) =
+            rezepteTable.splitApiMeasure(measureRaw: measureRaw);
+
+            int zutatID =
+            await zutatenTable.getZutatId(name: ingredient, einheit: measure);
+            if (zutatID == -1) {
+              zutatID = idMeal * 100 + i;
+              await addZutat(
+                  id: zutatID, name: ingredient, einheit: measure);
+              await addZutatZuRezept(
+                  rezeptID: idMeal, zutatID: zutatID, anzahl: anzahl);
+            }
+          }
+        }
+      } catch (error) {
+        print('Error fetching NetworkAssetBundle: $error');
+      }
     }
   }
 
-  // debug method
-  Future<void> addZutatZuRezept(
-      {required int rezeptID,
-        required int zutatID,
-        required double anzahl
-      }) async {
+  Future<void> addSuchbegriff(
+      {required int id, required String suchbegriff}) async {
+    int id = await stichwortsuchverlaufTable.getIdBySuchbegriff(
+        suchbegriff: suchbegriff);
+    if (id == -1) {
+      stichwortsuchverlaufTable.addSuchbegriff(
+          id: id, suchbegriff: suchbegriff);
+    } else {
+      stichwortsuchverlaufTable.updateSuchbegriffDate(id: id);
+    }
+    fetchSuchverlauf();
+  }
+
+// debug method
+  Future<void> addZutatZuRezept({required int rezeptID,
+    required int zutatID,
+    required double anzahl}) async {
     //print('DatenDb().addZutatZuRezept(rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl)');
-    await rezeptZutatenTable.addZutatZuRezept(rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl);
+    await rezeptZutatenTable.addZutatZuRezept(
+        rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl);
     await fetchRezeptZutaten();
   }
 
@@ -199,7 +257,7 @@ class DatenDb extends ChangeNotifier {
       {required String name, int id = -1, String einheit = ""}) async {
     // print('DatenDb().addZutat(name: name)');
     int zutatId =
-        await zutatenTable.addZutat(name: name, id: id, einheit: einheit);
+    await zutatenTable.addZutat(name: name, id: id, einheit: einheit);
     if (zutatId == -1) {
       await fetchZutaten();
       notifyListeners();
@@ -219,24 +277,19 @@ class DatenDb extends ChangeNotifier {
     await fetchRezeptZutaten();
   }
 
+  Future<void> deleteZutat({required int id}) async {
+    await zutatenTable.deleteZutat(id: id);
+    fetchZutaten();
+  }
+
   Future<void> fetchRezeptByID({required int id}) async {
     Rezept? lRezept = await rezepteTable.fetchRezeptByID(id: id);
-    if(lRezept != null){
+    if (lRezept != null) {
       rezeptById = lRezept;
       // notifyListeners();
     }
   }
 
-  Future<void> addSuchbegriff(
-      {required int id, required String suchbegriff}) async {
-    int id = await stichwortsuchverlaufTable.getIdBySuchbegriff(suchbegriff: suchbegriff);
-    if(id==-1){
-      stichwortsuchverlaufTable.addSuchbegriff(id: id, suchbegriff: suchbegriff);
-    }else{
-     stichwortsuchverlaufTable.updateSuchbegriffDate(id: id);
-    }
-    fetchSuchverlauf();
-  }
 
   Future<void> fetchSuchverlauf() async {
     stichwortsuchverlauf = await stichwortsuchverlaufTable.fetchSuchverlauf();
@@ -252,12 +305,12 @@ class DatenDb extends ChangeNotifier {
     rezepte = await rezepteTable.fetchRezepte();
     for (var rezept in rezepte) {
       rezept.zutaten =
-          await rezeptZutatenTable.fetchZutatenByID(rezeptID: rezept.id);
+      await rezeptZutatenTable.fetchZutatenByID(rezeptID: rezept.id);
     }
     notifyListeners();
   }
 
-  //debug method
+//debug method
   Future fetchRezeptZutaten() async {
     // print('DatenDb().fetchRezeptZutaten()');
     rezeptZutaten = await rezeptZutatenTable.fetchRezeptZutaten();
@@ -269,12 +322,22 @@ class DatenDb extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<int> getZutatenIdCounter() async {
+  //   final database = await DatabaseService().database;
+  //   List<Map<String, Object?>> map = await database.query('sqlite_sequence',
+  //       columns: ["*"],
+  //       where: "name = 'Zutaten'");
+  //   int idCounter = int.parse(map.first['seq'].toString());
+  //   return idCounter+1;
+  // }
+
   Future<void> updateRezept({required int id,
     String name = "",
     double bewertung = -1,
     String zubereitung = "",
     String notizen = ""}) async {
-    await rezepteTable.updateRezept(id: id, name: name, zubereitung: zubereitung, notizen: notizen);
+    await rezepteTable.updateRezept(
+        id: id, name: name, zubereitung: zubereitung, notizen: notizen);
     await fetchRezepte();
   }
 
