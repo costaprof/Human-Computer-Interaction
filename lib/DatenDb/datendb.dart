@@ -33,40 +33,38 @@ class DatenDb extends ChangeNotifier {
       zubereitung: "zubereitung",
       notizen: "notizen",
       zutaten: [],
-      image: Image.memory(Uint8List(0)));
+      image: Image.asset('assets/no-image-available.jpg'));
   RezepteTable rezepteTable = RezepteTable();
   RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
   ZutatenTable zutatenTable = ZutatenTable();
   MealApiService mealApiService = MealApiService();
   MeineRezepteTable meineRezepteTable = MeineRezepteTable();
 
-  get database => null;
-
   initialData() async {
     // print('DatenDB().initialData');
     //https://www.chefkoch.de/rezepte/452791137770019/All-American-Burger.html
-    final ByteData data1 =
-        await rootBundle.load('assets/all-american-burger.png');
-    Uint8List bytes1 = data1.buffer.asUint8List();
-
-    rezepteTable.addRezept(
-        id: 1,
-        name: 'All American Burger',
-        zubereitung:
-            "Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\nDas Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\nIn der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\nDie Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten.\nAnschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren.\nTipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden. ",
-        notizen: "",
-        image: bytes1);
-
-    //1 Zwiebel
-    await addZutat(name: "Zwiebel", id: 1, einheit: '');
-    await rezeptZutatenTable.addZutatZuRezept(
-        rezeptID: 1, zutatID: 1, anzahl: 1);
-    await rezepteTable.updateRezept(
-        id: 1,
-        name: "Hungarian Burger",
-        bewertung: 1.5,
-        zubereitung: "bla",
-        notizen: "noted");
+    // final ByteData data1 =
+    //     await rootBundle.load('assets/all-american-burger.png');
+    // Uint8List bytes1 = data1.buffer.asUint8List();
+    //
+    // rezepteTable.addRezept(
+    //     id: 1,
+    //     name: 'All American Burger',
+    //     zubereitung:
+    //         "Die Zwiebel schälen, fein würfeln und mit dem Hackfleisch vermischen.\nDas Rinderhack mit Worcestersauce, Salz und Pfeffer kräftig würzen und daraus 4 flache Burger formen. Das Öl in einer Pfanne erhitzen und die Burger darin kräftig anbraten, anschließend auf kleiner Flamme 6 Minuten durchbraten, einmal wenden. Kurz bevor die Burger gar sind, auf jeden 1 Scheibe Käse legen und schmelzen lassen.\nIn der Zwischenzeit den Salat waschen und trocken schleudern. Die Tomaten waschen, trocknen, den grünen Stielansatz entfernen und die Tomaten in Scheiben schneiden.\nDie Hamburgerbrötchen halbieren und jeweils mit der Schnittfläche nach oben unter dem Backofengrill knusprig toasten.\nAnschließend alle unteren Hälften mit Salat belegen, darauf je 1 Burger mit geschmolzener Käsescheibe geben und mit der oberen Hälfte der Hamburgerbrötchen bedecken. Sofort servieren.\nTipp: Die All-American Burger können je nach Geschmack zusätzlich mit Gurken- und Zwiebelscheiben belegt und mit Senf oder Mayonnaise bestrichen werden. ",
+    //     notizen: "",
+    //     image: bytes1);
+    //
+    // //1 Zwiebel
+    // await addZutat(name: "Zwiebel", id: 1, einheit: '');
+    // await rezeptZutatenTable.addZutatZuRezept(
+    //     rezeptID: 1, zutatID: 1, anzahl: 1);
+    // await rezepteTable.updateRezept(
+    //     id: 1,
+    //     name: "Hungarian Burger",
+    //     bewertung: 1.5,
+    //     zubereitung: "bla",
+    //     notizen: "noted");
 
     ByteData bNoImageAvailable =
         await rootBundle.load('assets/no-image-available.jpg');
@@ -74,7 +72,7 @@ class DatenDb extends ChangeNotifier {
     // await rezepteTable.updateRezeptImage(id: 1, image: bytes2);
 
     await addRezeptFromMfdId(id: 52932);
-    await fetchFullRezepte();
+    await fetchRezepte();
     await fetchZutaten();
   }
 
@@ -167,7 +165,7 @@ class DatenDb extends ChangeNotifier {
         zubereitung: zubereitung,
         notizen: notizen,
         image: image);
-    await fetchFullRezepte();
+    await fetchRezepte();
   }
 
   Future addRezeptFromMfdId({required int id}) async {
@@ -175,7 +173,7 @@ class DatenDb extends ChangeNotifier {
     final response = await mealApiService.lookupMealById(id.toString());
     if (response != null && response['meals'] != null) {
       await rezepteTable.addRezeptFromMfd(response: response);
-      await fetchFullRezepte();
+      await fetchRezepte();
     }
   }
 
@@ -206,7 +204,7 @@ class DatenDb extends ChangeNotifier {
 
   Future<void> deleteRezept({required int id}) async {
     await rezepteTable.deleteRezept(id: id);
-    await fetchFullRezepte();
+    await fetchRezepte();
   }
 
   Future<void> deleteRezeptZutaten({required int rezeptID}) async {
@@ -214,17 +212,18 @@ class DatenDb extends ChangeNotifier {
     await fetchRezeptZutaten();
   }
 
-  Future<void> fetchZutaten() async {
-    // print('DatenDb().fetchZutaten()');
-    zutaten = await zutatenTable.fetchZutaten();
-    notifyListeners();
+  Future<void> fetchRezeptByID({required int id}) async {
+    if(!await rezepteTable.checkIfRezeptIdNotExists(id: id)){
+      rezeptById = await rezepteTable.fetchRezeptByID(id: id);
+      // notifyListeners();
+    }
   }
 
   /**
    * Aktualisiert lokale Variable List<Rezept> rezepte auf den stand der DB und
    * befüllt die Zutatenliste der jeweiligen Rezept Objekte.
    */
-  Future fetchFullRezepte() async {
+  Future fetchRezepte() async {
     // print('DatenDb().fetchFullRezepte()');
     rezepte = await rezepteTable.fetchRezepte();
     for (var rezept in rezepte) {
@@ -238,5 +237,26 @@ class DatenDb extends ChangeNotifier {
   Future fetchRezeptZutaten() async {
     // print('DatenDb().fetchRezeptZutaten()');
     rezeptZutaten = await rezeptZutatenTable.fetchRezeptZutaten();
+  }
+
+  Future<void> fetchZutaten() async {
+    // print('DatenDb().fetchZutaten()');
+    zutaten = await zutatenTable.fetchZutaten();
+    notifyListeners();
+  }
+
+  Future<void> updateRezept({required int id,
+    String name = "",
+    double bewertung = -1,
+    String zubereitung = "",
+    String notizen = ""}) async {
+    await rezepteTable.updateRezept(id: id, name: name, zubereitung: zubereitung, notizen: notizen);
+    await fetchRezepte();
+  }
+
+  Future<void> updateRezeptImage(
+      {required int id, required Uint8List image}) async {
+    await rezepteTable.updateRezeptImage(id: id, image: image);
+    await fetchRezepte();
   }
 }

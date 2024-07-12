@@ -1,37 +1,36 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:was_essen/list_extension.dart';
-import 'package:flutter/services.dart';
-import 'package:sqflite/sqflite.dart';
-import 'package:was_essen/main.dart';
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/models/rezept_zutat.dart';
 
 import '../../DatenDb/datendb.dart';
+import '../../models/rezept.dart';
 
 class AddRezeptScreen extends StatefulWidget {
-  final Rezept? rezept;
+  Rezept? rezept;
 
-  const AddRezeptScreen({super.key, this.rezept});
+  AddRezeptScreen({super.key, this.rezept});
 
   @override
-  _AddRezeptScreenState createState() => _AddRezeptScreenState();
+  AddRezeptScreenState createState() => AddRezeptScreenState();
 }
 
-class _AddRezeptScreenState extends State<AddRezeptScreen> {
+class AddRezeptScreenState extends State<AddRezeptScreen> {
   File? _imageFile;
   final List<RezeptZutat> _zutaten = [];
   final _zutatFormKey = GlobalKey<FormState>();
   final _rezeptFormKey = GlobalKey<FormState>();
-  String name = '';
+  String _name = '';
   String _einheit = '';
-  double menge = 0;
+  double _menge = 0;
   String _zubereitung = '';
   String _notizen = '';
+  bool saved=false;
   final List<Map<String, dynamic>> _allrezepte = [];
   final TextEditingController _rezeptNameController = TextEditingController();
   final TextEditingController _zutatNameController = TextEditingController();
@@ -45,7 +44,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     super.initState();
     if (widget.rezept != null) {
       final rezept = widget.rezept!;
-      name = rezept.name;
+      _name = rezept.name;
       _zubereitung = rezept.zubereitung;
       _notizen = rezept.notizen;
       _zutaten.addAll(rezept.zutaten);
@@ -77,7 +76,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       List<int> treffer = [];
       for (int i = 0; i < _zutaten.length; i++) {
         RezeptZutat zutat = _zutaten.elementAt(i);
-        if (zutat.name == name) {
+        if (zutat.name == _name) {
           if (zutat.einheit == _einheit) {
             treffer.add(i);
           }
@@ -87,13 +86,16 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       if (treffer.isEmpty) {
         setState(() {
           _zutaten.add(RezeptZutat(
-              zutatID: -1, name: name, anzahl: parsedMenge, einheit: _einheit));
+              zutatID: -1,
+              name: _name,
+              anzahl: parsedMenge,
+              einheit: _einheit));
         });
       } else {
         setState(() {
           _zutaten.add(RezeptZutat(
-              zutatID: -1, name: name, anzahl: menge, einheit: _einheit));
-          _zutaten.elementAt(treffer.first).anzahl += menge;
+              zutatID: -1, name: _name, anzahl: _menge, einheit: _einheit));
+          _zutaten.elementAt(treffer.first).anzahl += _menge;
         });
       }
       if (treffer.length > 1) {
@@ -107,59 +109,100 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     }
   }
 
-  addRezept(DatenDb datendb, int rezeptID) async {
+  Image? getImage() {
+    if (_imageFile != null) {
+      return Image.file(_imageFile!);
+    } else if (_imageFile == null && widget.rezept != null) {
+      Rezept rezept1 = widget.rezept!;
+      return rezept1.image;
+    }
+    return null;
+  }
+
+  //Rezept in sqlite db speichern
+  void saveRezept({required DatenDb datendb, required context}) async {
+    if (_rezeptFormKey.currentState!.validate()) {
+      _rezeptFormKey.currentState!.save();
+      saved = true;
+      if (widget.rezept != null) {
+        //rezept updaten
+        final rezept = widget.rezept!;
+        final rezeptID = rezept.id;
+        if (rezept.name != _name ||
+            rezept.zubereitung != _zubereitung ||
+            rezept.notizen != _notizen) {
+          datendb.updateRezept(
+              id: rezeptID,
+              name: _name,
+              zubereitung: _zubereitung,
+              notizen: _notizen);
+        }
+        if (!listEquals(rezept.zutaten, _zutaten)) {
+          await datendb.deleteRezeptZutaten(rezeptID: rezeptID);
+          await addZutaten(datendb: datendb, rezeptID: rezeptID);
+        }
+        Rezept rezept2 = rezept;
+        if (_imageFile != null) {
+          Uint8List data = _imageFile!.readAsBytesSync();
+          datendb.updateRezeptImage(id: rezeptID, image: data);
+          rezept2 = Rezept(id: rezeptID, name: _name, zubereitung: _zubereitung, notizen: _notizen, zutaten: _zutaten, image: Image.file(_imageFile!));
+        }else{
+          rezept2 = Rezept(id: rezeptID, name: _name, zubereitung: _zubereitung, notizen: _notizen, zutaten: _zutaten, image: rezept.image);
+        }
+        for(var zutat in _zutaten){
+          rezept2.zutaten.add(zutat);
+        }
+        Navigator.pop(context, rezept2);
+      } else {
+        //rezept hinzufügen
+        int rezeptID = await datendb.rezepteTable.getIdCounter();
+        await addRezept(datendb: datendb, rezeptID: rezeptID);
+        await addZutaten(datendb: datendb, rezeptID: rezeptID);
+        Navigator.of(context).pop();
+      }
+      clearTheForms();
+    }
+  }
+
+  Future<void> addRezept({required DatenDb datendb, required int rezeptID}) async {
     if (_imageFile != null) {
       Uint8List data = _imageFile!.readAsBytesSync();
       await datendb.addRezept(
           id: rezeptID,
-          name: name,
+          name: _name,
           zubereitung: _zubereitung,
           notizen: _notizen,
           image: data);
     } else {
       await datendb.addRezept(
           id: rezeptID,
-          name: name,
+          name: _name,
           zubereitung: _zubereitung,
           notizen: _notizen);
     }
   }
 
-  void saveRezept(DatenDb datendb) async {
-    if (_rezeptFormKey.currentState!.validate()) {
-      _rezeptFormKey.currentState!.save();
-      int rezeptID = await datendb.rezepteTable.getIdCounter();
-      await addRezept(datendb, rezeptID);
-      for (var zutat in _zutaten) {
-        int zutatID = await datendb.zutatenTable.getIdCounter();
-        zutatID = await datendb.addZutat(
-            name: zutat.name, id: zutatID, einheit: zutat.einheit);
-        await datendb.addZutatZuRezept(
-            rezeptID: rezeptID, zutatID: zutatID, anzahl: zutat.anzahl);
-        await datendb.fetchFullRezepte();
-        // await datendb.fetchRezeptZutaten();
-      }
-
-      // Clear the form
-      _rezeptNameController.clear();
-      _mengeController.clear();
-      _einheitController.clear();
-      _zubereitungController.clear();
-      _notizenController.clear();
-      _zutatNameController.clear();
-      _zutaten.clear();
-      _imageFile = null;
+  Future<void> addZutaten({required DatenDb datendb, required int rezeptID}) async {
+    for (var zutat in _zutaten) {
+      int zutatID = await datendb.zutatenTable.getIdCounter();
+      zutatID = await datendb.addZutat(
+          name: zutat.name, id: zutatID, einheit: zutat.einheit);
+      await datendb.addZutatZuRezept(
+          rezeptID: rezeptID, zutatID: zutatID, anzahl: zutat.anzahl);
+      await datendb.fetchRezepte();
+      // await datendb.fetchRezeptZutaten();
     }
   }
 
-  Image? getImage(){
-    if (_imageFile != null) {
-      return Image.file(_imageFile!);
-    }else if (_imageFile == null && widget.rezept!=null ){
-      Rezept rezept1 = widget.rezept!;
-      return rezept1.image;
-    }
-    return null;
+  void clearTheForms(){
+    _rezeptNameController.clear();
+    _mengeController.clear();
+    _einheitController.clear();
+    _zubereitungController.clear();
+    _notizenController.clear();
+    _zutatNameController.clear();
+    _zutaten.clear();
+    _imageFile = null;
   }
 
   @override
@@ -229,7 +272,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                           border: OutlineInputBorder(),
                         ),
                         onSaved: (value) {
-                          name = value!;
+                          _name = value!;
                         },
                         validator: (value) {
                           if (value!.isEmpty) {
@@ -246,7 +289,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         child: const Text('Upload Image'),
                       ),
                     ),
-                    if(getImage()!=null) getImage()!,
+                    if (getImage() != null) getImage()!,
                     Container(
                       width: 450.0,
                       padding: const EdgeInsets.all(10.0),
@@ -304,7 +347,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                               OutlineInputBorder(), // Add a border to the input field
                         ),
                         onSaved: (value) {
-                          name = value!;
+                          _name = value!;
                         },
                         validator: (value) {
                           if (value!.isEmpty) {
@@ -331,8 +374,8 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         onSaved: (value) {
                           double? parsedValue = double.tryParse(value!);
                           if (parsedValue != null) {
-                            menge = parsedValue;
-                            print('Saved value: $menge'); // Add this line
+                            _menge = parsedValue;
+                            print('Saved value: $_menge'); // Add this line
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -443,9 +486,11 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          saveRezept(datendb);
-          if (_rezeptFormKey.currentState!.validate()) {
-            Navigator.of(context).pop();
+          saveRezept(datendb: datendb, context: context);
+          if (saved) {
+            // if(widget.rezept!=null){
+            //   Navigator.of(context).pop();
+            // }
           }
         } /*saveRezept*/,
         backgroundColor: Colors.white,

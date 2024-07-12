@@ -94,7 +94,7 @@ class Rezept {
   }
 
   Row getBewertungSterne(
-      {double iconSize = 12,
+      {double iconSize = 16,
       double fontSize = 16,
       Color textColor = Colors.grey,
       String text1 = 'Bewertung: ',
