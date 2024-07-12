@@ -9,11 +9,11 @@ class ZutatenTable {
     // print('ZutatenTable().addZutat(name: name)');
     final database = await DatabaseService().database;
     int zutatId = await getZutatId(name: name, einheit: einheit);
-    if(zutatId==-1){
-      await database
-          .insert("Zutaten", {"id": id!=-1?id:'', "name": name, "einheit": einheit});
+    if (zutatId == -1) {
+      await database.insert("Zutaten",
+          {"id": id != -1 ? id : '', "name": name, "einheit": einheit});
       return -1;
-    }else{
+    } else {
       return zutatId;
     }
   }
@@ -58,6 +58,14 @@ class ZutatenTable {
     if (lzutaten.isEmpty) {
       return [];
     } else {
+      print('----------------------------------------------------------------');
+      print('Zutaten');
+      print("id | name | einheit");
+      for (var zutat in lzutaten) {
+        print(
+            '${zutat['id'].toString()} | ${zutat['name'].toString()} | ${zutat['einheit'].toString()}');
+      }
+      print('----------------------------------------------------------------');
       return lzutaten.map((zutat) => Zutat.fromSqfliteDatabase(zutat)).toList();
     }
   }

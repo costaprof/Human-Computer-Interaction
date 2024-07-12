@@ -21,6 +21,13 @@ class RezeptKarte extends StatelessWidget {
     required this.scrollController,
   });
 
+  void _printZutaten(List<RezeptZutat> zutaten) {
+    zutaten.forEach((zutat) {
+      print(
+          'Name: ${zutat.name}, Menge: ${zutat.anzahl}, Einheit: ${zutat.einheit}');
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     Image image1 = Image.asset('assets/no-image-available.jpg');
@@ -101,16 +108,16 @@ class RezeptKarte extends StatelessWidget {
                       ],
                       rows: zutaten
                           .map((zutat) => DataRow(
-                                cells: <DataCell>[
-                                  DataCell(Text(zutat.name)),
-                                  DataCell(Center(
-                                      child: Text(
-                                          zutat.anzahl.toStringAsFixed(2)))),
-                                  DataCell(
-                                    Text(zutat.einheit),
-                                  ),
-                                ],
-                              ))
+                        cells: <DataCell>[
+                          DataCell(Text(zutat.name)),
+                          DataCell(Center(
+                              child: Text(
+                                  zutat.anzahl.toStringAsFixed(2)))),
+                          DataCell(
+                            Text(zutat.einheit),
+                          ),
+                        ],
+                      ))
                           .toList(),
                     ),
                   ),
@@ -164,12 +171,5 @@ class RezeptKarte extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  void _printZutaten(List<RezeptZutat> zutaten) {
-    zutaten.forEach((zutat) {
-      print(
-          'Name: ${zutat.name}, Menge: ${zutat.anzahl}, Einheit: ${zutat.einheit}');
-    });
   }
 }

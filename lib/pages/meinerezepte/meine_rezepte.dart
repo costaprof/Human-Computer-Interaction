@@ -67,6 +67,15 @@ class _MeineRezepteState extends State<MeineRezepte> {
     );
   }
 
+  void deleteRezept(int index, DatenDb datendb, BuildContext context) {
+    int recipeId = _foundRezepte.elementAt(index).id;
+    datendb.deleteRezept(id: recipeId);
+    datendb.deleteRezeptZutaten(rezeptID: recipeId);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Recipe deleted successfully')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
@@ -104,14 +113,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
                       trailing: IconButton(
                         icon: const Icon(Icons.delete),
                         onPressed: () {
-                          var recipeId = _foundRezepte.elementAt(index).id;
-                          datendb.rezepteTable.deleteRezept(id: recipeId);
-                          setState(() {
-                            _foundRezepte.removeAt(index);
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Recipe deleted successfully')),
-                          );
+                          deleteRezept(index, datendb, context);
                         },
                       ),
                       onTap: () {
@@ -128,7 +130,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const AddRezeptScreen()),
+            MaterialPageRoute(builder: (context) => AddRezeptScreen()),
           );
         },
         backgroundColor: Colors.blue[600],
