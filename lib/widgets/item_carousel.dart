@@ -4,7 +4,7 @@ import '../models/rezept.dart';
 class ItemCarousel extends StatelessWidget {
   final String title;
   final List<Rezept> items;
-  final void Function(String) onItemClicked;
+  final void Function(int) onItemClicked;
 
   const ItemCarousel({
     super.key,
@@ -33,7 +33,7 @@ class ItemCarousel extends StatelessWidget {
             itemBuilder: (context, index) {
               final item = items[index];
               return GestureDetector(
-                onTap: () => onItemClicked(item.name),
+                onTap: () => onItemClicked(item.id),
                 child: Container(
                   width: 200,
                   margin: const EdgeInsets.all(8.0),

@@ -303,10 +303,6 @@ class DatenDb extends ChangeNotifier {
   Future fetchRezepte() async {
     // print('DatenDb().fetchFullRezepte()');
     rezepte = await rezepteTable.fetchRezepte();
-    for (var rezept in rezepte) {
-      rezept.zutaten =
-      await rezeptZutatenTable.fetchZutatenByID(rezeptID: rezept.id);
-    }
     notifyListeners();
   }
 

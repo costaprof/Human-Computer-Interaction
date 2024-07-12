@@ -261,22 +261,28 @@ class RezepteTable {
 
   Future<List<Rezept>> fetchRezepte() async {
     // print('RezepteTable().fetchRezepte()');
-    List<Map<String, Object?>> lrezepte = await fetchRawRezepte();
-    if (lrezepte.isEmpty) {
+    List<Map<String, Object?>> lRawRezepte = await fetchRawRezepte();
+    if (lRawRezepte.isEmpty) {
       return [];
     } else {
       print('----------------------------------------------------------------');
       print('Rezepte');
       print("id | name | bewertung ");
-      for (var rezept in lrezepte) {
+      for (var rezept in lRawRezepte) {
         print(
             '${rezept['id'].toString()} | ${rezept['name']
                 .toString()} | ${rezept['bewertung'].toString()}');
       }
       print('----------------------------------------------------------------');
-      return lrezepte
+
+      List<Rezept> lRezepte = lRawRezepte
           .map((rezept) => Rezept.fromSqfliteDatabase(rezept))
           .toList();
+      for (var rezept in lRezepte) {
+        rezept.zutaten =
+        await rezeptZutatenTable.fetchZutatenByID(rezeptID: rezept.id);
+      }
+      return lRezepte;
     }
   }
 
@@ -297,7 +303,10 @@ class RezepteTable {
     if(rawRezept.isEmpty){
       return null;
     }else{
-      return Rezept.fromSqfliteDatabase(rawRezept.first);
+      Rezept lRezept = Rezept.fromSqfliteDatabase(rawRezept.first);
+      lRezept.zutaten =
+      await rezeptZutatenTable.fetchZutatenByID(rezeptID: lRezept.id);
+      return lRezept;
     }
   }
 

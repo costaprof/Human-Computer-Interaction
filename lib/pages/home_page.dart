@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/utils.dart';
@@ -70,7 +71,10 @@ class _HomePageState extends State<HomePage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text('Daten werden (herunter)geladen\nDies kann beim erstmaligen Öffnen der App etwa 80 Sekunden in Anspruch nehmen.\n'),
+              Center(child: Text('Daten werden geladen.')),
+              Center(child: Text('Dies kann beim erstmaligen Öffnen der App')),
+              Center(child: Text('etwa 80 Sekunden in Anspruch nehmen.')),
+              Center(child: Text('')),
               CircularProgressIndicator(),
             ],
           ));
@@ -78,6 +82,7 @@ class _HomePageState extends State<HomePage> {
           if(!fetched){
             datendb.fetchRezepte();
             datendb.fetchZutaten();
+            datendb.fetchRezeptZutaten();
             fetched = true;
           }
 
@@ -102,13 +107,13 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildItemCarousel(
-      String title, BuildContext context, List<Rezept> recipes) {
+      String title, BuildContext context, List<Rezept> rezepte) {
     return ItemCarousel(
       title: title,
-      items: recipes,
-      onItemClicked: (itemName) {
-        final recipe = recipes.firstWhere((recipe) => recipe.name == itemName);
-        handleRecipeClicked(context, recipe);
+      items: rezepte,
+      onItemClicked: (itemID) {
+        final openRezept = rezepte.firstWhere((rezept) => rezept.id == itemID);
+        handleRecipeClicked(context, openRezept);
       },
     );
   }
