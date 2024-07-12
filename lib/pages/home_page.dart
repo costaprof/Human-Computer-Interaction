@@ -88,7 +88,7 @@ class _HomePageState extends State<HomePage> {
       items: recipes,
       onItemClicked: (itemName) {
         final recipe = recipes.firstWhere((recipe) => recipe.name == itemName);
-        handleItemClicked(context, recipe, _mealApiService);
+        handleRecipeClicked(context, recipe);
       },
     );
   }

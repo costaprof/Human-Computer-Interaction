@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:was_essen/utils.dart';
 import 'models/rezept.dart';
 import 'DatenDb/datendb.dart';
 import 'package:was_essen/global_decoration.dart';
@@ -12,7 +14,7 @@ var isSearchClicked = ValueNotifier(true);
 
 class SearchReciepe extends StatefulWidget {
   final List<Rezept> reciepeList;
-  
+
   const SearchReciepe({super.key, required this.reciepeList});
 
   @override
@@ -50,7 +52,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
   @override
   Widget build(BuildContext context) {
-        var datendb = context.watch<DatenDb>();
+    var datendb = context.watch<DatenDb>();
 
     return Column(
       children: [
@@ -102,11 +104,22 @@ class _SearchReciepeState extends State<SearchReciepe> {
                   for (int i = 0; i < historySearchList.length; i++)
                     Column(
                       children: [
-                        historySearchContainer(
+                        
+                        GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            searchRecipeController.text =
+                                historySearchList.elementAt(i).searchValue!;
+                            filterRecieps(searchRecipeController.text);
+                            isSearchClicked.value = false;
+                          });
+                        },
+                        child: historySearchContainer(
                             historySearchList.elementAt(i).searchValue!),
-                        const SizedBox(
-                          height: 10,
-                        )
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      )
                       ],
                     )
                 ],
@@ -120,15 +133,17 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
   //value of History Search
 
+
   Widget historySearchContainer(String searchValue) {
     return Container(
-      decoration: getBoxDeco(8, Colors.grey),
+      decoration: getBoxDeco(8, Colors.white),
       padding: const EdgeInsets.all(8),
       child: Center(
         child: Text(searchValue),
       ),
     );
   }
+
 
   //delete SearchHistory Btn for specific Search Value
   Widget deleteSearchValueBtn(String searchValue) {
@@ -173,14 +188,14 @@ class _SearchReciepeState extends State<SearchReciepe> {
         builder: (context, value, _) {
           if (currentListLength.value == 0) {
             return const Center(
-              child: Text("Leere Liste"),
+              //child: Text("Leere Liste"),
             );
           }
           return SingleChildScrollView(
             child: Column(
               children: [
                 for (int i = 0; i < currentListReciep.length; i++)
-                  reciepContainerWidget(currentListReciep.elementAt(i)) 
+                  reciepContainerWidget(currentListReciep.elementAt(i))
               ],
             ),
           );
@@ -191,29 +206,38 @@ class _SearchReciepeState extends State<SearchReciepe> {
   Widget reciepContainerWidget(Rezept r) {
     return Column(
       children: [
-        Container(
-          decoration: getBoxDeco(8, const Color.fromARGB(95, 216, 216, 216)),
-          //height: 100,
-          padding: const EdgeInsets.all(2),
-          width: MediaQuery.of(context).size.width / 1.1,
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  imageReciepe(r),
-                  const SizedBox(
-                    width: 10,
-                  ),
-                  Text(r.name)
-                ],
-              )
-            ],
+        InkWell(
+          onTap: () async {
+            await handleRecipeClicked(context, r);
+          },
+          child: Container(
+            decoration: getBoxDeco(8, const Color.fromARGB(95, 216, 216, 216)),
+            padding: const EdgeInsets.all(2),
+            width: MediaQuery.of(context).size.width / 1.1,
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    imageReciepe(r),
+                    const SizedBox(
+                      width: 10,
+                    ),
+                    Flexible(
+                      child: Text(
+                        r.name,
+                        softWrap: true,
+                      ),
+                    ),
+                  ],
+                )
+              ],
+            ),
           ),
         ),
-        //Make Extra Sppace for the Next Recipe
+        // Make Extra Sppace for the Next Recipe
         const SizedBox(
           height: 10,
-        )
+        ),
       ],
     );
   }
@@ -276,20 +300,20 @@ class _SearchReciepeState extends State<SearchReciepe> {
   //Function that addes new Search History After the Edit Complete Event Triggered
   //When you press Enter
   void onEditSearchCompleted(String value) {
-    if(value!=""){
+    if (value != "") {
       if (searchExists(value)) {
-      int foundAtIndex = historySearchList
-          .indexWhere((element) => element.searchValue!.toLowerCase() == value.toLowerCase());
-      setState(() {
-        historySearchList.elementAt(foundAtIndex).searchedAt = DateTime.now();
-      });
-    } else {
-      setState(() {
-        historySearchList
-            .add(SearchHistory(searchValue: value, searchedAt: DateTime.now()));
-      });
-    }
-    sortSearchHistoryByDate(historySearchList);
+        int foundAtIndex = historySearchList.indexWhere((element) =>
+            element.searchValue!.toLowerCase() == value.toLowerCase());
+        setState(() {
+          historySearchList.elementAt(foundAtIndex).searchedAt = DateTime.now();
+        });
+      } else {
+        setState(() {
+          historySearchList.add(
+              SearchHistory(searchValue: value, searchedAt: DateTime.now()));
+        });
+      }
+      sortSearchHistoryByDate(historySearchList);
     }
   }
 
@@ -299,4 +323,3 @@ class _SearchReciepeState extends State<SearchReciepe> {
         -1;
   }
 }
-

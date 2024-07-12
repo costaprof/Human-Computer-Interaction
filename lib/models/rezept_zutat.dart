@@ -5,7 +5,7 @@ class RezeptZutat {
   // final int rezeptID;
   final int zutatID;
   final String name;
-  final double anzahl;
+  double anzahl;
   final String einheit;
   RezeptZutat(
       {/*required this.rezeptID,*/
