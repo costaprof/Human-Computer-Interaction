@@ -26,7 +26,6 @@ Future<List<Rezept>> fetchRecipesByCategory(
           await rezepteTable.addRezeptFromMfdId(id: idMeal);
         }
       }
-      // sleep(const Duration(milliseconds: 10));
       for (int idMeal in idMeals) {
         Rezept? sqRezept =
             await rezepteTable.fetchRezeptByID(id: idMeal);

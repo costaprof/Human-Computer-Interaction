@@ -21,8 +21,8 @@ class _HomePageState extends State<HomePage> {
   List<Rezept> _dessertRecipes = [];
   List<Rezept> _pastaRecipes = [];
   List<Rezept> _veganRecipes = [];
-
   bool _isLoading = true;
+  bool fetched = false;
 
   @override
   void initState() {
@@ -33,14 +33,17 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> fetchInitRecipes() async {
     try {
-      print('fetchInitRecipes Starttime: ${DateTime.now().toIso8601String()}');
+      DateTime starttime = DateTime.now();
       final dessertRecipes =
           await fetchRecipesByCategory(apiService: _mealApiService, category: 'Dessert');
       final pastaRecipes =
           await fetchRecipesByCategory(apiService: _mealApiService, category: 'Pasta');
       final veganRecipes =
           await fetchRecipesByCategory(apiService: _mealApiService, category: 'Vegan');
-      print('fetchInitRecipes Endtime: ${DateTime.now().toIso8601String()}');
+      print('fetchInitRecipes Starttime: ${starttime.toIso8601String()}');
+      DateTime endtime = DateTime.now();
+      print('fetchInitRecipes Endtime: ${endtime.toIso8601String()}');
+      print('Laufzeit: ${endtime.difference(starttime).inMilliseconds.toString()}ms');
 
       setState(() {
         _dessertRecipes = dessertRecipes;
@@ -58,19 +61,26 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // var datendb = context.watch<DatenDb>();
-    // datendb.fetchRezepte();
-    // datendb.fetchZutaten();
+    var datendb = context.watch<DatenDb>();
     return ValueListenableBuilder(
       valueListenable: isSearchReciepPressed,
       builder: (context, value, _) {
         if (_isLoading) {
-          return const Center(child: Row(
+          return const Center(child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text('Daten werden heruntergeladen'),
+              Text('Daten werden (herunter)geladen\nDies kann beim erstmaligen Öffnen der App etwa 80 Sekunden in Anspruch nehmen.\n'),
               CircularProgressIndicator(),
             ],
           ));
+        }else{
+          if(!fetched){
+            datendb.fetchRezepte();
+            datendb.fetchZutaten();
+            fetched = true;
+          }
+
         }
         return isSearchReciepPressed.value
             ? SearchReciepe(reciepeList: _dessertRecipes)
