@@ -1,13 +1,14 @@
-import 'dart:math';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/utils.dart';
+import 'package:provider/provider.dart';
+
 import '../widgets/item_carousel.dart';
-import '../models/types.dart';
-// import '../models/rezept.dart';
 import '../global_vars.dart';
 import '../search_reciep.dart';
 import '../services/my_food_db.dart';
+import '../DatenDb/datendb.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -21,8 +22,8 @@ class _HomePageState extends State<HomePage> {
   List<Rezept> _dessertRecipes = [];
   List<Rezept> _pastaRecipes = [];
   List<Rezept> _veganRecipes = [];
-
   bool _isLoading = true;
+  bool fetched = false;
 
   @override
   void initState() {
@@ -33,12 +34,17 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> fetchInitRecipes() async {
     try {
+      DateTime starttime = DateTime.now();
       final dessertRecipes =
-          await fetchRecipesByCategory(_mealApiService, 'Dessert');
+          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Dessert');
       final pastaRecipes =
-          await fetchRecipesByCategory(_mealApiService, 'Pasta');
+          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Pasta');
       final veganRecipes =
-          await fetchRecipesByCategory(_mealApiService, 'Vegan');
+          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Vegan');
+      print('fetchInitRecipes Starttime: ${starttime.toIso8601String()}');
+      DateTime endtime = DateTime.now();
+      print('fetchInitRecipes Endtime: ${endtime.toIso8601String()}');
+      print('Laufzeit: ${endtime.difference(starttime).inMilliseconds.toString()}ms');
 
       setState(() {
         _dessertRecipes = dessertRecipes;
@@ -56,11 +62,30 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    var datendb = context.watch<DatenDb>();
     return ValueListenableBuilder(
       valueListenable: isSearchReciepPressed,
       builder: (context, value, _) {
         if (_isLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Center(child: Text('Daten werden geladen.')),
+              Center(child: Text('Dies kann beim erstmaligen Öffnen der App')),
+              Center(child: Text('etwa 80 Sekunden in Anspruch nehmen.')),
+              Center(child: Text('')),
+              CircularProgressIndicator(),
+            ],
+          ));
+        }else{
+          if(!fetched){
+            datendb.fetchRezepte();
+            datendb.fetchZutaten();
+            datendb.fetchRezeptZutaten();
+            fetched = true;
+          }
+
         }
         return isSearchReciepPressed.value
             ? SearchReciepe(reciepeList: _dessertRecipes)
@@ -82,13 +107,13 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildItemCarousel(
-      String title, BuildContext context, List<Rezept> recipes) {
+      String title, BuildContext context, List<Rezept> rezepte) {
     return ItemCarousel(
       title: title,
-      items: recipes,
-      onItemClicked: (itemName) {
-        final recipe = recipes.firstWhere((recipe) => recipe.name == itemName);
-        handleRecipeClicked(context, recipe);
+      items: rezepte,
+      onItemClicked: (itemID) {
+        final openRezept = rezepte.firstWhere((rezept) => rezept.id == itemID);
+        handleRecipeClicked(context, openRezept);
       },
     );
   }

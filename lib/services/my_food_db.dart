@@ -14,12 +14,17 @@ class MealApiService {
   Future<Map<String, dynamic>?> _performRequest(
       Future<Response> Function() request) async {
     return _queue.add(() async {
-      final response = await request();
-      if (response.statusCode == 200) {
-        return response.data;
-      } else {
-        throw Exception('Failed to load data');
+      try{
+        final response = await request();
+        if (response.statusCode == 200) {
+          return response.data;
+        } else {
+          throw Exception('Failed to load data');
+        }
+      }catch(error){
+        print('Error fetching request: $error');
       }
+
     });
   }
 

@@ -43,4 +43,26 @@ class ListZutatenTable {
           .toList();
     }
   }
+
+  Future<void> updateListZutat(
+      {required String table,
+      required int zutatID,
+      int anzahl = -1,
+      int erledigt = -1}) async {
+    final database = await DatabaseService().database;
+    if (anzahl != -1) {
+      await database.update(table, {'anzahl': anzahl},
+          where: 'zutatID = ?', whereArgs: [zutatID]);
+    }
+    if (erledigt != -1) {
+      await database.update(table, {'erledigt': erledigt},
+          where: 'zutatID = ?', whereArgs: [zutatID]);
+    }
+  }
+
+  Future<void> deleteListZutat({required String table,
+    required int zutatID}) async{
+    final database = await DatabaseService().database;
+    await database.delete(table, where: 'zutatID = ?', whereArgs: [zutatID]);
+  }
 }

@@ -170,9 +170,9 @@ class InventarState extends State<InventarList> {
             ItemCarousel(
               title: 'Recipes with current ingredients',
               items: recipes,
-              onItemClicked: (String name) {
+              onItemClicked: (int id) {
                 // Handle item click, e.g., navigate to recipe details
-                print('Recipe clicked: $name');
+                print('Recipe clicked: $id');
               },
             ),
           ],
