@@ -29,7 +29,7 @@ class Rezept {
         bewertung: map['bewertung']?.toDouble() ?? -1.0,
         zubereitung: map['zubereitung'] ?? '',
         notizen: map['notizen'] ?? '',
-        image: Image.memory(Uint8List.fromList(map['image'])),
+        image: Image.memory(Uint8List.fromList(map['image']),gaplessPlayback: true,),
         zutaten: [],
       );
 

@@ -28,6 +28,7 @@ class DatenDb extends ChangeNotifier {
   List<ListZutat> einkaufsliste = [];
   List<ListZutat> inventar = [];
   List<RezeptZutat> rezeptZutaten = [];
+  List<Suchbegriff> stichwortsuchverlauf = [];
   Uint8List uNoImageAvailable = Uint8List(0);
 
   Rezept rezeptById = Rezept(
@@ -42,6 +43,9 @@ class DatenDb extends ChangeNotifier {
   RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
   StichwortsuchverlaufTable stichwortsuchverlaufTable = StichwortsuchverlaufTable();
   ZutatenTable zutatenTable = ZutatenTable();
+  MeineRezepteTable meineRezepteTable = MeineRezepteTable();
+  MealApiService mealApiService = MealApiService();
+
 
   initialData() async {
     // print('DatenDB().initialData');
@@ -216,13 +220,12 @@ class DatenDb extends ChangeNotifier {
   }
 
   Future<void> fetchRezeptByID({required int id}) async {
-    if(!await rezepteTable.checkIfRezeptIdNotExists(id: id)){
-      rezeptById = await rezepteTable.fetchRezeptByID(id: id);
+    Rezept? lRezept = await rezepteTable.fetchRezeptByID(id: id);
+    if(lRezept != null){
+      rezeptById = lRezept;
       // notifyListeners();
     }
   }
-
-    }
 
   Future<void> addSuchbegriff(
       {required int id, required String suchbegriff}) async {
@@ -238,6 +241,7 @@ class DatenDb extends ChangeNotifier {
   Future<void> fetchSuchverlauf() async {
     stichwortsuchverlauf = await stichwortsuchverlaufTable.fetchSuchverlauf();
     notifyListeners();
+  }
 
   /**
    * Aktualisiert lokale Variable List<Rezept> rezepte auf den stand der DB und

@@ -42,6 +42,7 @@ class ItemCarousel extends StatelessWidget {
                     image: DecorationImage(
                       image: item.image.image,
                       fit: BoxFit.cover,
+
                     ),
                   ),
                 ),

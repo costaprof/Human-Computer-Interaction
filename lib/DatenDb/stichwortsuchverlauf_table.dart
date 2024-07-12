@@ -63,10 +63,10 @@ class StichwortsuchverlaufTable {
     }
   }
 
-  Future<Suchbegriff> fetchSuchverlaufByID({required int id}) async {
+  Future<Suchbegriff?> fetchSuchverlaufByID({required int id}) async {
     final rawSuchverlauf = await fetchRawSuchverlauf();
     if (rawSuchverlauf.isEmpty) {
-      return [];
+      return null;
     } else {
       return Suchbegriff.fromSqfliteDatabase(rawSuchverlauf.first);
     }

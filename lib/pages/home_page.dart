@@ -1,13 +1,13 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/utils.dart';
+import 'package:provider/provider.dart';
+
 import '../widgets/item_carousel.dart';
-import '../models/types.dart';
-// import '../models/rezept.dart';
 import '../global_vars.dart';
 import '../search_reciep.dart';
 import '../services/my_food_db.dart';
+import '../DatenDb/datendb.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -28,17 +28,16 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     isSearchReciepPressed.value = false;
-    fetchInitRecipes();
   }
 
-  Future<void> fetchInitRecipes() async {
+  Future<void> fetchInitRecipes(/*DatenDb datendb*/) async {
     try {
       final dessertRecipes =
-          await fetchRecipesByCategory(_mealApiService, 'Dessert');
+          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Dessert', /*datendb: datendb*/);
       final pastaRecipes =
-          await fetchRecipesByCategory(_mealApiService, 'Pasta');
+          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Pasta', /*datendb: datendb*/);
       final veganRecipes =
-          await fetchRecipesByCategory(_mealApiService, 'Vegan');
+          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Vegan', /*datendb: datendb*/);
 
       setState(() {
         _dessertRecipes = dessertRecipes;
@@ -56,6 +55,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    //var datendb = context.watch<DatenDb>();
+    fetchInitRecipes(/*datendb*/);
     return ValueListenableBuilder(
       valueListenable: isSearchReciepPressed,
       builder: (context, value, _) {

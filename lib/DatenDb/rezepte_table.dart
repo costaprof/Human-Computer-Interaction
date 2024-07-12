@@ -276,10 +276,14 @@ class RezepteTable {
         whereArgs: [id]);
   }
 
-  Future<Rezept> fetchRezeptByID({required int id}) async {
+  Future<Rezept?> fetchRezeptByID({required int id}) async {
     // print('RezepteTable().fetchRezeptByID(id: id)');
     final rawRezept = await fetchRawRezeptByID(id: id);
-    return Rezept.fromSqfliteDatabase(rawRezept.first);
+    if(rawRezept.isEmpty){
+      return null;
+    }else{
+      return Rezept.fromSqfliteDatabase(rawRezept.first);
+    }
   }
 
   Future<int> getIdCounter() async {
