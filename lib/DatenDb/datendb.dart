@@ -26,11 +26,6 @@ class DatenDb extends ChangeNotifier {
   List<RezeptZutat> rezeptZutaten = [];
   Uint8List uNoImageAvailable = Uint8List(0);
 
-  // List<Rezept> get rezepte2 => rezepte1;
-  // set setEmployeeList(List<Rezept> rezepte2){
-  //
-  // }
-
   Rezept rezeptById = Rezept(
       id: -1,
       name: "name",

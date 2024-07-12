@@ -40,6 +40,21 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
   final TextEditingController _zubereitungController = TextEditingController();
   final TextEditingController _notizenController = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.rezept != null) {
+      final rezept = widget.rezept!;
+      name = rezept.name;
+      _zubereitung = rezept.zubereitung;
+      _notizen = rezept.notizen;
+      _zutaten.addAll(rezept.zutaten);
+      _rezeptNameController.text = rezept.name;
+      _zubereitungController.text = rezept.zubereitung;
+      _notizenController.text = rezept.notizen;
+    }
+  }
+
   Future pickImage() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.image,
@@ -137,6 +152,16 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
     }
   }
 
+  Image? getImage(){
+    if (_imageFile != null) {
+      return Image.file(_imageFile!);
+    }else if (_imageFile == null && widget.rezept!=null ){
+      Rezept rezept1 = widget.rezept!;
+      return rezept1.image;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
@@ -221,7 +246,7 @@ class _AddRezeptScreenState extends State<AddRezeptScreen> {
                         child: const Text('Upload Image'),
                       ),
                     ),
-                    if (_imageFile != null) Image.file(_imageFile!),
+                    if(getImage()!=null) getImage()!,
                     Container(
                       width: 450.0,
                       padding: const EdgeInsets.all(10.0),
