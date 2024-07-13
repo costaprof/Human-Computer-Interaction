@@ -9,7 +9,7 @@ class MeineRezepteTable {
     // print('MeineRezepteTable().addToMeineRezepte(rezeptID: rezeptID)');
     final database = await DatabaseService().database;
     if (!await rezepteTable.checkIfRezeptIdNotExists(id: rezeptID)) {
-      if(fetchMeinRezeptByID(rezeptID: rezeptID)==null){
+      if(await fetchMeinRezeptByID(rezeptID: rezeptID)==null){
         await database.insert("MeineRezepte", {"rezeptID": rezeptID});
       }
     }

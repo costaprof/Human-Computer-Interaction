@@ -55,7 +55,7 @@ class KochverlaufTable{
       return [];
     } else {
       print('----------------------------------------------------------------');
-      print('RezeptZutaten');
+      print('Kochverlauf');
       print("rezeptID | datetime | name | bewertung");
       for (var zutat in lRawDateRezepte) {
         print(
