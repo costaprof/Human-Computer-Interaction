@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:was_essen/models/rezept.dart';
@@ -5,7 +7,7 @@ import 'package:was_essen/utils.dart';
 import 'package:provider/provider.dart';
 
 import '../widgets/item_carousel.dart';
-import '../global_vars.dart';
+import '../my_homepage.dart';
 import '../search_reciep.dart';
 import '../services/my_food_db.dart';
 import '../DatenDb/datendb.dart';
@@ -24,11 +26,12 @@ class _HomePageState extends State<HomePage> {
   List<Rezept> _veganRecipes = [];
   bool _isLoading = true;
   bool fetched = false;
+  bool updated = false;
 
   @override
   void initState() {
     super.initState();
-    isSearchReciepPressed.value = false;
+    isSearchRezeptPressed.value = false;
     fetchInitRecipes();
   }
 
@@ -62,9 +65,13 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    if(updated){
+      fetchInitRecipes();
+      updated = false;
+    }
     var datendb = context.watch<DatenDb>();
     return ValueListenableBuilder(
-      valueListenable: isSearchReciepPressed,
+      valueListenable: isSearchRezeptPressed,
       builder: (context, value, _) {
         if (_isLoading) {
           return const Center(child: Column(
@@ -85,9 +92,8 @@ class _HomePageState extends State<HomePage> {
             datendb.fetchRezeptZutaten();
             fetched = true;
           }
-
         }
-        return isSearchReciepPressed.value
+        return isSearchRezeptPressed.value
             ? SearchReciepe(reciepeList: _dessertRecipes)
             : _homePageRecieps(context);
       },
@@ -114,6 +120,7 @@ class _HomePageState extends State<HomePage> {
       onItemClicked: (itemID) {
         final openRezept = rezepte.firstWhere((rezept) => rezept.id == itemID);
         handleRecipeClicked(context, openRezept);
+        updated = true;
       },
     );
   }

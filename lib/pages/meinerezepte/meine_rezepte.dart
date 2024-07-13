@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:collection/collection.dart';
 
 import '../../DatenDb/datendb.dart';
 import '../../models/rezept.dart';
@@ -9,7 +8,9 @@ import '../../widgets/rezept_karte.dart';
 import './rezepte_add.dart';
 
 class MeineRezepte extends StatefulWidget {
-  const MeineRezepte({super.key});
+  final int rezeptListe;
+
+  const MeineRezepte({super.key, required this.rezeptListe});
 
   @override
   State<MeineRezepte> createState() => _MeineRezepteState();
@@ -19,7 +20,6 @@ class _MeineRezepteState extends State<MeineRezepte> {
   List<Rezept> _foundRezepte = [];
   List<Rezept> rezepte = [];
   String suchbegriff = "";
-  // List<Rezept> _alleRezepte = [];
 
   @override
   void initState() {
@@ -28,9 +28,14 @@ class _MeineRezepteState extends State<MeineRezepte> {
 
   void _runFilter(String enteredKeyword, DatenDb datendb) {
     List<Rezept> results = [];
-    //if(rezepte.length != datendb.rezepte.length){
-      if(!listEquals(rezepte, datendb.rezepte)){
-      rezepte = datendb.rezepte;
+    List<Rezept> dbRezept = [];
+    if(widget.rezeptListe==0){
+      dbRezept = datendb.rezepte;
+    }else if(widget.rezeptListe==1){
+      dbRezept = datendb.meineRezepte;
+    }
+      if(!listEquals(rezepte, dbRezept)){
+      rezepte = dbRezept;
     }
     if (enteredKeyword.isEmpty) {
       results = rezepte;
@@ -69,7 +74,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
 
   void deleteRezept(int index, DatenDb datendb, BuildContext context) {
     int recipeId = _foundRezepte.elementAt(index).id;
-    datendb.deleteRezept(id: recipeId);
+    datendb.deleteFromRezepte(id: recipeId);
     datendb.deleteRezeptZutaten(rezeptID: recipeId);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Recipe deleted successfully')),
@@ -130,7 +135,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => AddRezeptScreen()),
+            MaterialPageRoute(builder: (context) => const AddRezeptScreen()),
           );
         },
         backgroundColor: Colors.blue[600],

@@ -21,15 +21,17 @@ import 'database_service.dart';
 // typedef RezepteListChangeCallback = void Function(List<Rezept> rezepte);
 
 class DatenDb extends ChangeNotifier {
-  // RezepteListChangeCallback? onRezepteChange;
   List<Rezept> rezepte = [];
   List<Zutat> zutaten = [];
+  List<String> zutatNamen = [];
+  List<String> einheiten = [];
   List<Rezept> meineRezepte = [];
   List<ListZutat> einkaufsliste = [];
   List<ListZutat> inventar = [];
   List<RezeptZutat> rezeptZutaten = [];
   List<Suchbegriff> stichwortsuchverlauf = [];
   Uint8List uNoImageAvailable = Uint8List(0);
+
 
   Rezept rezeptById = Rezept(
       id: -1,
@@ -133,10 +135,9 @@ class DatenDb extends ChangeNotifier {
     );""");
 
     await database.execute("""CREATE TABLE IF NOT EXISTS Kochverlauf(
-    "id" INTEGER,
-    "datetime" INTEGER,
     "rezeptID" INTEGER,
-    PRIMARY KEY("id" AUTOINCREMENT),
+    "datetime" INTEGER,
+    PRIMARY KEY("rezeptID" AUTOINCREMENT),
     FOREIGN KEY (rezeptID) REFERENCES Rezepte(id)
     );""");
 
@@ -148,31 +149,6 @@ class DatenDb extends ChangeNotifier {
     FOREIGN KEY (rezeptID) REFERENCES Rezepte(id),
     FOREIGN KEY (zutatID) REFERENCES Zutaten(id)
     );""");
-  }
-
-  Future addToMeineRezepte(
-      {required int rezeptID, double bewertung = 0}) async {
-    // print('DatenDb().addToMeineRezepte(rezeptID: rezeptID)');
-    await meineRezepteTable.addToMeineRezepte(rezeptID: rezeptID);
-    await rezepteTable.updateRezept(id: rezeptID, bewertung: bewertung);
-  }
-
-  Future addRezept({required String name,
-    int id = -1,
-    String zubereitung = "",
-    String notizen = "",
-    image}) async {
-    // print('DatenDb().addRezept(name: name)');
-    if (image == null || image == Image.memory(Uint8List(0))) {
-      image = uNoImageAvailable;
-    }
-    await rezepteTable.addRezept(
-        name: name,
-        id: id != -1 ? id : -1,
-        zubereitung: zubereitung,
-        notizen: notizen,
-        image: image);
-    await fetchRezepte();
   }
 
   Future addRezeptFromMfdId({required int id}) async {
@@ -197,7 +173,7 @@ class DatenDb extends ChangeNotifier {
         final ByteData imageByteData = await NetworkAssetBundle(
             Uri.parse(imageUrl)).load(imageUrl);
         final Uint8List imageUint8List = imageByteData.buffer.asUint8List();
-        await addRezept(
+        await addToRezepte(
             id: idMeal,
             name: strMeal,
             zubereitung: strInstructions,
@@ -230,6 +206,34 @@ class DatenDb extends ChangeNotifier {
     }
   }
 
+  Future addToMeineRezepte(
+      {required int rezeptID, double bewertung = -1}) async {
+    // print('DatenDb().addToMeineRezepte(rezeptID: rezeptID)');
+    await meineRezepteTable.addToMeineRezepte(rezeptID: rezeptID);
+    if(bewertung!=-1){
+      await rezepteTable.updateRezept(id: rezeptID, bewertung: bewertung);
+    }
+    await fetchMeineRezepte();
+  }
+
+  Future addToRezepte({required String name,
+    int id = -1,
+    String zubereitung = "",
+    String notizen = "",
+    image}) async {
+    // print('DatenDb().addRezept(name: name)');
+    if (image == null || image == Image.memory(Uint8List(0))) {
+      image = uNoImageAvailable;
+    }
+    await rezepteTable.addRezept(
+        name: name,
+        id: id != -1 ? id : -1,
+        zubereitung: zubereitung,
+        notizen: notizen,
+        image: image);
+    await fetchRezepte();
+  }
+
   Future<void> addSuchbegriff(
       {required int id, required String suchbegriff}) async {
     int id = await stichwortsuchverlaufTable.getIdBySuchbegriff(
@@ -242,8 +246,7 @@ class DatenDb extends ChangeNotifier {
     }
     fetchSuchverlauf();
   }
-
-// debug method
+  
   Future<void> addZutatZuRezept({required int rezeptID,
     required int zutatID,
     required double anzahl}) async {
@@ -267,9 +270,14 @@ class DatenDb extends ChangeNotifier {
     }
   }
 
-  Future<void> deleteRezept({required int id}) async {
+  Future<void> deleteFromRezepte({required int id}) async {
     await rezepteTable.deleteRezept(id: id);
     await fetchRezepte();
+  }
+
+  Future<void> deleteFromMeineRezepte({required int rezeptID}) async {
+    await meineRezepteTable.deleteFromMeineRezepte(rezeptID: rezeptID);
+    await fetchMeineRezepte();
   }
 
   Future<void> deleteRezeptZutaten({required int rezeptID}) async {
@@ -282,18 +290,16 @@ class DatenDb extends ChangeNotifier {
     fetchZutaten();
   }
 
+  Future<void> fetchMeineRezepte() async {
+    meineRezepte = await meineRezepteTable.fetchMeineRezepte();
+  }
+
   Future<void> fetchRezeptByID({required int id}) async {
     Rezept? lRezept = await rezepteTable.fetchRezeptByID(id: id);
     if (lRezept != null) {
       rezeptById = lRezept;
-      // notifyListeners();
+      notifyListeners();
     }
-  }
-
-
-  Future<void> fetchSuchverlauf() async {
-    stichwortsuchverlauf = await stichwortsuchverlaufTable.fetchSuchverlauf();
-    notifyListeners();
   }
 
   /**
@@ -310,6 +316,11 @@ class DatenDb extends ChangeNotifier {
   Future fetchRezeptZutaten() async {
     // print('DatenDb().fetchRezeptZutaten()');
     rezeptZutaten = await rezeptZutatenTable.fetchRezeptZutaten();
+  }
+
+  Future<void> fetchSuchverlauf() async {
+    stichwortsuchverlauf = await stichwortsuchverlaufTable.fetchSuchverlauf();
+    notifyListeners();
   }
 
   Future<void> fetchZutaten() async {
