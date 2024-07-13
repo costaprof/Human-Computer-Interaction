@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:was_essen/global_vars.dart';
+import 'package:provider/provider.dart';
+
 import 'package:was_essen/pages/einkaufsliste/markt_suche.dart';
+import '../DatenDb/datendb.dart';
 
 class ZutatHinzufuegenBottomSheet extends StatefulWidget {
   final Function(String, double) onAddItem;
@@ -48,6 +50,7 @@ class ZutatHinzufuegenBottomSheetState
 
   @override
   Widget build(BuildContext context) {
+    var datendb = context.watch<DatenDb>();
     return SingleChildScrollView(
       child: Padding(
         padding: EdgeInsets.only(
@@ -124,7 +127,7 @@ class ZutatHinzufuegenBottomSheetState
                       labelText: 'Einheit',
                       border: OutlineInputBorder(),
                     ),
-                    items: units.map((String value) {
+                    items: datendb.einheiten.map((String value) {
                       return DropdownMenuItem<String>(
                         value: value,
                         child: Text(value),

@@ -15,50 +15,43 @@ class Einkaufsliste extends StatelessWidget {
 
 List<ListZutat> mockShoppingItems = [
   ListZutat(
-      zutatID: 0,
-      listID: 0,
+      id: 0,
       name: 'Milch',
       erledigt: false,
       menge: 2,
       einheit: 'liter'),
   ListZutat(
-      zutatID: 0,
-      listID: 0,
+      id: 0,
       name: 'Brot',
       erledigt: false,
       menge: 2,
       einheit: ''),
   ListZutat(
-      zutatID: 0,
-      listID: 0,
+      id: 0,
       name: 'Eier',
       erledigt: false,
       menge: 2,
       einheit: ''),
   ListZutat(
-      zutatID: 0,
-      listID: 0,
+      id: 0,
       name: 'Käse',
       erledigt: false,
       menge: 2,
       einheit: ''),
   ListZutat(
-      zutatID: 0,
-      listID: 0,
+      id: 0,
       name: 'Butter',
       erledigt: true,
       menge: 2,
       einheit: ''),
   ListZutat(
-      zutatID: 0,
-      listID: 0,
+      id: 0,
       name: 'Apfel',
       erledigt: false,
       menge: 2,
       einheit: 'liter'),
   ListZutat(
-      zutatID: 0,
-      listID: 0,
+      id: 0,
       name: 'Bananen',
       erledigt: false,
       menge: 2,
@@ -168,8 +161,7 @@ class _CheckboxListTileExampleState extends State<CheckboxListTileExample> {
             onAddItem: (title, value) {
               setState(() {
                 ListZutat newItem = ListZutat(
-                  listID: 0,
-                  zutatID: 0,
+                  id: 0,
                   name: title,
                   menge: value,
                   erledigt: false,

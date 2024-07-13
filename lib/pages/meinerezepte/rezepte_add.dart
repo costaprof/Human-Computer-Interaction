@@ -145,6 +145,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
           await datendb.deleteRezeptZutaten(rezeptID: rezeptID);
           await addZutaten(datendb: datendb, rezeptID: rezeptID);
         }
+        await datendb.fetchRezeptByID(id: rezept.id);
       } else {
         //rezept hinzufügen
         int rezeptID = await datendb.rezepteTable.getIdCounter();
@@ -158,14 +159,14 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
   Future<void> addRezept({required DatenDb datendb, required int rezeptID}) async {
     if (_imageFile != null) {
       Uint8List data = _imageFile!.readAsBytesSync();
-      await datendb.addRezept(
+      await datendb.addToRezepte(
           id: rezeptID,
           name: _name,
           zubereitung: _zubereitung,
           notizen: _notizen,
           image: data);
     } else {
-      await datendb.addRezept(
+      await datendb.addToRezepte(
           id: rezeptID,
           name: _name,
           zubereitung: _zubereitung,
@@ -481,7 +482,8 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
           if (saved) {
             Navigator.of(context).pop();
             if(widget.rezept!=null){
-              Navigator.of(context).pop();
+              sleep(Duration(seconds: 1));
+              // Navigator.of(context).pop();
             }
           }
         } /*saveRezept*/,
