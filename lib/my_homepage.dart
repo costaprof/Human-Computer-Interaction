@@ -6,7 +6,7 @@ import './pages/einkaufsliste/einkaufsliste.dart';
 import 'pages/home_page.dart';
 import './pages/inventar.dart';
 import './pages/kochverlauf.dart';
-import './pages/meinerezepte/meine_rezepte.dart';
+import 'pages/meine_rezepte.dart';
 import './widgets/bottom_nav_bar.dart';
 import './DatenDb/datendb.dart';
 import 'search_reciep.dart';
@@ -54,7 +54,7 @@ class _MyHomePageState extends State<MyHomePage> {
         title = const Text('Kochverlauf');
         break;
       case 4:
-        body = const Center(child: MeineRezepte(rezeptListe: 1));
+        body = const Center(child: MeineRezepte());
         title = const Text('Meine Rezepte');
         break;
       default:

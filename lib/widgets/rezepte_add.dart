@@ -8,8 +8,8 @@ import 'package:provider/provider.dart';
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/models/rezept_zutat.dart';
 
-import '../../DatenDb/datendb.dart';
-import '../../models/rezept.dart';
+import '../DatenDb/datendb.dart';
+import '../models/rezept.dart';
 
 class AddRezeptScreen extends StatefulWidget {
   final Rezept? rezept;

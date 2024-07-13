@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:was_essen/models/zutat.dart';
 import './rezept_zutat.dart';
-import '../DatenDb/rezept_zutaten_table.dart';
 
 class Rezept {
   final int id;

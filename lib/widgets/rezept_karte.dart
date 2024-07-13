@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:styled_widget/styled_widget.dart';
 import 'package:was_essen/DatenDb/rezepte_table.dart';
-import 'package:was_essen/pages/meinerezepte/rezepte_add.dart';
+import 'package:was_essen/widgets/rezepte_add.dart';
 
 import '../DatenDb/datendb.dart';
 import '../models/rezept.dart';
@@ -188,7 +188,9 @@ class RezeptKarteState extends State<RezeptKarte> {
                 RezeptKartenButton(
                   initialLabel: 'Kochverlauf',
                   confirmationLabel: 'Mahlzeit eingetragen',
-                  onPressed: () => print('Kochverlauf pressed'),
+                  onPressed: () {
+                    datendb.addToKochverlauf(rezeptID: rezept.id, datetime: DateTime.now());
+                  },
                 ),
               ],
             )

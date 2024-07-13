@@ -2,15 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../DatenDb/datendb.dart';
-import '../../models/rezept.dart';
-import '../../widgets/rezept_karte.dart';
-import './rezepte_add.dart';
+import '../DatenDb/datendb.dart';
+import '../models/rezept.dart';
+import '../widgets/rezept_karte.dart';
+import '../widgets/rezepte_add.dart';
 
 class MeineRezepte extends StatefulWidget {
-  final int rezeptListe;
 
-  const MeineRezepte({super.key, required this.rezeptListe});
+  const MeineRezepte({super.key});
 
   @override
   State<MeineRezepte> createState() => _MeineRezepteState();
@@ -28,13 +27,8 @@ class _MeineRezepteState extends State<MeineRezepte> {
 
   void _runFilter(String enteredKeyword, DatenDb datendb) {
     List<Rezept> results = [];
-    List<Rezept> dbRezept = [];
-    if(widget.rezeptListe==0){
-      dbRezept = datendb.rezepte;
-    }else if(widget.rezeptListe==1){
-      dbRezept = datendb.meineRezepte;
-    }
-      if(!listEquals(rezepte, dbRezept)){
+    List<Rezept> dbRezept = datendb.meineRezepte;
+    if (!listEquals(rezepte, dbRezept)) {
       rezepte = dbRezept;
     }
     if (enteredKeyword.isEmpty) {
@@ -42,9 +36,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
     } else {
       results = rezepte
           .where((rezept) =>
-              rezept.name
-                  .toLowerCase()
-                  .contains(enteredKeyword.toLowerCase()))
+              rezept.name.toLowerCase().contains(enteredKeyword.toLowerCase()))
           .toList();
     }
     setState(() {
@@ -95,7 +87,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
                 onChanged: (value) {
                   suchbegriff = value;
                   _runFilter(value, datendb);
-                  },
+                },
                 decoration: const InputDecoration(
                     labelText: 'Search', suffixIcon: Icon(Icons.search)),
               ),
@@ -107,14 +99,21 @@ class _MeineRezepteState extends State<MeineRezepte> {
                     color: Colors.blue[600],
                     elevation: 4,
                     margin: const EdgeInsets.symmetric(vertical: 10),
-                    child:
-                    ListTile(
+                    child: ListTile(
                       leading: _foundRezepte.elementAt(index).image,
                       title: Text(
                         _foundRezepte.elementAt(index).name,
-                        style: const TextStyle(fontSize: 24, color: Colors.white),
+                        style:
+                            const TextStyle(fontSize: 24, color: Colors.white),
                       ),
-                      subtitle: _foundRezepte.elementAt(index).getBewertungSterne(textColor: Colors.white, text1: "", text2: "", iconColor: Colors.yellow, iconSize: 20),
+                      subtitle: _foundRezepte
+                          .elementAt(index)
+                          .getBewertungSterne(
+                              textColor: Colors.white,
+                              text1: "",
+                              text2: "",
+                              iconColor: Colors.yellow,
+                              iconSize: 20),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete),
                         onPressed: () {
@@ -125,10 +124,9 @@ class _MeineRezepteState extends State<MeineRezepte> {
                         _onItemClicked(context, _foundRezepte.elementAt(index));
                       },
                     ),
-
-                    ),
                   ),
                 ),
+              ),
             ],
           )),
       floatingActionButton: FloatingActionButton(

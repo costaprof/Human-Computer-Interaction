@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:was_essen/DatenDb/kochverlauf_table.dart';
 import 'package:was_essen/DatenDb/meine_rezepte_table.dart';
 
+import '../models/date_rezept.dart';
 import '../models/list_zutat.dart';
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
@@ -30,6 +30,7 @@ class DatenDb extends ChangeNotifier {
   List<ListZutat> inventar = [];
   List<RezeptZutat> rezeptZutaten = [];
   List<Suchbegriff> stichwortsuchverlauf = [];
+  List<DateRezept> kochverlauf = [];
   Uint8List uNoImageAvailable = Uint8List(0);
 
 
@@ -48,6 +49,7 @@ class DatenDb extends ChangeNotifier {
   ZutatenTable zutatenTable = ZutatenTable();
   MeineRezepteTable meineRezepteTable = MeineRezepteTable();
   MealApiService mealApiService = MealApiService();
+  KochverlaufTable kochverlaufTable = KochverlaufTable();
 
   initialData() async {
     // print('DatenDB().initialData');
@@ -206,6 +208,13 @@ class DatenDb extends ChangeNotifier {
     }
   }
 
+  Future<void> addToKochverlauf({
+    required int rezeptID,
+    required DateTime datetime}) async {
+    await kochverlaufTable.addToKochverlauf(rezeptID: rezeptID, datetime: datetime);
+    await fetchKochverlauf();
+  }
+
   Future addToMeineRezepte(
       {required int rezeptID, double bewertung = -1}) async {
     // print('DatenDb().addToMeineRezepte(rezeptID: rezeptID)');
@@ -302,6 +311,11 @@ class DatenDb extends ChangeNotifier {
     }
   }
 
+  Future<void> fetchKochverlauf() async {
+    kochverlauf = await kochverlaufTable.fetchKochverlauf();
+    notifyListeners();
+  }
+  
   /**
    * Aktualisiert lokale Variable List<Rezept> rezepte auf den stand der DB und
    * befüllt die Zutatenliste der jeweiligen Rezept Objekte.
