@@ -25,11 +25,11 @@ class ItemTile extends StatelessWidget {
         title: Text(item.name),
         secondary: Column(
           children: [
-            item.menge != 0
+            item.anzahl != 0
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(item.menge.toString()).padding(horizontal: 2.0),
+                      Text(item.anzahl.toString()).padding(horizontal: 2.0),
                       Text(item.einheit).padding(horizontal: 2.0),
                       IconButton(
                         icon: const Icon(Icons.delete_outline),

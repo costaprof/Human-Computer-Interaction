@@ -26,8 +26,8 @@ class InventarList extends StatefulWidget {
 
 class InventarState extends State<InventarList> {
   List<ListZutat> inventoryItems = [
-    ListZutat(id: 0, name: 'Butter', erledigt: true, menge: 2, einheit: ''),
-    ListZutat(id: 0, name: 'Rice', erledigt: false, menge: 2, einheit: 'gramm'),
+    ListZutat(id: 0, name: 'Butter', erledigt: true, anzahl: 2, einheit: ''),
+    ListZutat(id: 0, name: 'Rice', erledigt: false, anzahl: 2, einheit: 'gramm'),
   ];
 
   List<Rezept> recipes = [];
@@ -98,7 +98,7 @@ class InventarState extends State<InventarList> {
           child: ZutatHinzufuegenBottomSheet(
               onAddItem: (String name, double menge) {
             _addItem(ListZutat(
-                id: 0, name: name, erledigt: false, menge: menge, einheit: ''));
+                id: 0, name: name, erledigt: false, anzahl: menge, einheit: ''));
           }),
         );
       },
