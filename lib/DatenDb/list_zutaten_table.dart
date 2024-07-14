@@ -14,6 +14,12 @@ class ListZutatenTable {
     final database = await DatabaseService().database;
   }
 
+  Future<void> deleteListZutat({required String table,
+    required int zutatID}) async{
+    final database = await DatabaseService().database;
+    await database.delete(table, where: 'zutatID = ?', whereArgs: [zutatID]);
+  }
+
   Future<List<Map<String, Object?>>> fetchRawListZutatByID(
       {required int zutatID, required String table}) async {
     // print('ListZutatenTable().fetchRawListZutatByID(zutatID: zutatID, table: table)');
@@ -32,7 +38,7 @@ class ListZutatenTable {
         """SELECT id,zutatID,name,einheit,anzahl,erledigt FROM ${table} JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID;""");
   }
 
-  Future<List<ListZutat>> fetchRezepte({required String table}) async {
+  Future<List<ListZutat>> fetchListZutaten({required String table}) async {
     // print('ListZutatenTable().fetchRezepte(table: table)');
     List<Map<String, Object?>> lrezepte = await fetchRawListZutaten(table: table);
     if (lrezepte.isEmpty) {
@@ -58,11 +64,5 @@ class ListZutatenTable {
       await database.update(table, {'erledigt': erledigt},
           where: 'zutatID = ?', whereArgs: [zutatID]);
     }
-  }
-
-  Future<void> deleteListZutat({required String table,
-    required int zutatID}) async{
-    final database = await DatabaseService().database;
-    await database.delete(table, where: 'zutatID = ?', whereArgs: [zutatID]);
   }
 }
