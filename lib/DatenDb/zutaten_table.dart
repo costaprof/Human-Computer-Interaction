@@ -2,18 +2,18 @@ import '../models/zutat.dart';
 import './database_service.dart';
 
 class ZutatenTable {
-  static int idCounter = 1;
+  static int idCounter = 0;
 
   Future<int> addZutat(
       {required String name, int id = -1, String einheit = ""}) async {
     // print('ZutatenTable().addZutat(name: name)');
     final database = await DatabaseService().database;
     int zutatId = await getZutatId(name: name, einheit: einheit);
-    if(zutatId==-1){
-      await database
-          .insert("Zutaten", {"id": id!=-1?id:'', "name": name, "einheit": einheit});
+    if (zutatId == -1) {
+      await database.insert("Zutaten",
+          {"id": id != -1 ? id : '', "name": name, "einheit": einheit});
       return -1;
-    }else{
+    } else {
       return zutatId;
     }
   }
@@ -30,6 +30,11 @@ class ZutatenTable {
     } else {
       return true;
     }
+  }
+
+  Future<void> deleteZutat({required int id}) async {
+    final database = await DatabaseService().database;
+    await database.delete("Zutaten", where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<Map<String, Object?>>> fetchRawZutatByID(int id) async {
@@ -58,20 +63,34 @@ class ZutatenTable {
     if (lzutaten.isEmpty) {
       return [];
     } else {
+      print('----------------------------------------------------------------');
+      print('Zutaten');
+      print("id | name | einheit");
+      for (var zutat in lzutaten) {
+        print(
+            '${zutat['id'].toString()} | ${zutat['name'].toString()} | ${zutat['einheit'].toString()}');
+      }
+      print('----------------------------------------------------------------');
       return lzutaten.map((zutat) => Zutat.fromSqfliteDatabase(zutat)).toList();
     }
   }
 
   Future<int> getIdCounter() async {
     // print('ZutatenTable().getIdCounter()');
-    bool isIdAvailable = false;
-    while (!isIdAvailable) {
-      ZutatenTable.idCounter += 1;
-      if (await checkIfZutatIdNotExists(id: ZutatenTable.idCounter)) {
-        isIdAvailable = true;
-      }
-    }
-    return ZutatenTable.idCounter;
+    // bool isIdAvailable = false;
+    // while (!isIdAvailable) {
+    //   ZutatenTable.idCounter += 1;
+    //   if (await checkIfZutatIdNotExists(id: ZutatenTable.idCounter)) {
+    //     isIdAvailable = true;
+    //   }
+    // }
+    // return ZutatenTable.idCounter;
+    final database = await DatabaseService().database;
+    List<Map<String, Object?>> map = await database.query('sqlite_sequence',
+    columns: ["*"],
+    where: "name = 'Zutaten'");
+    int idCounter = int.parse(map.first['seq'].toString());
+    return idCounter+1;
   }
 
   Future<int> getZutatId(

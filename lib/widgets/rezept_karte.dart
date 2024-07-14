@@ -1,41 +1,74 @@
-import 'package:flutter/material.dart';
-import 'package:styled_widget/styled_widget.dart';
 import 'dart:typed_data';
-import 'package:provider/provider.dart';
-import 'package:was_essen/pages/meinerezepte/rezepte_add.dart';
-import './rezept_karte_button.dart';
 
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:styled_widget/styled_widget.dart';
+import 'package:was_essen/DatenDb/rezepte_table.dart';
+import 'package:was_essen/widgets/rezepte_add.dart';
+
+import '../DatenDb/datendb.dart';
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
-import '../DatenDb/datendb.dart';
+import './rezept_karte_button.dart';
 
 Uint8List placeholderImg = Uint8List(5);
 
-class RezeptKarte extends StatelessWidget {
-  final Rezept rezept;
-  final ScrollController scrollController;
+// class RezeptKarte extends StatelessWidget {
+class RezeptKarte extends StatefulWidget {
+  final Rezept? rezept;
+  final ScrollController? scrollController;
 
-  const RezeptKarte({
-    super.key,
-    required this.rezept,
-    required this.scrollController,
-  });
+  const RezeptKarte({super.key, this.rezept, this.scrollController});
+
+  @override
+  RezeptKarteState createState() => RezeptKarteState();
+}
+
+class RezeptKarteState extends State<RezeptKarte> {
+  Rezept rezept = Rezept(
+      id: -1,
+      name: "name",
+      bewertung: -1,
+      zubereitung: "zubereitung",
+      notizen: "notizen",
+      zutaten: [],
+      image: Image.memory(Uint8List(0)));
+  bool updated = false;
+  Image image1 = Image.asset('assets/no-image-available.jpg');
+  List<RezeptZutat> zutaten = [];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+  }
+
+  // fetchRezeptByID({required int id, required DatenDb datendb}) async{
+  //   await datendb.fetchRezeptByID(id: rezept.id);
+  // }
 
   @override
   Widget build(BuildContext context) {
-    Image image1 = Image.asset('assets/no-image-available.jpg');
-    if (image1 != rezept.image) {
-      image1 = rezept.image;
-    }
     var datendb = context.watch<DatenDb>();
-    List<RezeptZutat> zutaten = rezept.zutaten;
+    if(!updated){
+      setState(() {rezept = widget.rezept!;});
+    }else {
+      setState(() {
+        //fetchRezeptByID(id: rezept.id, datendb: datendb);
+        rezept = datendb.rezeptById;});
+    }
+    // if (image1 != rezept.image) {
+    //   image1 = rezept.image;
+    // }
+    zutaten = rezept.zutaten;
     return Card(
       margin: const EdgeInsets.all(16.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12.0),
       ),
       elevation: 8.0,
-      child: Padding(
+      child:
+      Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,11 +99,13 @@ class RezeptKarte extends StatelessWidget {
                 IconButton(
                     onPressed: () {
                       Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                AddRezeptScreen(rezept: rezept)),
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => AddRezeptScreen(rezept: rezept))
                       );
+                      setState(() {
+                        updated = true;
+                      });
                     },
                     icon: const Icon(Icons.edit_document)),
               ],
@@ -101,16 +136,16 @@ class RezeptKarte extends StatelessWidget {
                       ],
                       rows: zutaten
                           .map((zutat) => DataRow(
-                                cells: <DataCell>[
-                                  DataCell(Text(zutat.name)),
-                                  DataCell(Center(
-                                      child: Text(
-                                          zutat.anzahl.toStringAsFixed(2)))),
-                                  DataCell(
-                                    Text(zutat.einheit),
-                                  ),
-                                ],
-                              ))
+                        cells: <DataCell>[
+                          DataCell(Text(zutat.name)),
+                          DataCell(Center(
+                              child: Text(
+                                  zutat.anzahl.toStringAsFixed(2)))),
+                          DataCell(
+                            Text(zutat.einheit),
+                          ),
+                        ],
+                      ))
                           .toList(),
                     ),
                   ),
@@ -139,24 +174,23 @@ class RezeptKarte extends StatelessWidget {
                 RezeptKartenButton(
                   initialLabel: 'Einkaufsliste',
                   confirmationLabel: 'In Einkaufsliste',
-                  onPressed: () => _printZutaten(zutaten),
+                  onPressed: () {},
                 ),
                 const SizedBox(height: 4),
                 RezeptKartenButton(
                   initialLabel: 'Meine Rezepte',
                   confirmationLabel: 'Rezept gespeichert!',
                   onPressed: () => {
-                    datendb.addRezept(
-                        name: rezept.name,
-                        id: rezept.id,
-                        zubereitung: rezept.zubereitung)
+                    datendb.addToMeineRezepte(rezeptID: rezept.id)
                   },
                 ),
                 const SizedBox(height: 4),
                 RezeptKartenButton(
                   initialLabel: 'Kochverlauf',
                   confirmationLabel: 'Mahlzeit eingetragen',
-                  onPressed: () => print('Kochverlauf pressed'),
+                  onPressed: () {
+                    datendb.addToKochverlauf(rezeptID: rezept.id, datetime: DateTime.now());
+                  },
                 ),
               ],
             )
@@ -164,12 +198,5 @@ class RezeptKarte extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  void _printZutaten(List<RezeptZutat> zutaten) {
-    zutaten.forEach((zutat) {
-      print(
-          'Name: ${zutat.name}, Menge: ${zutat.anzahl}, Einheit: ${zutat.einheit}');
-    });
   }
 }

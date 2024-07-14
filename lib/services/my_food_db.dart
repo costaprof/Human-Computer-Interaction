@@ -14,11 +14,15 @@ class MealApiService {
   Future<Map<String, dynamic>?> _performRequest(
       Future<Response> Function() request) async {
     return _queue.add(() async {
-      final response = await request();
-      if (response.statusCode == 200) {
-        return response.data;
-      } else {
-        throw Exception('Failed to load data');
+      try {
+        final response = await request();
+        if (response.statusCode == 200) {
+          return response.data;
+        } else {
+          throw Exception('Failed to load data');
+        }
+      } catch (error) {
+        print('Error fetching request: $error');
       }
     });
   }
@@ -40,10 +44,23 @@ class MealApiService {
   // Filter by ingredients
   Future<Map<String, dynamic>?> filterByIngredients(
       List<String> ingredients) async {
-    return await _performRequest(() {
-      return _dio.get('$_baseUrl/filter.php',
-          queryParameters: {'i': ingredients.join(',')});
-    });
+    String formattedIngredients = ingredients.map((e) => e.trim()).join(',');
+
+    String fullUrl = '$_baseUrl/filter.php?i=$formattedIngredients';
+    try {
+      var response = await _dio.get(fullUrl);
+
+      if (response.statusCode == 200) {
+        print('Response data: ${response.data}');
+        return response.data;
+      } else {
+        print('Error: Received status code ${response.statusCode}');
+        return null;
+      }
+    } catch (e) {
+      print('Error making request: $e');
+      return null;
+    }
   }
 
   // Lookup full meal details by id
