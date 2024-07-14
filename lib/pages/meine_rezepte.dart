@@ -82,14 +82,13 @@ class _MeineRezepteState extends State<MeineRezepte> {
           padding: const EdgeInsets.all(10.0),
           child: Column(
             children: [
-              //const SizedBox(height: 20),
               TextField(
                 onChanged: (value) {
                   suchbegriff = value;
                   _runFilter(value, datendb);
                 },
-                // decoration: const InputDecoration(
-                //     labelText: 'Search', suffixIcon: Icon(Icons.search)),
+                decoration: const InputDecoration(
+                    labelText: 'Search', suffixIcon: Icon(Icons.search)),
               ),
               Expanded(
                 child: ListView.builder(
