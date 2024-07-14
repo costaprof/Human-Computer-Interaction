@@ -46,22 +46,22 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
       scanning = true;
     });
     try {
+      String scanResults;
       if (useMockData) {
-        // mock data to save api cost
-        String scanResults = '''
-[
-  {"listID": 1, "zutatID": 101, "name": "Apple", "einheit": "pcs", "menge": 2.0, "erledigt": false},
-  {"listID": 1, "zutatID": 102, "name": "Banana", "einheit": "pcs", "menge": 5.0, "erledigt": false},
-  {"listID": 1, "zutatID": 103, "name": "Carrot", "einheit": "kg", "menge": 1.0, "erledigt": false},
-  {"listID": 1, "zutatID": 104, "name": "Tomato", "einheit": "pcs", "menge": 3.0, "erledigt": false},
-  {"listID": 1, "zutatID": 105, "name": "Broccoli", "einheit": "kg", "menge": 0.5, "erledigt": false},
-  {"listID": 1, "zutatID": 106, "name": "Chicken Breast", "einheit": "kg", "menge": 2.0, "erledigt": false},
-  {"listID": 1, "zutatID": 107, "name": "Milk", "einheit": "liters", "menge": 1.5, "erledigt": false},
-  {"listID": 1, "zutatID": 108, "name": "Eggs", "einheit": "dozen", "menge": 1.0, "erledigt": false},
-  {"listID": 1, "zutatID": 109, "name": "Cheese", "einheit": "kg", "menge": 0.3, "erledigt": false},
-  {"listID": 1, "zutatID": 110, "name": "Bread", "einheit": "loaves", "menge": 2.0, "erledigt": false}
-]
-''';
+        scanResults = '''
+      [
+        {"listID": 1, "zutatID": 101, "name": "Apple", "einheit": "pcs", "menge": 2.0, "erledigt": false},
+        {"listID": 1, "zutatID": 102, "name": "Banana", "einheit": "pcs", "menge": 5.0, "erledigt": false},
+        {"listID": 1, "zutatID": 103, "name": "Carrot", "einheit": "kg", "menge": 1.0, "erledigt": false},
+        {"listID": 1, "zutatID": 104, "name": "Tomato", "einheit": "pcs", "menge": 3.0, "erledigt": false},
+        {"listID": 1, "zutatID": 105, "name": "Broccoli", "einheit": "kg", "menge": 0.5, "erledigt": false},
+        {"listID": 1, "zutatID": 106, "name": "Chicken Breast", "einheit": "kg", "menge": 2.0, "erledigt": false},
+        {"listID": 1, "zutatID": 107, "name": "Milk", "einheit": "liters", "menge": 1.5, "erledigt": false},
+        {"listID": 1, "zutatID": 108, "name": "Eggs", "einheit": "dozen", "menge": 1.0, "erledigt": false},
+        {"listID": 1, "zutatID": 109, "name": "Cheese", "einheit": "kg", "menge": 0.3, "erledigt": false},
+        {"listID": 1, "zutatID": 110, "name": "Bread", "einheit": "loaves", "menge": 2.0, "erledigt": false}
+      ]
+      ''';
       } else {
         Uint8List imageBytes;
         if (_selectedImage != null) {
@@ -74,9 +74,7 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
           'data:image/png;base64,${base64Encode(imageBytes)}',
         );
 
-        setState(() {
-          scanResults = response;
-        });
+        scanResults = response;
       }
 
       Navigator.push(
