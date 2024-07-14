@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart'; // Import the package
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/services/my_food_db.dart';
+import 'package:was_essen/utils.dart';
 import 'package:was_essen/widgets/item_carousel.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
@@ -126,7 +127,10 @@ class InventarState extends State<InventarList> {
               title: 'Recipes with current ingredients',
               items: recipes,
               onItemClicked: (int id) {
-                print('Recipe clicked: $id');
+                final openRezept =
+                    recipes.firstWhere((rezept) => rezept.id == id);
+
+                handleRecipeClicked(context, openRezept);
               },
             ),
           ],
