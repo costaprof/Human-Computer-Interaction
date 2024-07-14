@@ -14,48 +14,9 @@ class Einkaufsliste extends StatelessWidget {
 }
 
 List<ListZutat> mockShoppingItems = [
-  ListZutat(
-      id: 0,
-      name: 'Milch',
-      erledigt: false,
-      menge: 2,
-      einheit: 'liter'),
-  ListZutat(
-      id: 0,
-      name: 'Brot',
-      erledigt: false,
-      menge: 2,
-      einheit: ''),
-  ListZutat(
-      id: 0,
-      name: 'Eier',
-      erledigt: false,
-      menge: 2,
-      einheit: ''),
-  ListZutat(
-      id: 0,
-      name: 'Käse',
-      erledigt: false,
-      menge: 2,
-      einheit: ''),
-  ListZutat(
-      id: 0,
-      name: 'Butter',
-      erledigt: true,
-      menge: 2,
-      einheit: ''),
-  ListZutat(
-      id: 0,
-      name: 'Apfel',
-      erledigt: false,
-      menge: 2,
-      einheit: 'liter'),
-  ListZutat(
-      id: 0,
-      name: 'Bananen',
-      erledigt: false,
-      menge: 2,
-      einheit: ''),
+  ListZutat(id: 0, name: 'Milk', erledigt: false, menge: 2, einheit: 'liter'),
+  ListZutat(id: 0, name: 'Cheese', erledigt: false, menge: 2, einheit: ''),
+  ListZutat(id: 0, name: 'Bread', erledigt: false, menge: 2, einheit: ''),
 ];
 
 class CheckboxListTileExample extends StatefulWidget {

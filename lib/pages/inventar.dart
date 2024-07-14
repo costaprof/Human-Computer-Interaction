@@ -25,42 +25,10 @@ class InventarList extends StatefulWidget {
 
 class InventarState extends State<InventarList> {
   List<ListZutat> inventoryItems = [
+    ListZutat(id: 0, name: 'Butter', erledigt: true, menge: 2, einheit: ''),
+    ListZutat(id: 0, name: 'Rice', erledigt: false, menge: 2, einheit: 'gramm'),
     ListZutat(
-        id: 0,
-        name: 'Milk',
-        erledigt: false,
-        menge: 2,
-        einheit: 'liter'),
-    ListZutat(
-        id: 0,
-        name: 'Eier',
-        erledigt: false,
-        menge: 2,
-        einheit: ''),
-    ListZutat(
-        id: 0,
-        name: 'Cheese',
-        erledigt: false,
-        menge: 2,
-        einheit: ''),
-    ListZutat(
-        id: 0,
-        name: 'Butter',
-        erledigt: true,
-        menge: 2,
-        einheit: ''),
-    ListZutat(
-        id: 0,
-        name: 'Rice',
-        erledigt: false,
-        menge: 2,
-        einheit: 'gramm'),
-    ListZutat(
-        id: 0,
-        name: 'Banana',
-        erledigt: false,
-        menge: 2,
-        einheit: 'pieces'),
+        id: 0, name: 'Banana', erledigt: false, menge: 2, einheit: 'pieces'),
   ];
 
   List<Rezept> recipes = [];
@@ -131,11 +99,7 @@ class InventarState extends State<InventarList> {
           child: ZutatHinzufuegenBottomSheet(
               onAddItem: (String name, double menge) {
             _addItem(ListZutat(
-                id: 0,
-                name: name,
-                erledigt: false,
-                menge: menge,
-                einheit: ''));
+                id: 0, name: name, erledigt: false, menge: menge, einheit: ''));
           }),
         );
       },
@@ -153,6 +117,7 @@ class InventarState extends State<InventarList> {
       body: SingleChildScrollView(
         child: Column(
           children: [
+            const SizedBox(height: 20),
             ItemList(
               items: inventoryItems,
               onItemChanged: _updateItem,
@@ -163,7 +128,6 @@ class InventarState extends State<InventarList> {
               title: 'Recipes with current ingredients',
               items: recipes,
               onItemClicked: (int id) {
-                // Handle item click, e.g., navigate to recipe details
                 print('Recipe clicked: $id');
               },
             ),
