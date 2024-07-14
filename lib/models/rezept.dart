@@ -86,9 +86,10 @@ class Rezept {
     return Rezept(
         id: int.parse(map['idMeal'].toString()),
         name: map['strMeal'],
-        zubereitung: map['strInstructions'],
+        zubereitung: map['strInstructions'] ?? '',
         image: Image.network(map['strMealThumb']),
-        zutaten: zutaten);
+        zutaten: zutaten,
+    );
   }
 
   Row getBewertungSterne(

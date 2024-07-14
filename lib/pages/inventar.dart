@@ -27,8 +27,6 @@ class InventarState extends State<InventarList> {
   List<ListZutat> inventoryItems = [
     ListZutat(id: 0, name: 'Butter', erledigt: true, menge: 2, einheit: ''),
     ListZutat(id: 0, name: 'Rice', erledigt: false, menge: 2, einheit: 'gramm'),
-    ListZutat(
-        id: 0, name: 'Banana', erledigt: false, menge: 2, einheit: 'pieces'),
   ];
 
   List<Rezept> recipes = [];
@@ -48,8 +46,8 @@ class InventarState extends State<InventarList> {
       var response = await apiService.filterByIngredients(ingredientNames);
       if (response != null && response['meals'] != null) {
         setState(() {
-          recipes = response['meals']
-              .map<Rezept>((meal) => Rezept.fromSqfliteDatabase(meal))
+          recipes = (response['meals'] as List)
+              .map<Rezept>((meal) => Rezept.fromMFDresponse(meal))
               .toList();
         });
         print('Recipes: ${response['meals']}');
