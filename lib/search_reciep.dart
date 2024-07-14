@@ -44,7 +44,6 @@ class _SearchReciepeState extends State<SearchReciepe> {
   @override
   void initState() {
     //initialize the reciep list with the list from home page
-
     resetData();
     sortSearchHistoryByDate(historySearchList);
     super.initState();

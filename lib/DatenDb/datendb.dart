@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:was_essen/DatenDb/kochverlauf_table.dart';
+import 'package:was_essen/DatenDb/list_zutaten_table.dart';
 import 'package:was_essen/DatenDb/meine_rezepte_table.dart';
 
 import '../models/date_rezept.dart';
@@ -50,6 +51,7 @@ class DatenDb extends ChangeNotifier {
   MeineRezepteTable meineRezepteTable = MeineRezepteTable();
   MealApiService mealApiService = MealApiService();
   KochverlaufTable kochverlaufTable = KochverlaufTable();
+  ListZutatenTable listZutatenTable = ListZutatenTable();
 
   initialData() async {
     // print('DatenDB().initialData');
@@ -215,6 +217,22 @@ class DatenDb extends ChangeNotifier {
     await fetchKochverlauf();
   }
 
+  Future<void> addEinkaufZutat(
+      {required int zutatID,
+        int anzahl = -1,
+        int erledigt = -1}) async {
+    await listZutatenTable.addListZutat(zutatID: zutatID, table: "Einkaufsliste");
+    await fetchEinkaufsliste();
+  }
+
+  Future<void> addInventarZutat(
+      {required int zutatID,
+        int anzahl = -1,
+        int erledigt = -1}) async {
+    await listZutatenTable.addListZutat(zutatID: zutatID, table: "Inventar");
+    await fetchInventar();
+  }
+
   Future addToMeineRezepte(
       {required int rezeptID, double bewertung = -1}) async {
     // print('DatenDb().addToMeineRezepte(rezeptID: rezeptID)');
@@ -294,9 +312,27 @@ class DatenDb extends ChangeNotifier {
     await fetchRezeptZutaten();
   }
 
+  Future<void> deleteEinkaufZutat({required int zutatID}) async{
+    listZutatenTable.deleteListZutat(table: "Einkaufsliste", zutatID: zutatID);
+    fetchEinkaufsliste();
+  }
+
+  Future<void> deleteInventarZutat({required int zutatID}) async{
+    listZutatenTable.deleteListZutat(table: "Inventar", zutatID: zutatID);
+    fetchInventar();
+  }
+
   Future<void> deleteZutat({required int id}) async {
     await zutatenTable.deleteZutat(id: id);
     fetchZutaten();
+  }
+
+  Future<void> fetchEinkaufsliste() async {
+    einkaufsliste = await listZutatenTable.fetchListZutaten(table: "Einkaufsliste");
+  }
+
+  Future<void> fetchInventar() async {
+    inventar = await listZutatenTable.fetchListZutaten(table: "Inventar");
   }
 
   Future<void> fetchMeineRezepte() async {
@@ -351,6 +387,18 @@ class DatenDb extends ChangeNotifier {
   //   int idCounter = int.parse(map.first['seq'].toString());
   //   return idCounter+1;
   // }
+
+  Future<void> updateEinkaufZutat(
+      {required int zutatID, int anzahl = -1, int erledigt = -1}) async {
+    listZutatenTable.updateListZutat(table: "Einkaufsliste", zutatID: zutatID);
+    fetchEinkaufsliste();
+  }
+
+  Future<void> updateInventarZutat(
+      {required int zutatID, int anzahl = -1, int erledigt = -1}) async {
+    listZutatenTable.updateListZutat(table: "Inventar", zutatID: zutatID);
+    fetchInventar();
+  }
 
   Future<void> updateRezept({required int id,
     String name = "",
