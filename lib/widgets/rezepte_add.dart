@@ -178,7 +178,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
   Future<void> addZutaten(
       {required DatenDb datendb, required int rezeptID}) async {
     for (var zutat in _zutaten) {
-      int zutatID = await datendb.zutatenTable.getIdCounter();
+      int zutatID = await datendb.getIdCounter(table: "Zutaten");
       zutatID = await datendb.addZutat(
           name: zutat.name, id: zutatID, einheit: zutat.einheit);
       await datendb.addZutatZuRezept(
