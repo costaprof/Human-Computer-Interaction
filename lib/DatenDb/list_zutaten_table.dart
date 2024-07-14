@@ -29,12 +29,13 @@ class ListZutatenTable {
     // print('ListZutatenTable().fetchRawListZutaten(table: table)');
     final database = await DatabaseService().database;
     return await database.rawQuery(
-        """SELECT id,zutatID,name,einheit,anzahl,erledigt FROM ${table} JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID;""");
+        """SELECT id,zutatID,name,einheit,anzahl,erledigt FROM $table JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID;""");
   }
 
   Future<List<ListZutat>> fetchRezepte({required String table}) async {
     // print('ListZutatenTable().fetchRezepte(table: table)');
-    List<Map<String, Object?>> lrezepte = await fetchRawListZutaten(table: table);
+    List<Map<String, Object?>> lrezepte =
+        await fetchRawListZutaten(table: table);
     if (lrezepte.isEmpty) {
       return [];
     } else {
