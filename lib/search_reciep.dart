@@ -22,7 +22,7 @@ class SearchReciepe extends StatefulWidget {
 }
 
 class _SearchReciepeState extends State<SearchReciepe> {
-  TextEditingController searchRecipeController = TextEditingController();
+  TextEditingController searchRezeptController = TextEditingController();
 
   // this is responsable to update the list dynamically depending on the length of it
   var currentListLength = ValueNotifier(0);
@@ -33,7 +33,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
   //@ 07/07/2024
   //Made a List<SearchHistory> Class (Check Models) That Has by Default 5 SearchHistories with the Same SearchDate (DateTime.now())
 
-  List<SearchHistory> historySearchList = [
+  List<SearchHistory> stichwortSuchverlauf = [
     SearchHistory(searchValue: "Burger", searchedAt: DateTime.now()),
     SearchHistory(searchValue: "lasagne", searchedAt: DateTime.now()),
     SearchHistory(searchValue: "tomatensuppe", searchedAt: DateTime.now()),
@@ -45,14 +45,13 @@ class _SearchReciepeState extends State<SearchReciepe> {
   void initState() {
     //initialize the reciep list with the list from home page
     resetData();
-    sortSearchHistoryByDate(historySearchList);
+    sortSearchHistoryByDate(stichwortSuchverlauf);
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-
     return Column(
       children: [
         const SizedBox(
@@ -63,13 +62,43 @@ class _SearchReciepeState extends State<SearchReciepe> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              SearchBox(
-                hintText: "",
-                controller: searchRecipeController,
-                onChanged: filterRecieps,
-                boxWidth: MediaQuery.of(context).size.width / 1.1 - 55,
-                onEditFinished: onEditSearchCompleted,
+              SizedBox(
+                width: MediaQuery.of(context).size.width / 1.1 - 55,
+                child: TextField(
+                  controller: searchRezeptController,
+                  autofocus: false,
+                  style: const TextStyle(color: Colors.black),
+                  cursorColor: Colors.black,
+                  decoration: const InputDecoration(
+                    focusedBorder: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    border: OutlineInputBorder(),
+                    hintText: "Suche Rezept",
+                    hintStyle: TextStyle(color: Colors.black),
+                    // suffix: IconButton(onPressed: () => widget.controller.clear, icon: icon)
+                  ),
+                  onEditingComplete: () {
+                    onEditSearchCompleted(searchRezeptController.text);
+                    filterRecieps(searchRezeptController.text);
+                    isSearchClicked.value = false;
+                  },
+                  onTap: () {
+                    setState(() {
+                      isSearchClicked.value = true;
+                    });
+                  },
+                  /*onChanged: (val) {
+                widget.onChanged(val);
+                            },*/
+                ),
               ),
+              // SearchBox(
+              //   hintText: "",
+              //   controller: searchRecipeController,
+              //   onChanged: filterRecieps,
+              //   boxWidth: MediaQuery.of(context).size.width / 1.1 - 55,
+              //   onEditFinished: onEditSearchCompleted,
+              // ),
               filterBtnWidget()
             ],
           ),
@@ -100,21 +129,20 @@ class _SearchReciepeState extends State<SearchReciepe> {
               width: MediaQuery.of(context).size.width / 1.1,
               child: Column(
                 children: [
-                  for (int i = 0; i < historySearchList.length; i++)
+                  for (int i = 0; i < stichwortSuchverlauf.length; i++)
                     Column(
                       children: [
-                        
                         GestureDetector(
                         onTap: () {
                           setState(() {
-                            searchRecipeController.text =
-                                historySearchList.elementAt(i).searchValue!;
-                            filterRecieps(searchRecipeController.text);
+                            searchRezeptController.text =
+                                stichwortSuchverlauf.elementAt(i).searchValue!;
+                            filterRecieps(searchRezeptController.text);
                             isSearchClicked.value = false;
                           });
                         },
                         child: historySearchContainer(
-                            historySearchList.elementAt(i).searchValue!),
+                            stichwortSuchverlauf.elementAt(i).searchValue!),
                       ),
                       const SizedBox(
                         height: 10,
@@ -149,7 +177,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
     return GestureDetector(
         onTap: () {
           setState(() {
-            historySearchList
+            stichwortSuchverlauf
                 .removeWhere((element) => element.searchValue == searchValue);
           });
         },
@@ -272,7 +300,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
   void resetData() {
     setState(() {
-      searchRecipeController.text = "";
+      searchRezeptController.text = "";
       currentListReciep = [];
       currentListLength.value = currentListReciep.length;
       isSearchClicked.value = true;
@@ -301,23 +329,23 @@ class _SearchReciepeState extends State<SearchReciepe> {
   void onEditSearchCompleted(String value) {
     if (value != "") {
       if (searchExists(value)) {
-        int foundAtIndex = historySearchList.indexWhere((element) =>
+        int foundAtIndex = stichwortSuchverlauf.indexWhere((element) =>
             element.searchValue!.toLowerCase() == value.toLowerCase());
         setState(() {
-          historySearchList.elementAt(foundAtIndex).searchedAt = DateTime.now();
+          stichwortSuchverlauf.elementAt(foundAtIndex).searchedAt = DateTime.now();
         });
       } else {
         setState(() {
-          historySearchList.add(
+          stichwortSuchverlauf.add(
               SearchHistory(searchValue: value, searchedAt: DateTime.now()));
         });
       }
-      sortSearchHistoryByDate(historySearchList);
+      sortSearchHistoryByDate(stichwortSuchverlauf);
     }
   }
 
   bool searchExists(String searchValue) {
-    return historySearchList.indexWhere((element) =>
+    return stichwortSuchverlauf.indexWhere((element) =>
             element.searchValue!.toLowerCase() == searchValue.toLowerCase()) !=
         -1;
   }

@@ -49,7 +49,8 @@ class StichwortsuchverlaufTable {
     return await database.query("Stichwortsuchverlauf",
         columns: ["id", "datetime", "suchbegriff"],
         where: 'suchbegriff = ?',
-        whereArgs: [suchbegriff]);
+        whereArgs: [suchbegriff],
+        orderBy: "datetime");
   }
 
   Future<List<Suchbegriff>> fetchSuchverlauf() async {

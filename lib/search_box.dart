@@ -83,7 +83,7 @@ class _SearchBoxState extends State<SearchBox> {
           padding: const EdgeInsets.only(
             left: 8.0,
           ),
-          child: TextFormField(
+          child: TextField(
             controller: widget.controller,
             autofocus: false,
             style: const TextStyle(color: Colors.black),
@@ -94,6 +94,7 @@ class _SearchBoxState extends State<SearchBox> {
               border: InputBorder.none,
               hintText: "Suche Rezept",
               hintStyle: TextStyle(color: Colors.black),
+              // suffix: IconButton(onPressed: () => widget.controller.clear, icon: icon)
             ),
             onEditingComplete: () {
               widget.onEditFinished(widget.controller.text);
