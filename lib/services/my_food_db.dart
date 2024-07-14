@@ -5,7 +5,7 @@ import './api_key.dart';
 
 class MealApiService {
   static const String _baseUrl =
-      'https://www.themealdb.com/api/json/v2/$apiKey';
+      'https://www.themealdb.com/api/json/v2/$MEALDB_API_KEY';
   final Dio _dio = Dio();
 
   // limits to 50 requests per 10 seconds
