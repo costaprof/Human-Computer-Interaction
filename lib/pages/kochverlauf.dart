@@ -76,6 +76,12 @@ class _KochVerlaufState extends State<KochVerlauf> {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _saveData,
+        label: Text('Speichern'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        backgroundColor: Colors.purple[80],
+      ),
     );
   }
 
@@ -93,4 +99,16 @@ class _KochVerlaufState extends State<KochVerlauf> {
       });
     }
   }
+
+  void _saveData() {
+    // Placeholder for your save logic
+    // For demonstration, printing the values to the console
+    print('Saving Data...');
+    if (_selectedDate != null) {
+      print('Datum: ${DateFormat('dd.MM.yyyy').format(_selectedDate!)}');
+    }
+    print('Bewertung: $_rating');
+    // Here, you would add your logic to save these values to a database or other storage
+  }
 }
+
