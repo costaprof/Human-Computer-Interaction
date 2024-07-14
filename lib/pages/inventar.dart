@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart'; // Import the package
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/services/my_food_db.dart';
+import 'package:was_essen/utils.dart';
 import 'package:was_essen/widgets/item_carousel.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
@@ -25,42 +26,8 @@ class InventarList extends StatefulWidget {
 
 class InventarState extends State<InventarList> {
   List<ListZutat> inventoryItems = [
-    ListZutat(
-        id: 0,
-        name: 'Milk',
-        erledigt: false,
-        menge: 2,
-        einheit: 'liter'),
-    ListZutat(
-        id: 0,
-        name: 'Eier',
-        erledigt: false,
-        menge: 2,
-        einheit: ''),
-    ListZutat(
-        id: 0,
-        name: 'Cheese',
-        erledigt: false,
-        menge: 2,
-        einheit: ''),
-    ListZutat(
-        id: 0,
-        name: 'Butter',
-        erledigt: true,
-        menge: 2,
-        einheit: ''),
-    ListZutat(
-        id: 0,
-        name: 'Rice',
-        erledigt: false,
-        menge: 2,
-        einheit: 'gramm'),
-    ListZutat(
-        id: 0,
-        name: 'Banana',
-        erledigt: false,
-        menge: 2,
-        einheit: 'pieces'),
+    ListZutat(id: 0, name: 'Butter', erledigt: true, menge: 2, einheit: ''),
+    ListZutat(id: 0, name: 'Rice', erledigt: false, menge: 2, einheit: 'gramm'),
   ];
 
   List<Rezept> recipes = [];
@@ -80,8 +47,8 @@ class InventarState extends State<InventarList> {
       var response = await apiService.filterByIngredients(ingredientNames);
       if (response != null && response['meals'] != null) {
         setState(() {
-          recipes = response['meals']
-              .map<Rezept>((meal) => Rezept.fromSqfliteDatabase(meal))
+          recipes = (response['meals'] as List)
+              .map<Rezept>((meal) => Rezept.fromMFDresponse(meal))
               .toList();
         });
         print('Recipes: ${response['meals']}');
@@ -131,11 +98,7 @@ class InventarState extends State<InventarList> {
           child: ZutatHinzufuegenBottomSheet(
               onAddItem: (String name, double menge) {
             _addItem(ListZutat(
-                id: 0,
-                name: name,
-                erledigt: false,
-                menge: menge,
-                einheit: ''));
+                id: 0, name: name, erledigt: false, menge: menge, einheit: ''));
           }),
         );
       },
@@ -153,6 +116,7 @@ class InventarState extends State<InventarList> {
       body: SingleChildScrollView(
         child: Column(
           children: [
+            const SizedBox(height: 20),
             ItemList(
               items: inventoryItems,
               onItemChanged: _updateItem,
@@ -163,8 +127,10 @@ class InventarState extends State<InventarList> {
               title: 'Recipes with current ingredients',
               items: recipes,
               onItemClicked: (int id) {
-                // Handle item click, e.g., navigate to recipe details
-                print('Recipe clicked: $id');
+                final openRezept =
+                    recipes.firstWhere((rezept) => rezept.id == id);
+
+                handleRecipeClicked(context, openRezept);
               },
             ),
           ],

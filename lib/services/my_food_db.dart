@@ -5,7 +5,7 @@ import './api_key.dart';
 
 class MealApiService {
   static const String _baseUrl =
-      'https://www.themealdb.com/api/json/v2/$apiKey';
+      'https://www.themealdb.com/api/json/v2/$MEALDB_API_KEY';
   final Dio _dio = Dio();
 
   // limits to 50 requests per 10 seconds
@@ -14,17 +14,16 @@ class MealApiService {
   Future<Map<String, dynamic>?> _performRequest(
       Future<Response> Function() request) async {
     return _queue.add(() async {
-      try{
+      try {
         final response = await request();
         if (response.statusCode == 200) {
           return response.data;
         } else {
           throw Exception('Failed to load data');
         }
-      }catch(error){
+      } catch (error) {
         print('Error fetching request: $error');
       }
-
     });
   }
 
@@ -45,10 +44,23 @@ class MealApiService {
   // Filter by ingredients
   Future<Map<String, dynamic>?> filterByIngredients(
       List<String> ingredients) async {
-    return await _performRequest(() {
-      return _dio.get('$_baseUrl/filter.php',
-          queryParameters: {'i': ingredients.join(',')});
-    });
+    String formattedIngredients = ingredients.map((e) => e.trim()).join(',');
+
+    String fullUrl = '$_baseUrl/filter.php?i=$formattedIngredients';
+    try {
+      var response = await _dio.get(fullUrl);
+
+      if (response.statusCode == 200) {
+        print('Response data: ${response.data}');
+        return response.data;
+      } else {
+        print('Error: Received status code ${response.statusCode}');
+        return null;
+      }
+    } catch (e) {
+      print('Error making request: $e');
+      return null;
+    }
   }
 
   // Lookup full meal details by id

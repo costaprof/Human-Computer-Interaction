@@ -30,7 +30,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
   double _menge = 0;
   String _zubereitung = '';
   String _notizen = '';
-  bool saved=false;
+  bool saved = false;
   final List<Map<String, dynamic>> _allrezepte = [];
   final TextEditingController _rezeptNameController = TextEditingController();
   final TextEditingController _zutatNameController = TextEditingController();
@@ -156,7 +156,8 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
     }
   }
 
-  Future<void> addRezept({required DatenDb datendb, required int rezeptID}) async {
+  Future<void> addRezept(
+      {required DatenDb datendb, required int rezeptID}) async {
     if (_imageFile != null) {
       Uint8List data = _imageFile!.readAsBytesSync();
       await datendb.addToRezepte(
@@ -174,7 +175,8 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
     }
   }
 
-  Future<void> addZutaten({required DatenDb datendb, required int rezeptID}) async {
+  Future<void> addZutaten(
+      {required DatenDb datendb, required int rezeptID}) async {
     for (var zutat in _zutaten) {
       int zutatID = await datendb.zutatenTable.getIdCounter();
       zutatID = await datendb.addZutat(
@@ -186,7 +188,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
     }
   }
 
-  void clearTheForms(){
+  void clearTheForms() {
     _rezeptNameController.clear();
     _mengeController.clear();
     _einheitController.clear();
@@ -253,7 +255,6 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                   children: <Widget>[
                     Container(
                       width: 450.0,
-                      // Set the width of the Container
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10.0, vertical: 5),
                       child: TextFormField(
@@ -291,8 +292,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                         keyboardType: TextInputType.multiline,
                         decoration: const InputDecoration(
                           labelText: 'Zubereitung',
-                          border:
-                              OutlineInputBorder(), // Add a border to the input field
+                          border: OutlineInputBorder(),
                         ),
                         onSaved: (value) {
                           _zubereitung = value!;
@@ -312,8 +312,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                         controller: _notizenController,
                         decoration: const InputDecoration(
                           labelText: 'Notizen',
-                          border:
-                              OutlineInputBorder(), // Add a border to the input field
+                          border: OutlineInputBorder(),
                         ),
                         onSaved: (value) {
                           _notizen = value!;
@@ -328,18 +327,16 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                 child: Column(
                   children: <Widget>[
                     Container(
-                      // width: 200.0, // Set the width of the Container
                       padding: const EdgeInsets.symmetric(
                           horizontal: 30.0, vertical: 10),
                       child: TextFormField(
                         controller: _zutatNameController,
                         decoration: const InputDecoration(
                           labelText: 'Zutat',
-                          border:
-                              OutlineInputBorder(), // Add a border to the input field
+                          border: OutlineInputBorder(),
                         ),
                         onSaved: (value) {
-                          _name = value!;
+                          _zutatNameController.text = value!;
                         },
                         validator: (value) {
                           if (value!.isEmpty) {
@@ -360,14 +357,12 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                         controller: _mengeController,
                         decoration: const InputDecoration(
                           labelText: 'Menge',
-                          border:
-                              OutlineInputBorder(), // Add a border to the input field
+                          border: OutlineInputBorder(),
                         ),
                         onSaved: (value) {
                           double? parsedValue = double.tryParse(value!);
                           if (parsedValue != null) {
                             _menge = parsedValue;
-                            print('Saved value: $_menge'); // Add this line
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -452,13 +447,10 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                                     DataCell(Text(zutat.name)),
                                     DataCell(Center(
                                         child: Text(zutat.anzahl.toString()))),
-                                    DataCell(
-                                      Text(zutat.einheit),
-                                    ),
+                                    DataCell(Text(zutat.einheit)),
                                     DataCell(
                                       IconButton(
                                         icon: const Icon(Icons.delete),
-                                        // constraints: const BoxConstraints(minWidth: 100.0),
                                         onPressed: () {
                                           setState(() {
                                             _zutaten.remove(zutat);
@@ -481,12 +473,11 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
           saveRezept(datendb: datendb, context: context);
           if (saved) {
             Navigator.of(context).pop();
-            if(widget.rezept!=null){
+            if (widget.rezept != null) {
               sleep(Duration(seconds: 1));
-              // Navigator.of(context).pop();
             }
           }
-        } /*saveRezept*/,
+        },
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         child: const Text('Save'),

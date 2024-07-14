@@ -35,7 +35,8 @@ class WasSollIchEssen extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Was soll ich essen?',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme:
+            ColorScheme.fromSeed(seedColor: Color.fromARGB(255, 65, 108, 10)),
         useMaterial3: true,
       ),
       home: const MyHomePage(),
