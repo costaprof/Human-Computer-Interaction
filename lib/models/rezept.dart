@@ -29,7 +29,10 @@ class Rezept {
         bewertung: map['bewertung']?.toDouble() ?? -1.0,
         zubereitung: map['zubereitung'] ?? '',
         notizen: map['notizen'] ?? '',
-        image: Image.memory(Uint8List.fromList(map['image'])),
+        image: Image.memory(
+          Uint8List.fromList(map['image']),
+          gaplessPlayback: true,
+        ),
         zutaten: [],
       );
 
@@ -63,9 +66,9 @@ class Rezept {
               anzahl = zahl0 / zahl1;
               measure = splittedMeasure2nd;
             }
-          } else if (measureRaw.replaceAll(new RegExp(r'[0-9]'), '') == 'g') {
-            final anzahlRaw = double.tryParse(
-                measureRaw.replaceAll(new RegExp(r'[^0-9]'), ''));
+          } else if (measureRaw.replaceAll(RegExp(r'[0-9]'), '') == 'g') {
+            final anzahlRaw =
+                double.tryParse(measureRaw.replaceAll(RegExp(r'[^0-9]'), ''));
             if (anzahlRaw != null) {
               anzahl = anzahlRaw;
               measure = 'gramm';
@@ -86,11 +89,12 @@ class Rezept {
     }
 
     return Rezept(
-        id: int.parse(map['idMeal'].toString()),
-        name: map['strMeal'],
-        zubereitung: map['strInstructions'],
-        image: Image.network(map['strMealThumb']),
-        zutaten: zutaten);
+      id: int.parse(map['idMeal'].toString()),
+      name: map['strMeal'],
+      zubereitung: map['strInstructions'] ?? '',
+      image: Image.network(map['strMealThumb']),
+      zutaten: zutaten,
+    );
   }
 
   Row getBewertungSterne(
