@@ -22,7 +22,18 @@ class _ScanResultsPageState extends State<ScanResultsPage> {
   @override
   void initState() {
     super.initState();
-    items = List<Map<String, dynamic>>.from(jsonDecode(widget.scanResults));
+    try {
+      final decodedJson = jsonDecode(widget.scanResults);
+      if (decodedJson is List) {
+        items = List<Map<String, dynamic>>.from(decodedJson);
+      } else {
+        throw const FormatException("Expected a JSON array");
+      }
+    } catch (e) {
+      items = [];
+      print('Error parsing JSON: $e');
+    }
+
     nameControllers =
         items.map((item) => TextEditingController(text: item['name'])).toList();
     mengeControllers = items
@@ -47,7 +58,7 @@ class _ScanResultsPageState extends State<ScanResultsPage> {
     super.dispose();
   }
 
-  void _submitForm(BuildContext context) async {
+  Future<void> _submitForm(BuildContext context) async {
     if (_formKey.currentState!.validate()) {
       final datenDb = Provider.of<DatenDb>(context, listen: false);
 
@@ -63,9 +74,12 @@ class _ScanResultsPageState extends State<ScanResultsPage> {
           anzahl: items[i]['menge'],
         );
       }
-
-      // Example of using the updated items list
       print(jsonEncode(items));
+
+      // Ensure the page is popped after all operations are complete
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
     }
   }
 
@@ -83,64 +97,68 @@ class _ScanResultsPageState extends State<ScanResultsPage> {
             children: [
               const SizedBox(height: 30),
               Expanded(
-                child: ListView.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
-                    return Card(
-                      margin: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          children: [
-                            TextFormField(
-                              controller: nameControllers[index],
-                              decoration:
-                                  const InputDecoration(labelText: 'Name'),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Please enter a name';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  flex: 2,
-                                  child: TextFormField(
-                                    controller: mengeControllers[index],
+                child: items.isNotEmpty
+                    ? ListView.builder(
+                        itemCount: items.length,
+                        itemBuilder: (context, index) {
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                children: [
+                                  TextFormField(
+                                    controller: nameControllers[index],
                                     decoration: const InputDecoration(
-                                        labelText: 'Menge'),
-                                    keyboardType: TextInputType.number,
+                                        labelText: 'Name'),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
-                                        return 'Please enter a quantity';
-                                      }
-                                      if (double.tryParse(value) == null) {
-                                        return 'Please enter a valid number';
+                                        return 'Please enter a name';
                                       }
                                       return null;
                                     },
                                   ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  flex: 1,
-                                  child: TextFormField(
-                                    controller: einheitControllers[index],
-                                    decoration: const InputDecoration(
-                                        labelText: 'Einheit'),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        flex: 2,
+                                        child: TextFormField(
+                                          controller: mengeControllers[index],
+                                          decoration: const InputDecoration(
+                                              labelText: 'Menge'),
+                                          keyboardType: TextInputType.number,
+                                          validator: (value) {
+                                            if (value == null ||
+                                                value.isEmpty) {
+                                              return 'Please enter a quantity';
+                                            }
+                                            if (double.tryParse(value) ==
+                                                null) {
+                                              return 'Please enter a valid number';
+                                            }
+                                            return null;
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(width: 16),
+                                      Expanded(
+                                        flex: 1,
+                                        child: TextFormField(
+                                          controller: einheitControllers[index],
+                                          decoration: const InputDecoration(
+                                              labelText: 'Einheit'),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                          );
+                        },
+                      )
+                    : Center(child: Text('No scan results available')),
               ),
               Center(
                 child: ElevatedButton(

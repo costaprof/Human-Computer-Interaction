@@ -26,6 +26,7 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
 
   final bool useMockData = true;
 
+  // for later use
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile =
         await ImagePicker().pickImage(source: source, imageQuality: 50);
@@ -75,6 +76,13 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
         );
 
         scanResults = response;
+      }
+
+      // Validate JSON format
+      try {
+        jsonDecode(scanResults);
+      } catch (e) {
+        throw FormatException("Invalid JSON format");
       }
 
       Navigator.push(

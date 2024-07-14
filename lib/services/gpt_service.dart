@@ -24,12 +24,17 @@ class OpenAIService {
           "model": "gpt-4o",
           "messages": [
             {
+              "role": "system",
+              "content":
+                  "You are a food patry/refridgerator scanning assistant, and you only reply with JSON of the food items you see."
+            },
+            {
               "role": "user",
               "content": [
                 {
                   "type": "text",
                   "text":
-                      "What food items are in this image? Respond what you see only as a JSON array where each object has the following properties: name, amount, unit"
+                      "What food items are in this image? Respond what you see only as a JSON array where each object has the following properties: name, amount, unit. do not respond with anything else, only the array of {name:}"
                 },
                 {
                   "type": "image_url",
@@ -38,6 +43,7 @@ class OpenAIService {
               ],
             }
           ],
+          "response_format": {"type": "json_object"},
           "max_tokens": 300,
         },
       );
