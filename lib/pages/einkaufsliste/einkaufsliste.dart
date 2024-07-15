@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:styled_widget/styled_widget.dart';
 import 'package:was_essen/DatenDb/datendb.dart';
+import 'package:was_essen/widgets/empty_page_placeholder.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import '../../models/list_zutat.dart';
@@ -150,29 +151,10 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
         datenDb.einkaufsliste.where((item) => item.erledigt).toList();
 
     return Scaffold(
-      
       body: pendingItems.isEmpty && completedItems.isEmpty
-          ? const Center(
-              child: Padding(
-              padding: EdgeInsets.all(10),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(height: 20),
-                  Text(
-                    'Your shopping list is empty!',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    'Add ingredients here, or load them from a recipe.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
-                  ),
-                  SizedBox(height: 30),
-                ],
-              ),
-            ))
+          ? const EmptyPagePlaceholder(
+              title: 'Your shopping list is empty!',
+              message: 'Add ingredients here, or load them from a recipe')
           : SingleChildScrollView(
               child: Column(
                 children: <Widget>[
@@ -222,7 +204,6 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
         tooltip: 'Zutaten hinzufügen',
         shape: const CircleBorder(),
         child: const Icon(Icons.add),
-      
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
