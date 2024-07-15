@@ -81,7 +81,6 @@ class RezeptKarteState extends State<RezeptKarte> {
                 Navigator.of(context).pop();
               },
             ),
-
             Center(
               child: rezept.image,
             ),

@@ -5,17 +5,46 @@ import 'database_service.dart';
 class ListZutatenTable {
   final List<String> table = ['Einkaufsliste', 'Inventar'];
 
-  Future<void> addListZutat(
+  Future<void> addListZutatByID(
       {required int zutatID,
       required String table,
-      int anzahl = -1,
+      double anzahl = -1,
       int erledigt = -1}) async {
     // print('ListZutatenTable().addListZutat(zutatID: zutatID, table: table)');
     final database = await DatabaseService().database;
+    if (zutatID == -1) {
+      database.insert(table, {"anzahl": anzahl, "erledigt": erledigt});
+    } else {
+      ListZutat? listZutat =
+          await fetchListZutatByID(table: table, zutatID: zutatID);
+      if (listZutat == null) {
+        database.insert(table,
+            {"zutatID": zutatID, "anzahl": anzahl, "erledigt": erledigt});
+      } else {
+        double altAnzahl = listZutat.anzahl;
+        await updateListZutat(
+            table: table, zutatID: zutatID, anzahl: altAnzahl + anzahl);
+      }
+    }
   }
 
-  Future<void> deleteListZutat({required String table,
-    required int zutatID}) async{
+  Future<bool> checkIfListZutatIdNotExists(
+      {required int zutatID, required String table}) async {
+    if (zutatID >= 1) {
+      List<Map<String, Object?>> rawListZutaten =
+          await fetchRawListZutatByID(zutatID: zutatID, table: table);
+      if (rawListZutaten.isEmpty) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
+      return true;
+    }
+  }
+
+  Future<void> deleteListZutat(
+      {required String table, required int zutatID}) async {
     final database = await DatabaseService().database;
     await database.delete(table, where: 'zutatID = ?', whereArgs: [zutatID]);
   }
@@ -38,14 +67,44 @@ class ListZutatenTable {
         """SELECT id,zutatID,name,einheit,anzahl,erledigt FROM $table JOIN Zutaten ON Zutaten.id = RezeptZutaten.zutatID;""");
   }
 
+  Future<ListZutat?> fetchListZutatByID(
+      {required int zutatID, required String table}) async {
+    List<Map<String, Object?>> lRawZutaten =
+        await fetchRawListZutatByID(zutatID: zutatID, table: table);
+    if (lRawZutaten.isEmpty) {
+      return null;
+    } else {
+      return ListZutat.fromSqfliteDatabase(lRawZutaten.first);
+    }
+  }
+
+  Future<ListZutat?> fetchListZutatByID(
+      {required int zutatID, required String table}) async {
+    List<Map<String, Object?>> lRawZutaten =
+        await fetchRawListZutatByID(zutatID: zutatID, table: table);
+    if (lRawZutaten.isEmpty) {
+      return null;
+    } else {
+      return ListZutat.fromSqfliteDatabase(lRawZutaten.first);
+    }
+  }
+
   Future<List<ListZutat>> fetchListZutaten({required String table}) async {
     // print('ListZutatenTable().fetchRezepte(table: table)');
-    List<Map<String, Object?>> lrezepte =
+    List<Map<String, Object?>> lRawZutaten =
         await fetchRawListZutaten(table: table);
-    if (lrezepte.isEmpty) {
+    if (lRawZutaten.isEmpty) {
       return [];
     } else {
-      return lrezepte
+      print('----------------------------------------------------------------');
+      print(table);
+      print("zutatID | anzahl | erledigt ");
+      for (var zutat in lRawZutaten) {
+        print(
+            '${zutat['zutatID'].toString()} | ${zutat['anzahl'].toString()} | ${zutat['erledigt'].toString()}');
+      }
+      print('----------------------------------------------------------------');
+      return lRawZutaten
           .map((rezept) => ListZutat.fromSqfliteDatabase(rezept))
           .toList();
     }
@@ -54,7 +113,7 @@ class ListZutatenTable {
   Future<void> updateListZutat(
       {required String table,
       required int zutatID,
-      int anzahl = -1,
+      double anzahl = -1,
       int erledigt = -1}) async {
     final database = await DatabaseService().database;
     if (anzahl != -1) {

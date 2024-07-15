@@ -2,14 +2,14 @@ import 'zutat.dart';
 
 class ListZutat extends Zutat{
 
-  final double menge;
+  final double anzahl;
   /*final*/ bool erledigt;
   
   ListZutat({
     required super.id,
     required super.name,
     required super.einheit,
-    required this.menge,
+    required this.anzahl,
     required this.erledigt
 });
 
@@ -18,8 +18,8 @@ class ListZutat extends Zutat{
       id: map['zutatID'],
       name: map['name'],
       einheit: map['einheit'],
-      menge: map['menge'],
-      erledigt: map['erledigt']
+      anzahl: map['anzahl'],
+      erledigt: map['erledigt']==0?false:true
     );
   }
 }
