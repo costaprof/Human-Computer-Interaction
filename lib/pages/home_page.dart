@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/utils.dart';
 import 'package:provider/provider.dart';
+import 'package:was_essen/widgets/empty_page_placeholder.dart';
 
 import '../widgets/item_carousel.dart';
 import '../my_homepage.dart';
@@ -38,16 +39,17 @@ class _HomePageState extends State<HomePage> {
   Future<void> fetchInitRecipes() async {
     try {
       DateTime starttime = DateTime.now();
-      final dessertRecipes =
-          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Dessert');
-      final pastaRecipes =
-          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Pasta');
-      final veganRecipes =
-          await fetchRecipesByCategory(apiService: _mealApiService, category: 'Vegan');
+      final dessertRecipes = await fetchRecipesByCategory(
+          apiService: _mealApiService, category: 'Dessert');
+      final pastaRecipes = await fetchRecipesByCategory(
+          apiService: _mealApiService, category: 'Pasta');
+      final veganRecipes = await fetchRecipesByCategory(
+          apiService: _mealApiService, category: 'Vegan');
       print('fetchInitRecipes Starttime: ${starttime.toIso8601String()}');
       DateTime endtime = DateTime.now();
       print('fetchInitRecipes Endtime: ${endtime.toIso8601String()}');
-      print('Laufzeit: ${endtime.difference(starttime).inMilliseconds.toString()}ms');
+      print(
+          'Laufzeit: ${endtime.difference(starttime).inMilliseconds.toString()}ms');
 
       setState(() {
         _dessertRecipes = dessertRecipes;
@@ -65,7 +67,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    if(updated){
+    if (updated) {
       fetchInitRecipes();
       updated = false;
     }
@@ -74,19 +76,14 @@ class _HomePageState extends State<HomePage> {
       valueListenable: isSearchRezeptPressed,
       builder: (context, value, _) {
         if (_isLoading) {
-          return const Center(child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Center(child: Text('Daten werden geladen.')),
-              Center(child: Text('Dies kann beim erstmaligen Öffnen der App')),
-              Center(child: Text('etwa 80 Sekunden in Anspruch nehmen.')),
-              Center(child: Text('')),
-              CircularProgressIndicator(),
-            ],
-          ));
-        }else{
-          if(!fetched){
+          return const EmptyPagePlaceholder(
+            title: 'Daten werden geladen.',
+            message:
+                'Dies kann beim erstmaligen Öffnen der App etwa 80 Sekunden in Anspruch nehmen.',
+            isLoading: true,
+          );
+        } else {
+          if (!fetched) {
             datendb.fetchRezepte();
             datendb.fetchZutaten();
             datendb.fetchRezeptZutaten();
