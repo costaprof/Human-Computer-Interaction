@@ -87,6 +87,7 @@ class DatenDb extends ChangeNotifier {
 
     await fetchMeineRezepte();
     await fetchKochverlauf();
+    await fetchSuchverlauf();
     //await addRezeptFromMfdId(id: 52932);
     // await fetchRezepte();
     // await fetchZutaten();
@@ -276,7 +277,7 @@ class DatenDb extends ChangeNotifier {
   }
 
   Future<void> addSuchbegriff(
-      {required int id, required String suchbegriff}) async {
+      {required String suchbegriff}) async {
     int id = await stichwortsuchverlaufTable.getIdBySuchbegriff(
         suchbegriff: suchbegriff);
     if (id == -1) {
@@ -285,7 +286,7 @@ class DatenDb extends ChangeNotifier {
     } else {
       stichwortsuchverlaufTable.updateSuchbegriffDate(id: id);
     }
-    fetchSuchverlauf();
+    await fetchSuchverlauf();
   }
 
   Future<void> addZutatZuRezept({required int rezeptID,

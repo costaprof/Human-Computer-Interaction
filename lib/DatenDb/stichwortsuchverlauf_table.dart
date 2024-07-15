@@ -5,13 +5,20 @@ class StichwortsuchverlaufTable {
   static int idCounter = 2;
 
   Future<void> addSuchbegriff(
-      {required int id, required String suchbegriff}) async {
+      {int id = -1, required String suchbegriff}) async {
     final database = await DatabaseService().database;
-    await database.insert("Stichwortsuchverlauf", {
-      "id": id.toString(),
-      "datetime": DateTime.now().millisecondsSinceEpoch.toInt(),
-      "suchbegriff": suchbegriff
-    });
+    if(id==-1){
+      await database.insert("Stichwortsuchverlauf", {
+        "datetime": DateTime.now().millisecondsSinceEpoch.toInt(),
+        "suchbegriff": suchbegriff
+      });
+    }else{
+      await database.insert("Stichwortsuchverlauf", {
+        "id": id,
+        "datetime": DateTime.now().millisecondsSinceEpoch.toInt(),
+        "suchbegriff": suchbegriff
+      });
+    }
   }
 
   Future<bool> checkIfRezeptIdNotExists({required int id}) async {
@@ -58,6 +65,15 @@ class StichwortsuchverlaufTable {
     if (rawSuchverlauf.isEmpty) {
       return [];
     } else {
+      print('----------------------------------------------------------------');
+      print('Stichwortsuchverlauf');
+      print("id | datetime | suchbegriff ");
+      for (var suchbegriff in rawSuchverlauf) {
+        print(
+            '${suchbegriff['id'].toString()} | ${suchbegriff['datetime']
+                .toString()} | ${suchbegriff['suchbegriff'].toString()}');
+      }
+      print('----------------------------------------------------------------');
       return rawSuchverlauf
           .map((suchverlauf) => Suchbegriff.fromSqfliteDatabase(suchverlauf))
           .toList();
@@ -87,10 +103,11 @@ class StichwortsuchverlaufTable {
 
   Future<int> getIdBySuchbegriff({required String suchbegriff}) async {
     final rawSuchverlauf = await fetchRawSuchverlaufBySuchbegriff(suchbegriff: suchbegriff);
-    int? id = int.tryParse(rawSuchverlauf.first['id'].toString());
-    if(rawSuchverlauf.isEmpty || id==null){
+    int? id;
+    if(rawSuchverlauf.isEmpty){
       return -1;
     }else{
+      int id = int.parse(rawSuchverlauf.first['id'].toString());
       return id;
     }
   }
