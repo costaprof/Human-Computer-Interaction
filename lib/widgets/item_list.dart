@@ -6,12 +6,14 @@ class ItemList extends StatefulWidget {
   final List<ListZutat> items;
   final Function(ListZutat, bool?) onItemChanged;
   final Function(ListZutat) onItemDeleted;
+  final Function(ListZutat, String) onItemNameChanged;
   final GlobalKey<AnimatedListState> listKey;
 
   const ItemList({
     required this.items,
     required this.onItemChanged,
     required this.onItemDeleted,
+    required this.onItemNameChanged,
     required this.listKey,
     super.key,
   });
@@ -39,6 +41,7 @@ class _ItemListState extends State<ItemList> {
       sizeFactor: animation,
       child: ItemTile(
         item: item,
+        onNameChanged: widget.onItemNameChanged,
         onChanged: widget.onItemChanged,
         onDelete: (item) {
           widget.listKey.currentState?.removeItem(

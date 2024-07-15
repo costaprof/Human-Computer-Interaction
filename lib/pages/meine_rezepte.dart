@@ -62,7 +62,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
                     labelText: 'Search', suffixIcon: Icon(Icons.search)),
               )),
           rezeptListView(rezepte: _foundRezepte, datendb: datendb)
-        ],
+        ], 
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
@@ -71,7 +71,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
             MaterialPageRoute(builder: (context) => const AddRezeptScreen()),
           );
         },
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        shape: const CircleBorder(),
         child: const Icon(Icons.add),
       ),
     );

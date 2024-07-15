@@ -6,42 +6,59 @@ class ItemTile extends StatelessWidget {
   final ListZutat item;
   final Function(ListZutat, bool?) onChanged;
   final Function(ListZutat) onDelete;
+  final Function(ListZutat, String) onNameChanged;
 
   const ItemTile({
     required this.item,
     required this.onChanged,
     required this.onDelete,
+    required this.onNameChanged,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    return CheckboxListTile(
-        controlAffinity: ListTileControlAffinity.leading,
-        value: item.erledigt,
-        onChanged: (bool? value) {
-          onChanged(item, value);
-        },
-        title: Text(item.name),
-        secondary: Column(
+    return Row(
+      children: [
+        Checkbox(
+          value: item.erledigt,
+          onChanged: (bool? value) {
+            onChanged(item, value);
+          },
+        ),
+        Expanded(
+          child: TextField(
+            controller: TextEditingController(text: item.name),
+            onSubmitted: (newValue) {
+              onNameChanged(item, newValue);
+            },
+            decoration: const InputDecoration(
+              border:  InputBorder.none,
+            ),
+          ),
+        ),
+        Column(
           children: [
-            item.anzahl != 0
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(item.anzahl.toString()).padding(horizontal: 2.0),
-                      Text(item.einheit).padding(horizontal: 2.0),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => onDelete(item),
-                      ),
-                    ],
-                  )
-                : IconButton(
+            if (item.anzahl != 0)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(item.anzahl.toString()).padding(horizontal: 2.0),
+                  Text(item.einheit).padding(horizontal: 2.0),
+                  IconButton(
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () => onDelete(item),
                   ),
+                ],
+              )
+            else
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => onDelete(item),
+              ),
           ],
-        ));
+        ),
+      ],
+    );
   }
 }

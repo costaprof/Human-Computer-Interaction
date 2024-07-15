@@ -28,7 +28,8 @@ class InventarList extends StatefulWidget {
 class InventarState extends State<InventarList> {
   List<ListZutat> inventoryItems = [
     ListZutat(id: 0, name: 'Butter', erledigt: true, anzahl: 2, einheit: ''),
-    ListZutat(id: 0, name: 'Rice', erledigt: false, anzahl: 2, einheit: 'gramm'),
+    ListZutat(
+        id: 0, name: 'Rice', erledigt: false, anzahl: 2, einheit: 'gramm'),
   ];
 
   List<Rezept> recipes = [];
@@ -99,7 +100,11 @@ class InventarState extends State<InventarList> {
           child: ZutatHinzufuegenBottomSheet(
               onAddItem: (String name, double menge) {
             _addItem(ListZutat(
-                id: 0, name: name, erledigt: false, anzahl: menge, einheit: ''));
+                id: 0,
+                name: name,
+                erledigt: false,
+                anzahl: menge,
+                einheit: ''));
           }),
         );
       },
@@ -115,6 +120,17 @@ class InventarState extends State<InventarList> {
     print('todo');
   }
 
+  void _updateItemName(ListZutat updatedItem, String newName) {
+    setState(() {
+      int index =
+          inventoryItems.indexWhere((item) => item.name == updatedItem.name);
+      if (index != -1) {
+        inventoryItems[index].name = newName;
+        _fetchAndLogRecipes();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -125,6 +141,7 @@ class InventarState extends State<InventarList> {
             ItemList(
               items: inventoryItems,
               onItemChanged: _updateItem,
+              onItemNameChanged: _updateItemName,
               onItemDeleted: _removeItem,
               listKey: GlobalKey<AnimatedListState>(),
             ),
@@ -143,17 +160,18 @@ class InventarState extends State<InventarList> {
       ),
       floatingActionButton: SpeedDial(
         animatedIcon: AnimatedIcons.menu_close,
+        spaceBetweenChildren: 10,
         children: [
           SpeedDialChild(
-            child: const Icon(Icons.add),
-            label: 'Zutaten hinzufügen',
-            onTap: _handleAddItem,
-          ),
+              child: const Icon(Icons.add),
+              label: 'Zutaten hinzufügen',
+              onTap: _handleAddItem,
+              shape: const CircleBorder()),
           SpeedDialChild(
-            child: const Icon(Icons.camera_alt_outlined),
-            label: 'Kühlschrankscanner',
-            onTap: _handleOpenScanner,
-          ),
+              child: const Icon(Icons.camera_alt_outlined),
+              label: 'Kühlschrankscanner',
+              onTap: _handleOpenScanner,
+              shape: const CircleBorder()),
         ],
       ),
     );
