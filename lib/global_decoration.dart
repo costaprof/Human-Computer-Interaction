@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'models/rezept.dart';
+import 'DatenDb/datendb.dart';
+import 'widgets/rezept_karte.dart';
 
 BoxDecoration getBoxDeco(double radius, Color color) {
   return BoxDecoration(

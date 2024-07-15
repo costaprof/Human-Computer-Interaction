@@ -85,6 +85,9 @@ class DatenDb extends ChangeNotifier {
     uNoImageAvailable = bNoImageAvailable.buffer.asUint8List();
     // await rezepteTable.updateRezeptImage(id: 1, image: bytes2);
 
+    await fetchMeineRezepte();
+    await fetchKochverlauf();
+    await fetchSuchverlauf();
     //await addRezeptFromMfdId(id: 52932);
     // await fetchRezepte();
     // await fetchZutaten();
@@ -274,7 +277,7 @@ class DatenDb extends ChangeNotifier {
   }
 
   Future<void> addSuchbegriff(
-      {required int id, required String suchbegriff}) async {
+      {required String suchbegriff}) async {
     int id = await stichwortsuchverlaufTable.getIdBySuchbegriff(
         suchbegriff: suchbegriff);
     if (id == -1) {
@@ -283,7 +286,7 @@ class DatenDb extends ChangeNotifier {
     } else {
       stichwortsuchverlaufTable.updateSuchbegriffDate(id: id);
     }
-    fetchSuchverlauf();
+    await fetchSuchverlauf();
   }
 
   Future<void> addZutatZuRezept({required int rezeptID,
@@ -401,6 +404,37 @@ class DatenDb extends ChangeNotifier {
     int idCounter = int.parse(map.first['seq'].toString());
     return idCounter + 1;
   }
+
+  // Future<List<Rezept>> searchInApi({required String suchbegriff}){
+  //   List<Rezept> rezepte = [];
+  //   try {
+  //     final response = await apiService.filterByCategory(category);
+  //     if (response != null && response['meals'] != null) {
+  //       final List<dynamic> meals = response['meals'];
+  //       List<int> idMeals = [];
+  //       for (var meal in meals) {
+  //         idMeals.add(int.parse(meal['idMeal']));
+  //       }
+  //       RezepteTable rezepteTable = RezepteTable();
+  //       for (int idMeal in idMeals) {
+  //         if (await rezepteTable.checkIfRezeptIdNotExists(id: idMeal)) {
+  //   await rezepteTable.addRezeptFromMfdId(id: idMeal);
+  //   }
+  //   }
+  //   for (int idMeal in idMeals) {
+  //   Rezept? sqRezept =
+  //   await rezepteTable.fetchRezeptByID(id: idMeal);
+  //   if (sqRezept != null) {
+  //   rezepte.add(sqRezept);
+  //   }
+  //   }
+  //   return rezepte;
+  //   }
+  //   } catch (error) {
+  //   print('Error fetching recipes: $error');
+  //   }
+  //   return [];
+  // }
 
   Future<void> updateEinkaufZutat(
       {required int zutatID, int anzahl = -1, int erledigt = -1}) async {
