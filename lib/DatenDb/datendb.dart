@@ -405,6 +405,37 @@ class DatenDb extends ChangeNotifier {
     return idCounter + 1;
   }
 
+  // Future<List<Rezept>> searchInApi({required String suchbegriff}){
+  //   List<Rezept> rezepte = [];
+  //   try {
+  //     final response = await apiService.filterByCategory(category);
+  //     if (response != null && response['meals'] != null) {
+  //       final List<dynamic> meals = response['meals'];
+  //       List<int> idMeals = [];
+  //       for (var meal in meals) {
+  //         idMeals.add(int.parse(meal['idMeal']));
+  //       }
+  //       RezepteTable rezepteTable = RezepteTable();
+  //       for (int idMeal in idMeals) {
+  //         if (await rezepteTable.checkIfRezeptIdNotExists(id: idMeal)) {
+  //   await rezepteTable.addRezeptFromMfdId(id: idMeal);
+  //   }
+  //   }
+  //   for (int idMeal in idMeals) {
+  //   Rezept? sqRezept =
+  //   await rezepteTable.fetchRezeptByID(id: idMeal);
+  //   if (sqRezept != null) {
+  //   rezepte.add(sqRezept);
+  //   }
+  //   }
+  //   return rezepte;
+  //   }
+  //   } catch (error) {
+  //   print('Error fetching recipes: $error');
+  //   }
+  //   return [];
+  // }
+
   Future<void> updateEinkaufZutat(
       {required int zutatID, int anzahl = -1, int erledigt = -1}) async {
     listZutatenTable.updateListZutat(table: "Einkaufsliste", zutatID: zutatID);

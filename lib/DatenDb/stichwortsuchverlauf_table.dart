@@ -53,11 +53,12 @@ class StichwortsuchverlaufTable {
   Future<List<Map<String, Object?>>> fetchRawSuchverlaufBySuchbegriff(
       {required String suchbegriff}) async {
     final database = await DatabaseService().database;
-    return await database.query("Stichwortsuchverlauf",
-        columns: ["id", "datetime", "suchbegriff"],
-        where: 'suchbegriff = ?',
-        whereArgs: [suchbegriff],
-        orderBy: "datetime");
+    // return await database.query("Stichwortsuchverlauf",
+    //     columns: ["id", "datetime", "suchbegriff"],
+    //     where: 'suchbegriff = ?',
+    //     whereArgs: [suchbegriff],
+    //     orderBy: "datetime ASC");
+    return await database.rawQuery("""SELECT id,datetime,suchbegriff FROM Stichwortsuchverlauf ORDER BY datetime""");
   }
 
   Future<List<Suchbegriff>> fetchSuchverlauf() async {
