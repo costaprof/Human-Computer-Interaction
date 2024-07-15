@@ -68,10 +68,10 @@ class _ScanResultsPageState extends State<ScanResultsPage> {
         items[i]['menge'] = double.tryParse(mengeControllers[i].text) ?? 0.0;
         items[i]['einheit'] = einheitControllers[i].text;
 
-        //TODO: Save each item to the database
         await datenDb.addInventarZutat(
-          zutatID: -1,
+          name: items[i]['name'],
           anzahl: items[i]['menge'],
+          einheit: items[i]['einheit'],
         );
       }
       print(jsonEncode(items));

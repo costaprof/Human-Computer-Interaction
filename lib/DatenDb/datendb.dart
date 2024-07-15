@@ -46,7 +46,7 @@ class DatenDb extends ChangeNotifier {
   RezepteTable rezepteTable = RezepteTable();
   RezeptZutatenTable rezeptZutatenTable = RezeptZutatenTable();
   StichwortsuchverlaufTable stichwortsuchverlaufTable =
-  StichwortsuchverlaufTable();
+      StichwortsuchverlaufTable();
   ZutatenTable zutatenTable = ZutatenTable();
   MeineRezepteTable meineRezepteTable = MeineRezepteTable();
   MealApiService mealApiService = MealApiService();
@@ -81,7 +81,7 @@ class DatenDb extends ChangeNotifier {
     //     notizen: "noted");
 
     ByteData bNoImageAvailable =
-    await rootBundle.load('assets/no-image-available.jpg');
+        await rootBundle.load('assets/no-image-available.jpg');
     uNoImageAvailable = bNoImageAvailable.buffer.asUint8List();
     // await rezepteTable.updateRezeptImage(id: 1, image: bytes2);
 
@@ -178,7 +178,7 @@ class DatenDb extends ChangeNotifier {
 
       try {
         final ByteData imageByteData =
-        await NetworkAssetBundle(Uri.parse(imageUrl)).load(imageUrl);
+            await NetworkAssetBundle(Uri.parse(imageUrl)).load(imageUrl);
         final Uint8List imageUint8List = imageByteData.buffer.asUint8List();
         await addToRezepte(
             id: idMeal,
@@ -192,7 +192,7 @@ class DatenDb extends ChangeNotifier {
           final measureRaw = map['strMeasure$i'];
           if (ingredient != null && ingredient.isNotEmpty) {
             var (anzahl, measure) =
-            rezepteTable.splitApiMeasure(measureRaw: measureRaw);
+                rezepteTable.splitApiMeasure(measureRaw: measureRaw);
 
             int zutatID = await zutatenTable.getZutatId(
                 name: ingredient, einheit: measure);
@@ -217,34 +217,38 @@ class DatenDb extends ChangeNotifier {
     await fetchKochverlauf();
   }
 
-  Future<void> addListZutat({
-    required String table,
-    required String name,
-    String einheit = "",
-    required double anzahl,
-    int erledigt = -1
-  }) async {
+  Future<void> addListZutat(
+      {required String table,
+      required String name,
+      String einheit = "",
+      required double anzahl,
+      int erledigt = -1}) async {
     int zutatID = await zutatenTable.getZutatId(name: name, einheit: einheit);
     if (zutatID == -1) {
       zutatID = await getIdCounter(table: "Zutaten");
       addZutat(id: zutatID, name: name, einheit: einheit);
     }
-    await listZutatenTable.addListZutatByID(zutatID: zutatID,
-        table: table,
-        anzahl: anzahl,
-        erledigt: erledigt);
+    await listZutatenTable.addListZutatByID(
+        zutatID: zutatID, table: table, anzahl: anzahl, erledigt: erledigt);
   }
 
   Future<void> addEinkaufZutat(
-      {required String name, String einheit = "", double anzahl = -1, int erledigt = -1}) async {
+      {required String name,
+      String einheit = "",
+      double anzahl = -1,
+      int erledigt = -1}) async {
     await addListZutat(
         table: "Einkaufsliste", name: name, anzahl: anzahl, erledigt: erledigt);
     await fetchEinkaufsliste();
   }
 
   Future<void> addInventarZutat(
-      {required String name, String einheit = "", double anzahl = -1, int erledigt = -1}) async {
-    await addListZutat(table: "Inventar", name: name, anzahl: anzahl, erledigt: erledigt);
+      {required String name,
+      String einheit = "",
+      double anzahl = -1,
+      int erledigt = -1}) async {
+    await addListZutat(
+        table: "Inventar", name: name, anzahl: anzahl, erledigt: erledigt);
     await fetchInventar();
   }
 
@@ -258,11 +262,12 @@ class DatenDb extends ChangeNotifier {
     await fetchMeineRezepte();
   }
 
-  Future addToRezepte({required String name,
-    int id = -1,
-    String zubereitung = "",
-    String notizen = "",
-    image}) async {
+  Future addToRezepte(
+      {required String name,
+      int id = -1,
+      String zubereitung = "",
+      String notizen = "",
+      image}) async {
     // print('DatenDb().addRezept(name: name)');
     if (image == null || image == Image.memory(Uint8List(0))) {
       image = uNoImageAvailable;
@@ -276,8 +281,7 @@ class DatenDb extends ChangeNotifier {
     await fetchRezepte();
   }
 
-  Future<void> addSuchbegriff(
-      {required String suchbegriff}) async {
+  Future<void> addSuchbegriff({required String suchbegriff}) async {
     int id = await stichwortsuchverlaufTable.getIdBySuchbegriff(
         suchbegriff: suchbegriff);
     if (id == -1) {
@@ -289,9 +293,10 @@ class DatenDb extends ChangeNotifier {
     await fetchSuchverlauf();
   }
 
-  Future<void> addZutatZuRezept({required int rezeptID,
-    required int zutatID,
-    required double anzahl}) async {
+  Future<void> addZutatZuRezept(
+      {required int rezeptID,
+      required int zutatID,
+      required double anzahl}) async {
     //print('DatenDb().addZutatZuRezept(rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl)');
     await rezeptZutatenTable.addZutatZuRezept(
         rezeptID: rezeptID, zutatID: zutatID, anzahl: anzahl);
@@ -302,7 +307,7 @@ class DatenDb extends ChangeNotifier {
       {required String name, int id = -1, String einheit = ""}) async {
     // print('DatenDb().addZutat(name: name)');
     int zutatId =
-    await zutatenTable.addZutat(name: name, id: id, einheit: einheit);
+        await zutatenTable.addZutat(name: name, id: id, einheit: einheit);
     if (zutatId == -1) {
       await fetchZutaten();
       notifyListeners();
@@ -344,7 +349,7 @@ class DatenDb extends ChangeNotifier {
 
   Future<void> fetchEinkaufsliste() async {
     einkaufsliste =
-    await listZutatenTable.fetchListZutaten(table: "Einkaufsliste");
+        await listZutatenTable.fetchListZutaten(table: "Einkaufsliste");
   }
 
   Future<void> fetchInventar() async {
@@ -395,12 +400,11 @@ class DatenDb extends ChangeNotifier {
     notifyListeners();
   }
 
-
   Future<int> getIdCounter({required String table}) async {
     final database = await DatabaseService().database;
     List<Map<String, Object?>> map = await database.query('sqlite_sequence',
-        columns: ["*"],
-        where: "name = ${table}");
+        columns: ["*"], where: "name = ?", whereArgs: [table]);
+
     int idCounter = int.parse(map.first['seq'].toString());
     return idCounter + 1;
   }
@@ -448,11 +452,12 @@ class DatenDb extends ChangeNotifier {
     fetchInventar();
   }
 
-  Future<void> updateRezept({required int id,
-    String name = "",
-    double bewertung = -1,
-    String zubereitung = "",
-    String notizen = ""}) async {
+  Future<void> updateRezept(
+      {required int id,
+      String name = "",
+      double bewertung = -1,
+      String zubereitung = "",
+      String notizen = ""}) async {
     await rezepteTable.updateRezept(
         id: id, name: name, zubereitung: zubereitung, notizen: notizen);
     await fetchRezepte();

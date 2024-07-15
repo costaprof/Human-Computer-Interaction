@@ -78,17 +78,6 @@ class ListZutatenTable {
     }
   }
 
-  Future<ListZutat?> fetchListZutatByID(
-      {required int zutatID, required String table}) async {
-    List<Map<String, Object?>> lRawZutaten =
-        await fetchRawListZutatByID(zutatID: zutatID, table: table);
-    if (lRawZutaten.isEmpty) {
-      return null;
-    } else {
-      return ListZutat.fromSqfliteDatabase(lRawZutaten.first);
-    }
-  }
-
   Future<List<ListZutat>> fetchListZutaten({required String table}) async {
     // print('ListZutatenTable().fetchRezepte(table: table)');
     List<Map<String, Object?>> lRawZutaten =
