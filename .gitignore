@@ -3,7 +3,7 @@
 
 *.env
 env.g.dart
-lib/services/api_key.dart
+lib/services/api_keys.dart
 # Miscellaneous
 *.class
 *.lock
@@ -140,3 +140,4 @@ app.*.symbols
 !/dev/ci/**/Gemfile.lock
 !.vscode/settings.json
 .vscode/settings.json
+lib/services/api_key.dart

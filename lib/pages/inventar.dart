@@ -4,6 +4,7 @@ import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/services/my_food_db.dart';
 import 'package:was_essen/utils.dart';
 import 'package:was_essen/widgets/item_carousel.dart';
+import 'package:was_essen/pages/refrigerator_scanner/scanner.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import '../../models/list_zutat.dart';
@@ -107,6 +108,10 @@ class InventarState extends State<InventarList> {
 
   void _handleOpenScanner() {
     // Define another action here
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => const RefrigeratorScannerPage()));
     print('todo');
   }
 

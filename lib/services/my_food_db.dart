@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:queue/queue.dart';
-import './api_key.dart';
+import 'api_key.dart';
 
 class MealApiService {
   static const String _baseUrl =

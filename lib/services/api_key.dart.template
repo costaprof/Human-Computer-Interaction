@@ -1,2 +1,2 @@
 const MEALDB_API_KEY = "";
-const OPENAPI_API_KEY = "";
+const OPENAI_API_KEY= "";
