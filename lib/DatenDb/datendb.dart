@@ -230,6 +230,7 @@ class DatenDb extends ChangeNotifier {
     }
     await listZutatenTable.addListZutatByID(
         zutatID: zutatID, table: table, anzahl: anzahl, erledigt: erledigt);
+    notifyListeners();
   }
 
   Future<void> addEinkaufZutat(
@@ -354,10 +355,12 @@ class DatenDb extends ChangeNotifier {
 
   Future<void> fetchInventar() async {
     inventar = await listZutatenTable.fetchListZutaten(table: "Inventar");
+    notifyListeners();
   }
 
   Future<void> fetchMeineRezepte() async {
     meineRezepte = await meineRezepteTable.fetchMeineRezepte();
+    notifyListeners();
   }
 
   Future<void> fetchRezeptByID({required int id}) async {

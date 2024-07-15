@@ -1,6 +1,6 @@
 class Zutat {
   final int id;
-  final String name;
+  String name;
   final String einheit;
 
   Zutat({

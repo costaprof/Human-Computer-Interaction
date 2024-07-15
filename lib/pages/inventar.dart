@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_speed_dial/flutter_speed_dial.dart'; // Import the package
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:provider/provider.dart';
 import 'package:was_essen/models/rezept.dart';
 import 'package:was_essen/services/my_food_db.dart';
 import 'package:was_essen/utils.dart';
+import 'package:was_essen/widgets/empty_page_placeholder.dart';
 import 'package:was_essen/widgets/item_carousel.dart';
 import 'package:was_essen/pages/refrigerator_scanner/scanner.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import '../../models/list_zutat.dart';
+import '../../DatenDb/datendb.dart';
 
 class Inventar extends StatelessWidget {
   const Inventar({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const InventarList();
+    return ChangeNotifierProvider(
+      create: (context) => DatenDb(),
+      child: const InventarList(),
+    );
   }
 }
 
@@ -26,11 +32,6 @@ class InventarList extends StatefulWidget {
 }
 
 class InventarState extends State<InventarList> {
-  List<ListZutat> inventoryItems = [
-    ListZutat(id: 0, name: 'Butter', erledigt: true, anzahl: 2, einheit: ''),
-    ListZutat(id: 0, name: 'Rice', erledigt: false, anzahl: 2, einheit: 'gramm'),
-  ];
-
   List<Rezept> recipes = [];
 
   @override
@@ -40,8 +41,9 @@ class InventarState extends State<InventarList> {
   }
 
   void _fetchAndLogRecipes() async {
+    final datenDb = Provider.of<DatenDb>(context);
     List<String> ingredientNames =
-        inventoryItems.map((item) => item.name).toList();
+        datenDb.inventar.map((item) => item.name).toList();
     MealApiService apiService = MealApiService();
 
     try {
@@ -62,29 +64,28 @@ class InventarState extends State<InventarList> {
   }
 
   void _removeItem(ListZutat item) {
-    setState(() {
-      inventoryItems.remove(item);
-      _fetchAndLogRecipes();
-    });
+    final datenDb = Provider.of<DatenDb>(context, listen: false);
+    datenDb.deleteInventarZutat(zutatID: item.id);
+    _fetchAndLogRecipes();
   }
 
   void _updateItem(ListZutat updatedItem, bool? erledigt) {
-    setState(() {
-      int index =
-          inventoryItems.indexWhere((item) => item.name == updatedItem.name);
-      if (index != -1) {
-        inventoryItems[index].erledigt =
-            erledigt ?? inventoryItems[index].erledigt;
-        _fetchAndLogRecipes();
-      }
-    });
+    final datenDb = Provider.of<DatenDb>(context, listen: false);
+    datenDb.updateInventarZutat(
+      zutatID: updatedItem.id,
+      erledigt: erledigt ?? updatedItem.erledigt ? 1 : 0,
+    );
+    _fetchAndLogRecipes();
   }
 
   void _addItem(ListZutat newItem) {
-    setState(() {
-      inventoryItems.add(newItem);
-      _fetchAndLogRecipes(); // Fetch and log recipes after adding an item
-    });
+    final datenDb = Provider.of<DatenDb>(context, listen: false);
+    datenDb.addInventarZutat(
+      name: newItem.name,
+      anzahl: newItem.anzahl,
+      erledigt: newItem.erledigt ? 1 : 0,
+    );
+    _fetchAndLogRecipes();
   }
 
   void _handleAddItem() {
@@ -97,62 +98,91 @@ class InventarState extends State<InventarList> {
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
           child: ZutatHinzufuegenBottomSheet(
-              onAddItem: (String name, double menge) {
-            _addItem(ListZutat(
-                id: 0, name: name, erledigt: false, anzahl: menge, einheit: ''));
-          }),
+            onAddItem: (String name, double menge) {
+              _addItem(ListZutat(
+                id: 0,
+                name: name,
+                erledigt: false,
+                anzahl: menge,
+                einheit: '',
+              ));
+            },
+          ),
         );
       },
     );
   }
 
   void _handleOpenScanner() {
-    // Define another action here
     Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (context) => const RefrigeratorScannerPage()));
-    print('todo');
+      context,
+      MaterialPageRoute(
+        builder: (context) => const RefrigeratorScannerPage(),
+      ),
+    );
+  }
+
+  void _updateItemName(ListZutat updatedItem, String newName) {
+    final datenDb = Provider.of<DatenDb>(context, listen: false);
+    int index =
+        datenDb.inventar.indexWhere((item) => item.name == updatedItem.name);
+    if (index != -1) {
+      datenDb.inventar[index].name = newName;
+      _fetchAndLogRecipes();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            ItemList(
-              items: inventoryItems,
-              onItemChanged: _updateItem,
-              onItemDeleted: _removeItem,
-              listKey: GlobalKey<AnimatedListState>(),
-            ),
-            ItemCarousel(
-              title: 'Recipes with current ingredients',
-              items: recipes,
-              onItemClicked: (int id) {
-                final openRezept =
-                    recipes.firstWhere((rezept) => rezept.id == id);
+    final datenDb = Provider.of<DatenDb>(context);
 
-                handleRecipeClicked(context, openRezept);
-              },
+    return Scaffold(
+      body: datenDb.inventar.isEmpty
+          ? const Center(
+              child: EmptyPagePlaceholder(
+                title: "Your inventory is empty!",
+                message:
+                    "Add items manually, or scan your pantry with your camera.",
+              ),
+            )
+          : SingleChildScrollView(
+              child: Column(
+                children: [
+                  const SizedBox(height: 20),
+                  ItemList(
+                    items: datenDb.inventar,
+                    onItemChanged: _updateItem,
+                    onItemNameChanged: _updateItemName,
+                    onItemDeleted: _removeItem,
+                    listKey: GlobalKey<AnimatedListState>(),
+                  ),
+                  ItemCarousel(
+                    title: 'Recipes with current ingredients',
+                    items: recipes,
+                    onItemClicked: (int id) {
+                      final openRezept =
+                          recipes.firstWhere((rezept) => rezept.id == id);
+                      handleRecipeClicked(context, openRezept);
+                    },
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
-      ),
       floatingActionButton: SpeedDial(
         animatedIcon: AnimatedIcons.menu_close,
+        spaceBetweenChildren: 10,
         children: [
           SpeedDialChild(
             child: const Icon(Icons.add),
             label: 'Zutaten hinzufügen',
             onTap: _handleAddItem,
+            shape: const CircleBorder(),
           ),
           SpeedDialChild(
             child: const Icon(Icons.camera_alt_outlined),
             label: 'Kühlschrankscanner',
             onTap: _handleOpenScanner,
+            shape: const CircleBorder(),
           ),
         ],
       ),
