@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:was_essen/global_decoration.dart';
 import 'package:was_essen/models/search_History.dart';
 import 'package:was_essen/utils.dart';
+import 'package:intl/intl.dart';
 
 import 'DatenDb/datendb.dart';
 import 'models/rezept.dart';
-//import 'models/types.dart';
 import 'widgets/filter_recipe.dart';
 
 var isSearchClicked = ValueNotifier(true);
@@ -21,6 +22,9 @@ class SearchReciepe extends StatefulWidget {
 }
 
 class _SearchReciepeState extends State<SearchReciepe> {
+  List<Rezept> _foundRezepte = [];
+  List<Rezept> rezepte = [];
+  String suchbegriff = "";
   TextEditingController searchRezeptController = TextEditingController();
 
   // this is responsable to update the list dynamically depending on the length of it
@@ -29,8 +33,6 @@ class _SearchReciepeState extends State<SearchReciepe> {
   //Current Reciep List that need to be filtered
   List<Rezept> currentListReciep = [];
 
-  //@ 07/07/2024
-  //Made a List<SearchHistory> Class (Check Models) That Has by Default 5 SearchHistories with the Same SearchDate (DateTime.now())
 
   List<SearchHistory> stichwortSuchverlauf = [
     SearchHistory(searchValue: "Burger", searchedAt: DateTime.now()),
@@ -51,150 +53,197 @@ class _SearchReciepeState extends State<SearchReciepe> {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
+    _runFilter(suchbegriff, datendb);
     return Scaffold(
-      body: Column(
-        children: [
-          // const SizedBox(
-          //   height: 10,
-          // ),
-          Container(
-            // width: MediaQuery.of(context).size.width / 1.1 - 55,
-            decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey),
-                borderRadius: BorderRadius.circular(12),
-                color: Colors.grey),
-            child: /*SizedBox(
-              width: MediaQuery.of(context).size.width / 1.1,
-              child:*/ Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width / 1.1 - 55,
-                    child: TextField(
-                      controller: searchRezeptController,
-                      autofocus: false,
-                      style: const TextStyle(color: Colors.black),
-                      cursorColor: Colors.black,
-                      decoration: const InputDecoration(
-                        focusedBorder: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        border: OutlineInputBorder(),
-                        fillColor: Colors.grey,
-                        hintText: "Suche Rezept",
-                        hintStyle: TextStyle(color: Colors.black),
-                        // suffix: IconButton(onPressed: () => widget.controller.clear, icon: icon)
+      body: Padding(
+        padding: const EdgeInsets.all(10.0),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+/*                GestureDetector(
+                  onTap: () {
+                    isSearchClicked.value = true;
+                    setState(() {
+                    });
+                  },
+                  child:*/
+                Container(
+                  height: MediaQuery.of(context).size.width * 0.16,
+                  width: MediaQuery.of(context).size.width * 0.77,
+                  decoration: getBoxDeco(12, Colors.grey),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10),
+                    child: SizedBox(
+                      //width: MediaQuery.of(context).size.width / 1.1 - 55,
+                      child: TextField(
+                        controller: searchRezeptController,
+                        // autofocus: false,
+                        style: const TextStyle(color: Colors.black),
+                        cursorColor: Colors.black,
+                        decoration: InputDecoration(
+                          focusedBorder: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          labelText: "Suche nach Rezept",
+                          suffixIcon: getSearchIconButton(),
+                        ),
+                        onEditingComplete: () {
+                          onEditSearchCompleted(searchRezeptController.text);
+                          filterRecieps(searchRezeptController.text);
+                          isSearchClicked.value = false;
+                        },
                       ),
-                      onEditingComplete: () {
-                        onEditSearchCompleted(searchRezeptController.text);
-                        filterRecieps(searchRezeptController.text);
-                        isSearchClicked.value = false;
-                      },
-                      onTap: () {
-                        setState(() {
-                          isSearchClicked.value = true;
-                        });
-                      },
-                      /*onChanged: (val) {
-                    widget.onChanged(val);
-                                },*/
                     ),
                   ),
-                  // SearchBox(
-                  //   hintText: "",
-                  //   controller: searchRecipeController,
-                  //   onChanged: filterRecieps,
-                  //   boxWidth: MediaQuery.of(context).size.width / 1.1 - 55,
-                  //   onEditFinished: onEditSearchCompleted,
-                  // ),
-                  GestureDetector(
-                    onTap: () {
-                      //When I click on button open a Bottom Menu
-                      openFilterMenu();
-                    },
-                    child: Container(
-                      height: 50,
-                      width: 50,
-                      decoration: getBoxDeco(8, Colors.grey),
-                      child: const Center(
-                        child: Icon(
-                          Icons.tune_outlined,
-                          color: Colors.black,
-                        ),
+                ),
+                // ),
+                GestureDetector(
+                  onTap: () {
+                    //When I click on button open a Bottom Menu
+                    openFilterMenu();
+                  },
+                  child: Container(
+                    height: MediaQuery.of(context).size.width * 0.16,
+                    width: MediaQuery.of(context).size.width * 0.16,
+                    decoration: getBoxDeco(12, Colors.grey),
+                    child: const Center(
+                      child: Icon(
+                        Icons.tune_outlined,
+                        color: Colors.black,
                       ),
                     ),
-                  )
-                ],
-              ),
-            // ),
-          ),
-          // const SizedBox(
-          //   height: 10,
-          // ),
-      
-          //Show Last Search History filtered on DateTime
-      
-          historySearchWidget(),
-          const SizedBox(
-            height: 10,
-          ),
-          //Here List of Recipe after Filtring them
-      
-          Expanded(child: recieListWidget())
-        ],
+                  ),
+                )
+              ],
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            ValueListenableBuilder(
+                valueListenable: isSearchClicked,
+                builder: (context, value, _) {
+                  if (isSearchClicked.value) {
+                    return Expanded(
+                      child: ListView.builder(
+                          itemCount: stichwortSuchverlauf.length,
+                          itemBuilder: (context, index) {
+                            return ListTile(
+                              //leading: stichwortSuchverlauf.elementAt(index).image,
+                              title: Text(
+                                stichwortSuchverlauf
+                                    .elementAt(index)
+                                    .searchValue!,
+                              ),
+                              subtitle: Text(DateFormat('yyyy-MM-dd HH:mm:ss').format(stichwortSuchverlauf
+                                  .elementAt(index)
+                                  .searchedAt!)),
+                              onTap: () {
+                                _onItemClicked(context, _foundRezepte.elementAt(index));
+                              },
+                            );
+                          }),
+                    );
+                  } else {
+                    return Expanded(child: recieListWidget());
+                  }
+                }),
+            //Here List of Recipe after Filtring them
+          ],
+        ),
       ),
     );
   }
 
-  Widget historySearchWidget() {
-    return ValueListenableBuilder(
-        valueListenable: isSearchClicked,
-        builder: (context, value, _) {
-          if (isSearchClicked.value) {
-            return SizedBox(
-              width: MediaQuery.of(context).size.width / 1.1,
-              child: Column(
-                children: [
-                  for (int i = 0; i < stichwortSuchverlauf.length; i++)
-                    Column(
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              searchRezeptController.text = stichwortSuchverlauf
-                                  .elementAt(i)
-                                  .searchValue!;
-                              filterRecieps(searchRezeptController.text);
-                              isSearchClicked.value = false;
-                            });
-                          },
-                          child: historySearchContainer(
-                              stichwortSuchverlauf.elementAt(i).searchValue!),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        )
-                      ],
-                    )
-                ],
-              ),
-            );
-          }
-
-          return Container();
-        });
+  IconButton getSearchIconButton() {
+    if (isSearchClicked.value) {
+      return IconButton(
+          onPressed: () {
+            onEditSearchCompleted(searchRezeptController.text);
+            filterRecieps(searchRezeptController.text);
+            isSearchClicked.value = false;
+          },
+          icon: const Icon(Icons.search));
+    } else {
+      return IconButton(
+          onPressed: () {
+            searchRezeptController.clear();
+            setState(() {
+              isSearchClicked.value = true;
+            });
+          },
+          icon: const Icon(Icons.close));
+    }
   }
+
+  void _runFilter(String enteredKeyword, DatenDb datendb) {
+    List<Rezept> results = [];
+    List<Rezept> dbRezept = datendb.meineRezepte;
+    if (!listEquals(rezepte, dbRezept)) {
+      rezepte = dbRezept;
+    }
+    if (enteredKeyword.isEmpty) {
+      results = rezepte;
+    } else {
+      results = rezepte
+          .where((rezept) =>
+          rezept.name.toLowerCase().contains(enteredKeyword.toLowerCase()))
+          .toList();
+    }
+    setState(() {
+      _foundRezepte = results;
+    });
+  }
+  // Widget historySearchWidget() {
+  //   return ValueListenableBuilder(
+  //       valueListenable: isSearchClicked,
+  //       builder: (context, value, _) {
+  //         if (isSearchClicked.value) {
+  //           return SizedBox(
+  //             width: MediaQuery.of(context).size.width / 1.1,
+  //             child: Column(
+  //               children: [
+  //                 for (int i = 0; i < stichwortSuchverlauf.length; i++)
+  //                   Column(
+  //                     children: [
+  //                       GestureDetector(
+  //                         onTap: () {
+  //                           setState(() {
+  //                             searchRezeptController.text = stichwortSuchverlauf
+  //                                 .elementAt(i)
+  //                                 .searchValue!;
+  //                             filterRecieps(searchRezeptController.text);
+  //                             isSearchClicked.value = false;
+  //                           });
+  //                         },
+  //                         child: historySearchContainer(
+  //                             stichwortSuchverlauf.elementAt(i).searchValue!),
+  //                       ),
+  //                       const SizedBox(
+  //                         height: 10,
+  //                       )
+  //                     ],
+  //                   )
+  //               ],
+  //             ),
+  //           );
+  //         }
+  //
+  //         return Container();
+  //       });
+  // }
 
   //value of History Search
 
-  Widget historySearchContainer(String searchValue) {
-    return Container(
-      decoration: getBoxDeco(8, Colors.white),
-      padding: const EdgeInsets.all(8),
-      child: Center(
-        child: Text(searchValue),
-      ),
-    );
-  }
+  // Widget historySearchContainer(String searchValue) {
+  //   return Container(
+  //     decoration: getBoxDeco(8, Colors.white),
+  //     padding: const EdgeInsets.all(8),
+  //     child: Center(
+  //       child: Text(searchValue),
+  //     ),
+  //   );
+  // }
 
   //delete SearchHistory Btn for specific Search Value
   Widget deleteSearchValueBtn(String searchValue) {
@@ -211,26 +260,26 @@ class _SearchReciepeState extends State<SearchReciepe> {
         ));
   }
 
-  //--FILTER Button Widget
-  Widget filterBtnWidget() {
-    return GestureDetector(
-      onTap: () {
-        //When I click on button open a Bottom Menu
-        openFilterMenu();
-      },
-      child: Container(
-        height: 50,
-        width: 50,
-        decoration: getBoxDeco(8, Colors.grey),
-        child: const Center(
-          child: Icon(
-            Icons.tune_outlined,
-            color: Colors.black,
-          ),
-        ),
-      ),
-    );
-  }
+  // //--FILTER Button Widget
+  // Widget filterBtnWidget() {
+  //   return GestureDetector(
+  //     onTap: () {
+  //       //When I click on button open a Bottom Menu
+  //       openFilterMenu();
+  //     },
+  //     child: Container(
+  //       height: 50,
+  //       width: 50,
+  //       decoration: getBoxDeco(8, Colors.grey),
+  //       child: const Center(
+  //         child: Icon(
+  //           Icons.tune_outlined,
+  //           color: Colors.black,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   //Reciep List Widget
   Widget recieListWidget() {

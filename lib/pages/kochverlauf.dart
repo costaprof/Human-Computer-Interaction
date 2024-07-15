@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:provider/provider.dart';
 
-import '../widgets/alle_rezepte.dart';
 import '../../DatenDb/datendb.dart';
-import '../../models/rezept.dart';
 import '../../models/date_rezept.dart';
+import '../../models/rezept.dart';
 import '../../widgets/rezept_karte.dart';
+import '../../widgets/rezept_list.dart';
+import '../widgets/alle_rezepte.dart';
 
 class KochVerlauf extends StatefulWidget {
   const KochVerlauf({super.key});
@@ -44,26 +45,6 @@ class _KochVerlaufState extends State<KochVerlauf> {
     });
   }
 
-  void _onItemClicked(BuildContext context, Rezept rezept) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => DraggableScrollableSheet(
-        initialChildSize: 1.0,
-        minChildSize: 0.4,
-        maxChildSize: 1.0,
-        expand: true,
-        builder: (context, scrollController) => SingleChildScrollView(
-          controller: scrollController,
-          child: RezeptKarte(
-            rezept: rezept,
-            scrollController: scrollController,
-          ),
-        ),
-      ),
-    );
-  }
-
   void _handleAlleRezepte() {
     Navigator.push(
       context,
@@ -90,79 +71,65 @@ class _KochVerlaufState extends State<KochVerlauf> {
     var datendb = context.watch<DatenDb>();
     _runFilter(suchbegriff, datendb);
     return Scaffold(
-      body: Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: Column(
-            children: [
-              TextField(
+      body: Column(
+        children: [
+          Padding(
+              padding: const EdgeInsets.only(left: 10.0, right: 10, bottom: 5),
+              child: TextField(
                 onChanged: (value) {
                   suchbegriff = value;
                   _runFilter(value, datendb);
                 },
                 decoration: const InputDecoration(
                     labelText: 'Search', suffixIcon: Icon(Icons.search)),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: _foundRezepte.length,
-                  itemBuilder: (context, index) => Card(
-                    key: ValueKey(_foundRezepte.elementAt(index).id),
-                    color: Colors.blue[600],
-                    elevation: 4,
-                    margin: const EdgeInsets.symmetric(vertical: 10),
-                    child: ListTile(
-                      leading: _foundRezepte.elementAt(index).image,
-                      title: Text(
-                        _foundRezepte.elementAt(index).name,
-                        style:
-                            const TextStyle(fontSize: 24, color: Colors.white),
-                      ),
-                      subtitle: _foundRezepte
-                          .elementAt(index)
-                          .getBewertungSterne(
-                              textColor: Colors.white,
-                              text1: "",
-                              text2: "",
-                              iconColor: Colors.yellow,
-                              iconSize: 20),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete),
-                        onPressed: () {
-                          deleteRezept(index, datendb, context);
-                        },
-                      ),
-                      onTap: () {
-                        _onItemClicked(context, _foundRezepte.elementAt(index));
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          )),
-      // floatingActionButton: FloatingActionButton(
-      //   onPressed: () {
-      //     Navigator.push(
-      //       context,
-      //       MaterialPageRoute(builder: (context) => const MeineRezepte(rezeptListe: 0)),
-      //     );
-      //   },
-      //   backgroundColor: Colors.blue[600],
-      //   child: const Icon(Icons.list),
-      // ),
-       floatingActionButton: SpeedDial(
-         animatedIcon: AnimatedIcons.menu_close,
-         children: [
-           SpeedDialChild(
-             child: const Icon(Icons.list),
-             label: 'Alle Rezepte',
-             onTap: _handleAlleRezepte,
-           ),
-           // SpeedDialChild(
-           //   child: const Icon(Icons.camera_alt_outlined),
-           //   label: 'Kühlschrankscanner',
-           //   onTap: _handleOpenScanner,
-           // ),
+              )),
+          rezeptListView(rezepte: _foundRezepte, datendb: datendb)
+          // Expanded(
+          //   child: ListView.builder(
+          //     itemCount: _foundRezepte.length,
+          //     itemBuilder: (context, index) => Card(
+          //       key: ValueKey(_foundRezepte.elementAt(index).id),
+          //       color: Colors.blue[600],
+          //       elevation: 4,
+          //       margin: const EdgeInsets.symmetric(vertical: 10),
+          //       child: ListTile(
+          //         leading: _foundRezepte.elementAt(index).image,
+          //         title: Text(
+          //           _foundRezepte.elementAt(index).name,
+          //           style:
+          //               const TextStyle(fontSize: 24, color: Colors.white),
+          //         ),
+          //         subtitle: _foundRezepte
+          //             .elementAt(index)
+          //             .getBewertungSterne(
+          //                 textColor: Colors.white,
+          //                 text1: "",
+          //                 text2: "",
+          //                 iconColor: Colors.yellow,
+          //                 iconSize: 20),
+          //         trailing: IconButton(
+          //           icon: const Icon(Icons.delete),
+          //           onPressed: () {
+          //             deleteRezept(index, datendb, context);
+          //           },
+          //         ),
+          //         onTap: () {
+          //           _onItemClicked(context, _foundRezepte.elementAt(index));
+          //         },
+          //       ),
+          //     ),
+          //   ),
+          // ),
+        ],
+      ),
+      floatingActionButton: SpeedDial(
+        animatedIcon: AnimatedIcons.menu_close,
+        children: [
+          SpeedDialChild(
+            child: const Icon(Icons.list),
+            label: 'Alle Rezepte',
+            onTap: _handleAlleRezepte,
+          ),
         ],
       ),
     );

@@ -6,9 +6,9 @@ import '../DatenDb/datendb.dart';
 import '../models/rezept.dart';
 import '../widgets/rezept_karte.dart';
 import '../widgets/rezepte_add.dart';
+import '../widgets/rezept_list.dart';
 
 class AlleRezepte extends StatefulWidget {
-
   const AlleRezepte({super.key});
 
   @override
@@ -79,62 +79,30 @@ class _AlleRezepteState extends State<AlleRezepte> {
     _runFilter(suchbegriff, datendb);
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('Alle Rezepte'),
         leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.black),
-            onPressed: () {Navigator.of(context).pop();}),
+            onPressed: () {
+              Navigator.of(context).pop();
+            }),
       ),
-      body: Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: Column(
+      body: Column(
             children: [
-              const SizedBox(height: 20),
-              TextField(
-                onChanged: (value) {
-                  suchbegriff = value;
-                  _runFilter(value, datendb);
-                },
-                decoration: const InputDecoration(
-                    labelText: 'Search', suffixIcon: Icon(Icons.search)),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: _foundRezepte.length,
-                  itemBuilder: (context, index) => Card(
-                    key: ValueKey(_foundRezepte.elementAt(index).id),
-                    color: Colors.blue[600],
-                    elevation: 4,
-                    margin: const EdgeInsets.symmetric(vertical: 10),
-                    child: ListTile(
-                      leading: _foundRezepte.elementAt(index).image,
-                      title: Text(
-                        _foundRezepte.elementAt(index).name,
-                        style:
-                            const TextStyle(fontSize: 24, color: Colors.white),
-                      ),
-                      subtitle: _foundRezepte
-                          .elementAt(index)
-                          .getBewertungSterne(
-                              textColor: Colors.white,
-                              text1: "",
-                              text2: "",
-                              iconColor: Colors.yellow,
-                              iconSize: 20),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete),
-                        onPressed: () {
-                          deleteRezept(index, datendb, context);
-                        },
-                      ),
-                      onTap: () {
-                        _onItemClicked(context, _foundRezepte.elementAt(index));
-                      },
-                    ),
-                  ),
+              Padding(
+                padding: const EdgeInsets.only(left: 10.0, right: 10, bottom: 5),
+                child: TextField(
+                  onChanged: (value) {
+                    suchbegriff = value;
+                    _runFilter(value, datendb);
+                  },
+                  decoration: const InputDecoration(
+                      labelText: 'Search', suffixIcon: Icon(Icons.search)),
                 ),
               ),
+              rezeptListView(rezepte: _foundRezepte, datendb: datendb)
             ],
-          )),
+          ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
@@ -142,7 +110,7 @@ class _AlleRezepteState extends State<AlleRezepte> {
             MaterialPageRoute(builder: (context) => const AddRezeptScreen()),
           );
         },
-        backgroundColor: Colors.blue[600],
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         child: const Icon(Icons.add),
       ),
     );

@@ -27,7 +27,7 @@ class Rezept {
         bewertung: map['bewertung']?.toDouble() ?? -1.0,
         zubereitung: map['zubereitung'] ?? '',
         notizen: map['notizen'] ?? '',
-        image: Image.memory(Uint8List.fromList(map['image']),gaplessPlayback: true,),
+        image: Image.memory(Uint8List.fromList(map['image']),gaplessPlayback: true),
         zutaten: [],
       );
 
@@ -92,7 +92,7 @@ class Rezept {
     );
   }
 
-  Row getBewertungSterne(
+  Widget getBewertungSterne(
       {double iconSize = 16,
       double fontSize = 16,
       Color textColor = Colors.grey,
@@ -225,11 +225,6 @@ class Rezept {
         ],
       );
     }
-    return Row(children: [
-      Text(
-        text2,
-        style: TextStyle(fontSize: fontSize, color: textColor),
-      )
-    ]);
+    return Container();
   }
 }

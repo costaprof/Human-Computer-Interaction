@@ -85,6 +85,8 @@ class DatenDb extends ChangeNotifier {
     uNoImageAvailable = bNoImageAvailable.buffer.asUint8List();
     // await rezepteTable.updateRezeptImage(id: 1, image: bytes2);
 
+    await fetchMeineRezepte();
+    await fetchKochverlauf();
     //await addRezeptFromMfdId(id: 52932);
     // await fetchRezepte();
     // await fetchZutaten();
