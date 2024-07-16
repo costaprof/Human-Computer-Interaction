@@ -1,13 +1,10 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:was_essen/DatenDb/rezepte_table.dart';
 
 import '../models/rezept.dart';
-import '../models/rezept_zutat.dart';
 import '../services/my_food_db.dart';
 import '../widgets/rezept_karte.dart';
-import 'DatenDb/datendb.dart';
 
 Future<List<Rezept>> fetchRecipesByCategory(
     {required MealApiService apiService, required String category}) async {
@@ -27,8 +24,7 @@ Future<List<Rezept>> fetchRecipesByCategory(
         }
       }
       for (int idMeal in idMeals) {
-        Rezept? sqRezept =
-            await rezepteTable.fetchRezeptByID(id: idMeal);
+        Rezept? sqRezept = await rezepteTable.fetchRezeptByID(id: idMeal);
         if (sqRezept != null) {
           rezepte.add(sqRezept);
         }
@@ -42,27 +38,26 @@ Future<List<Rezept>> fetchRecipesByCategory(
 }
 
 Future<void> handleRecipeClicked(BuildContext context, Rezept rezept) async {
+  Navigator.of(context).push(
+    PageRouteBuilder(
+      reverseTransitionDuration: Durations.short4,
+      pageBuilder: (context, animation, secondaryAnimation) =>
+          RezeptKarte(rezept: rezept),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        const begin = Offset(0.0, 1.0);
+        const end = Offset(0.0, 0.0);
+        const curve = Curves.easeInOut;
 
+        var tween =
+            Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+        var offsetAnimation = animation.drive(tween);
 
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) => DraggableScrollableSheet(
-          initialChildSize: 1.0,
-          minChildSize: 0.4,
-          maxChildSize: 1.0,
-          expand: true,
-          builder: (context, scrollController) => SingleChildScrollView(
-            controller: scrollController,
-            child: RezeptKarte(
-              rezept: rezept,
-              scrollController: scrollController,
-            ),
-          ),
-        ),
-      );
-    // }
-  // } catch (error) {
-  //   print('Error fetching recipe details: $error');
-  // }
+        return SlideTransition(
+          position: offsetAnimation,
+          child: child,
+        );
+      },
+      transitionDuration: const Duration(milliseconds: 300),
+    ),
+  );
 }

@@ -1,22 +1,19 @@
 import 'database_service.dart';
 import '../models/date_rezept.dart';
-import 'package:flutter/material.dart';
 import 'rezepte_table.dart';
 
-class KochverlaufTable{
+class KochverlaufTable {
   RezepteTable rezepteTable = RezepteTable();
 
-  Future<void> addToKochverlauf({
-    required int rezeptID,
-    required DateTime datetime}) async {
+  Future<void> addToKochverlauf(
+      {required int rezeptID, required DateTime datetime}) async {
     final database = await DatabaseService().database;
     if (!await rezepteTable.checkIfRezeptIdNotExists(id: rezeptID)) {
-      if(await fetchKochverlaufById(rezeptID: rezeptID)==null){
-        await database.insert("Kochverlauf",
-            {
-              "rezeptID": rezeptID,
-              "datetime": datetime.millisecondsSinceEpoch.toInt()
-            });
+      if (await fetchKochverlaufById(rezeptID: rezeptID) == null) {
+        await database.insert("Kochverlauf", {
+          "rezeptID": rezeptID,
+          "datetime": datetime.millisecondsSinceEpoch.toInt()
+        });
       }
     }
   }
@@ -28,24 +25,28 @@ class KochverlaufTable{
         .delete("Kochverlauf", where: 'rezeptID = ?', whereArgs: [rezeptID]);
   }
 
-  Future<List<Map<String, Object?>>> fetchRawKochverlaufById({required int rezeptID}) async {
+  Future<List<Map<String, Object?>>> fetchRawKochverlaufById(
+      {required int rezeptID}) async {
     final database = await DatabaseService().database;
-    return await database.rawQuery("""SELECT rezeptID,datetime,name,bewertung,zubereitung,notizen,image FROM Rezepte JOIN Kochverlauf ON Rezepte.id = Kochverlauf.rezeptID WHERE rezeptID = ?;""",[rezeptID]);
+    return await database.rawQuery(
+        """SELECT rezeptID,datetime,name,bewertung,zubereitung,notizen,image FROM Rezepte JOIN Kochverlauf ON Rezepte.id = Kochverlauf.rezeptID WHERE rezeptID = ?;""",
+        [rezeptID]);
   }
 
   Future<DateRezept?> fetchKochverlaufById({required int rezeptID}) async {
     List<Map<String, Object?>> lRawDateRezept =
-    await fetchRawKochverlaufById(rezeptID: rezeptID);
-    if(lRawDateRezept.isEmpty){
+        await fetchRawKochverlaufById(rezeptID: rezeptID);
+    if (lRawDateRezept.isEmpty) {
       return null;
-    }else{
+    } else {
       return DateRezept.fromSqfliteDatabase(lRawDateRezept.first);
     }
   }
 
   Future<List<Map<String, Object?>>> fetchRawKochverlauf() async {
     final database = await DatabaseService().database;
-    return await database.rawQuery("""SELECT rezeptID,datetime,name,bewertung,zubereitung,notizen,image FROM Rezepte JOIN Kochverlauf ON Rezepte.id = Kochverlauf.rezeptID;""");
+    return await database.rawQuery(
+        """SELECT rezeptID,datetime,name,bewertung,zubereitung,notizen,image FROM Rezepte JOIN Kochverlauf ON Rezepte.id = Kochverlauf.rezeptID;""");
   }
 
   Future<List<DateRezept>> fetchKochverlauf() async {

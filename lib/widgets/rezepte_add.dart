@@ -254,6 +254,15 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                 child: Column(
                   children: <Widget>[
                     Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: ElevatedButton(
+                        onPressed: pickImage,
+                        child: const Text('Upload Image'),
+                      ),
+                    ),
+                    if (getImage() != null) getImage()!,
+                    const SizedBox(height: 30),
+                    Container(
                       width: 450.0,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10.0, vertical: 5),
@@ -275,14 +284,6 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                         },
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: ElevatedButton(
-                        onPressed: pickImage,
-                        child: const Text('Upload Image'),
-                      ),
-                    ),
-                    if (getImage() != null) getImage()!,
                     Container(
                       width: 450.0,
                       padding: const EdgeInsets.all(10.0),

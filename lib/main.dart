@@ -25,18 +25,18 @@ class WasSollIchEssen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    if(initialisiert==0){
+    if (initialisiert == 0) {
       hinzufugen(datendb);
-      initialisiert=1;
+      initialisiert = 1;
     }
     //insertInitialData(datendb);
-    //datendb.fetchAll();
+    // datendb.fetchAll();
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Was soll ich essen?',
       theme: ThemeData(
-        colorScheme:
-            ColorScheme.fromSeed(seedColor: Color.fromARGB(255, 65, 108, 10)),
+        colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color.fromARGB(255, 65, 108, 10)),
         useMaterial3: true,
       ),
       home: const MyHomePage(),

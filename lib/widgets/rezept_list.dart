@@ -4,8 +4,9 @@ import '../models/rezept.dart';
 import '../DatenDb/datendb.dart';
 import '../widgets/rezept_karte.dart';
 
-Expanded rezeptListView({required List<Rezept> rezepte, required DatenDb datendb}){
-  return               Expanded(
+Expanded rezeptListView(
+    {required List<Rezept> rezepte, required DatenDb datendb}) {
+  return Expanded(
     child: ListView.builder(
       itemCount: rezepte.length,
       itemBuilder: (context, index) => Card(
@@ -48,15 +49,15 @@ Expanded rezeptListView({required List<Rezept> rezepte, required DatenDb datendb
                               datendb.deleteFromRezepte(id: recipeId);
                               datendb.deleteRezeptZutaten(rezeptID: recipeId);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Recipe deleted successfully')),
+                                const SnackBar(
+                                    content:
+                                        Text('Recipe deleted successfully')),
                               );
                             },
                           ),
                         ),
                       ),
-                      rezepte
-                          .elementAt(index)
-                          .getBewertungSterne(
+                      rezepte.elementAt(index).getBewertungSterne(
                           textColor: Colors.white,
                           text1: "",
                           text2: "",
@@ -78,20 +79,11 @@ Expanded rezeptListView({required List<Rezept> rezepte, required DatenDb datendb
 }
 
 void _onItemClicked(BuildContext context, Rezept rezept) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    builder: (context) => DraggableScrollableSheet(
-      initialChildSize: 1.0,
-      minChildSize: 0.4,
-      maxChildSize: 1.0,
-      expand: true,
-      builder: (context, scrollController) => SingleChildScrollView(
-        controller: scrollController,
-        child: RezeptKarte(
-          rezept: rezept,
-          scrollController: scrollController,
-        ),
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => RezeptKarte(
+        rezept: rezept,
       ),
     ),
   );

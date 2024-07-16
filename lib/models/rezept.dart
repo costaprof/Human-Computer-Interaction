@@ -101,7 +101,7 @@ class Rezept {
       String text2 = 'Rezept wurde noch nicht bewertet',
       Color iconColor = Colors.black}) {
     Text text = Text(
-      '${text1}${bewertung}',
+      '$text1$bewertung',
       style: TextStyle(fontSize: fontSize, color: textColor),
     );
     if (bewertung > 4.75) {
