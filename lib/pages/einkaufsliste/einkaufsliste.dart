@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:provider/provider.dart';
 import 'package:was_essen/DatenDb/datendb.dart';
+import 'package:was_essen/pages/einkaufsliste/markt_suche.dart';
 import 'package:was_essen/widgets/empty_page_placeholder.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
@@ -134,6 +136,13 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
     });
   }
 
+  void marktSucheAufmachen(BuildContext context, List<ListZutat> l) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => MarktSucheScreen(items: l)),
+    );
+  }
+
   Widget _buildRemovedItem(ListZutat item, Animation<double> animation) {
     return SizeTransition(
       sizeFactor: animation,
@@ -198,13 +207,25 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
                 ],
               ),
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _handleAddItem,
-        tooltip: 'Zutaten hinzufügen',
-        shape: const CircleBorder(),
-        child: const Icon(Icons.add),
+      floatingActionButton: SpeedDial(
+        icon: Icons.add,
+        activeIcon: Icons.close,
+        spaceBetweenChildren: 10,
+        children: [
+          SpeedDialChild(
+            child: const Icon(Icons.add),
+            label: 'Zutaten hinzufügen',
+            onTap: _handleAddItem,
+            shape: const CircleBorder(),
+          ),
+          SpeedDialChild(
+            child: const Icon(Icons.storefront),
+            label: 'Marktsuche',
+            onTap: () => marktSucheAufmachen(context, pendingItems),
+            shape: const CircleBorder(),
+          ),
+        ],
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 }

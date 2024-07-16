@@ -23,8 +23,7 @@ class EmptyPagePlaceholder extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               title,
-              style: const TextStyle(
-                  fontSize: 24, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             Text(
@@ -33,8 +32,7 @@ class EmptyPagePlaceholder extends StatelessWidget {
               style: const TextStyle(fontSize: 16, color: Colors.grey),
             ),
             const SizedBox(height: 30),
-            if (isLoading)
-              const CircularProgressIndicator(), // Show loading spinner if isLoading is true
+            if (isLoading) const CircularProgressIndicator(),
           ],
         ),
       ),

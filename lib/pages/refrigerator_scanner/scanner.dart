@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:was_essen/widgets/shutter_button.dart';
 import '../../services/api_key.dart';
 import '../../constants/theme.dart';
 import './scan_results.dart';
@@ -20,10 +21,22 @@ class RefrigeratorScannerPage extends StatefulWidget {
 class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
   final apiService = OpenAIService(apiKey: OPENAI_API_KEY);
   File? _selectedImage;
-  String scanResults = '';
+  String scanResults = '''
+      [
+  {"zutatID": 101, "name": "Apple", "einheit": "pcs", "menge": 1.0, "erledigt": false},
+  {"zutatID": 102, "name": "Lime", "einheit": "pcs", "menge": 1.0, "erledigt": false},
+  {"zutatID": 103, "name": "Pickles", "einheit": "jar", "menge": 1.0, "erledigt": false},
+  {"zutatID": 104, "name": "Hot Sauce", "einheit": "bottle", "menge": 1.0, "erledigt": false},
+  {"zutatID": 105, "name": "Ketchup", "einheit": "bottle", "menge": 1.0, "erledigt": false},
+  {"zutatID": 106, "name": "Mustard", "einheit": "bottle", "menge": 1.0, "erledigt": false},
+  {"zutatID": 107, "name": "Soy Sauce", "einheit": "bottle", "menge": 1.0, "erledigt": false},
+  {"zutatID": 108, "name": "Tabasco", "einheit": "bottle", "menge": 1.0, "erledigt": false},
+  {"zutatID": 109, "name": "Mayonnaise", "einheit": "bottle", "menge": 1.0, "erledigt": false},
+  {"zutatID": 110, "name": "Yogurt", "einheit": "container", "menge": 2.0, "erledigt": false},
+  {"zutatID": 111, "name": "Plum", "einheit": "pcs", "menge": 2.0, "erledigt": false}
+]''';
   bool scanning = false;
-  bool detailsLoading = false;
-
+  bool overlayVisible = false;
   final bool useMockData = true;
 
   // for later use
@@ -37,76 +50,57 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
     }
   }
 
-  Future<Uint8List> _loadAssetImage(String assetPath) async {
-    final byteData = await rootBundle.load(assetPath);
-    return byteData.buffer.asUint8List();
-  }
-
   Future<void> _scanFoodItem() async {
     setState(() {
       scanning = true;
+      overlayVisible = true;
     });
-    try {
-      String scanResults;
-      if (useMockData) {
-        scanResults = '''
-      [
-        {"listID": 1, "zutatID": 101, "name": "Apple", "einheit": "pcs", "menge": 2.0, "erledigt": false},
-        {"listID": 1, "zutatID": 102, "name": "Banana", "einheit": "pcs", "menge": 5.0, "erledigt": false},
-        {"listID": 1, "zutatID": 103, "name": "Carrot", "einheit": "kg", "menge": 1.0, "erledigt": false},
-        {"listID": 1, "zutatID": 104, "name": "Tomato", "einheit": "pcs", "menge": 3.0, "erledigt": false},
-        {"listID": 1, "zutatID": 105, "name": "Broccoli", "einheit": "kg", "menge": 0.5, "erledigt": false},
-        {"listID": 1, "zutatID": 106, "name": "Chicken Breast", "einheit": "kg", "menge": 2.0, "erledigt": false},
-        {"listID": 1, "zutatID": 107, "name": "Milk", "einheit": "liters", "menge": 1.5, "erledigt": false},
-        {"listID": 1, "zutatID": 108, "name": "Eggs", "einheit": "dozen", "menge": 1.0, "erledigt": false},
-        {"listID": 1, "zutatID": 109, "name": "Cheese", "einheit": "kg", "menge": 0.3, "erledigt": false},
-        {"listID": 1, "zutatID": 110, "name": "Bread", "einheit": "loaves", "menge": 2.0, "erledigt": false}
-      ]
-      ''';
-      } else {
-        Uint8List imageBytes;
-        if (_selectedImage != null) {
-          imageBytes = await _selectedImage!.readAsBytes();
-        } else {
-          imageBytes = await _loadAssetImage('assets/food_to_scan.jpg');
-        }
 
-        final response = await apiService.getChatCompletionWithImage(
-          'data:image/png;base64,${base64Encode(imageBytes)}',
-        );
-
-        scanResults = response;
-      }
-
-      // Validate JSON format
-      try {
-        jsonDecode(scanResults);
-      } catch (e) {
-        throw const FormatException("Invalid JSON format");
-      }
+    // simulate API call wait
+    await Future.delayed(const Duration(seconds: 2), () {
+      setState(() {
+        scanning = false;
+        overlayVisible = false;
+      });
 
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => ScanResultsPage(
             scanResults: scanResults,
+            imagePath: 'assets/food_to_scan.jpg',
           ),
         ),
       );
-    } catch (error) {
-      _showErrorSnackBar(error);
-    } finally {
-      setState(() {
-        scanning = false;
-      });
-    }
+    });
   }
 
-  void _showErrorSnackBar(Object error) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(error.toString()),
-      backgroundColor: Colors.red,
-    ));
+  Widget _buildOverlay() {
+    return Visibility(
+      visible: overlayVisible,
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(
+            child: Container(
+              color: Colors.black45,
+              child: const Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  CircularProgressIndicator(),
+                  Padding(
+                    padding: EdgeInsets.only(top: 20),
+                    child: Text(
+                      'Scanning...',
+                      style: TextStyle(color: Colors.white, fontSize: 20),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -114,61 +108,28 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Refrigerator Scanner'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
-      body: Column(
+      body: Stack(
         children: <Widget>[
-          const SizedBox(height: 30),
-          _selectedImage == null
-              ? SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.5,
-                  child: Image.asset('assets/food_to_scan.jpg'),
-                )
-              : Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    decoration:
-                        BoxDecoration(borderRadius: BorderRadius.circular(20)),
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      children: [
-                        Image.file(
-                          _selectedImage!,
-                          fit: BoxFit.cover,
-                        ),
-                        const SizedBox(height: 20),
-                      ],
-                    ),
-                  ),
-                ),
-          Stack(
-            children: [
-              SizedBox(
-                height: MediaQuery.of(context).size.height * 0.2,
-                width: double.infinity,
-              ),
-            ],
+          // Full-screen image
+          Positioned.fill(
+            child: _selectedImage == null
+                ? Image.asset('assets/food_to_scan.jpg', fit: BoxFit.cover)
+                : Image.file(_selectedImage!, fit: BoxFit.cover),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: themeColor,
-              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-              ),
-            ),
-            onPressed: () {
-              _scanFoodItem();
-            },
-            child: const Text(
-              'SCAN',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+          // shutter button
+          Positioned(
+            bottom: 50,
+            left: 0,
+            right: 0,
+            child: Center(
+                child: ShutterButton(
+              onTap: _scanFoodItem,
+            )),
           ),
-          const SizedBox(height: 30),
+          if (overlayVisible) _buildOverlay(),
         ],
       ),
     );

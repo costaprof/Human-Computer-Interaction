@@ -22,13 +22,6 @@ class ZutatHinzufuegenBottomSheetState
   String einheit = '';
   bool isButtonEnabled = false;
 
-  void marktSucheAufmachen(BuildContext context) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const MarktSucheScreen()),
-    );
-  }
-
   @override
   void initState() {
     super.initState();
@@ -160,12 +153,6 @@ class ZutatHinzufuegenBottomSheetState
                         }
                       : null,
                   child: const Text('Speichern'),
-                ),
-                ElevatedButton(
-                  onPressed: isButtonEnabled
-                      ? () => marktSucheAufmachen(context)
-                      : null,
-                  child: const Text('Marktverfügbarkeit'),
                 ),
               ],
             ),

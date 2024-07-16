@@ -169,7 +169,8 @@ class InventarState extends State<InventarList> {
               ),
             ),
       floatingActionButton: SpeedDial(
-        animatedIcon: AnimatedIcons.menu_close,
+        icon: Icons.add,
+        activeIcon: Icons.close,
         spaceBetweenChildren: 10,
         children: [
           SpeedDialChild(

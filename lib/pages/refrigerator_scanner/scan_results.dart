@@ -5,14 +5,16 @@ import 'package:was_essen/DatenDb/datendb.dart';
 
 class ScanResultsPage extends StatefulWidget {
   final String scanResults;
+  final String imagePath; // Assume you pass the path to the image
 
-  const ScanResultsPage({super.key, required this.scanResults});
+  const ScanResultsPage(
+      {super.key, required this.scanResults, required this.imagePath});
 
   @override
-  _ScanResultsPageState createState() => _ScanResultsPageState();
+  ScanResultsPageState createState() => ScanResultsPageState();
 }
 
-class _ScanResultsPageState extends State<ScanResultsPage> {
+class ScanResultsPageState extends State<ScanResultsPage> {
   late List<Map<String, dynamic>> items;
   late List<TextEditingController> nameControllers;
   late List<TextEditingController> mengeControllers;
