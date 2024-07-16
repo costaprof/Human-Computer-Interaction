@@ -9,6 +9,7 @@ import '../DatenDb/datendb.dart';
 import '../models/rezept.dart';
 import '../models/rezept_zutat.dart';
 import './rezept_karte_button.dart';
+import 'kochverlauf_add.dart';
 
 Uint8List placeholderImg = Uint8List(5);
 
@@ -98,8 +99,12 @@ class RezeptKarte extends StatelessWidget {
                       initialLabel: 'Kochverlauf',
                       confirmationLabel: 'Mahlzeit eingetragen',
                       onPressed: () {
-                        datendb.addToKochverlauf(
-                            rezeptID: rezept.id, datetime: DateTime.now());
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => KochVerlaufAdd(rezeptID: this.rezept.id)),
+                        );
+                        // datendb.addToKochverlauf(
+                        //     rezeptID: rezept.id, datetime: DateTime.now());
                       },
                     ),
                   ),
