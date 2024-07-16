@@ -158,7 +158,7 @@ class _ScanResultsPageState extends State<ScanResultsPage> {
                           );
                         },
                       )
-                    : Center(child: Text('No scan results available')),
+                    : const Center(child: Text('No scan results available')),
               ),
               Center(
                 child: ElevatedButton(

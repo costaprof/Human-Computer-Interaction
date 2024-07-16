@@ -82,7 +82,7 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
       try {
         jsonDecode(scanResults);
       } catch (e) {
-        throw FormatException("Invalid JSON format");
+        throw const FormatException("Invalid JSON format");
       }
 
       Navigator.push(
@@ -142,7 +142,7 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
                 ),
           Stack(
             children: [
-              Container(
+              SizedBox(
                 height: MediaQuery.of(context).size.height * 0.2,
                 width: double.infinity,
               ),

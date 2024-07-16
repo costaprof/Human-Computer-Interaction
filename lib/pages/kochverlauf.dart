@@ -5,8 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../DatenDb/datendb.dart';
 import '../../models/date_rezept.dart';
-import '../../models/rezept.dart';
-import '../../widgets/rezept_karte.dart';
 import '../../widgets/rezept_list.dart';
 import '../widgets/alle_rezepte.dart';
 

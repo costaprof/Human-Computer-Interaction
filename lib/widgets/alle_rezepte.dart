@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../DatenDb/datendb.dart';
 import '../models/rezept.dart';
-import '../widgets/rezept_karte.dart';
 import '../widgets/rezepte_add.dart';
 import '../widgets/rezept_list.dart';
 
@@ -44,26 +43,6 @@ class _AlleRezepteState extends State<AlleRezepte> {
     });
   }
 
-  void _onItemClicked(BuildContext context, Rezept rezept) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => DraggableScrollableSheet(
-        initialChildSize: 1.0,
-        minChildSize: 0.4,
-        maxChildSize: 1.0,
-        expand: true,
-        builder: (context, scrollController) => SingleChildScrollView(
-          controller: scrollController,
-          child: RezeptKarte(
-            rezept: rezept,
-            scrollController: scrollController,
-          ),
-        ),
-      ),
-    );
-  }
-
   void deleteRezept(int index, DatenDb datendb, BuildContext context) {
     int recipeId = _foundRezepte.elementAt(index).id;
     datendb.deleteFromRezepte(id: recipeId);
@@ -88,21 +67,21 @@ class _AlleRezepteState extends State<AlleRezepte> {
             }),
       ),
       body: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 10.0, right: 10, bottom: 5),
-                child: TextField(
-                  onChanged: (value) {
-                    suchbegriff = value;
-                    _runFilter(value, datendb);
-                  },
-                  decoration: const InputDecoration(
-                      labelText: 'Search', suffixIcon: Icon(Icons.search)),
-                ),
-              ),
-              rezeptListView(rezepte: _foundRezepte, datendb: datendb)
-            ],
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 10.0, right: 10, bottom: 5),
+            child: TextField(
+              onChanged: (value) {
+                suchbegriff = value;
+                _runFilter(value, datendb);
+              },
+              decoration: const InputDecoration(
+                  labelText: 'Search', suffixIcon: Icon(Icons.search)),
+            ),
           ),
+          rezeptListView(rezepte: _foundRezepte, datendb: datendb)
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(

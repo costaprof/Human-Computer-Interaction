@@ -1,6 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:sqflite/sqflite.dart';
 
 import '../models/rezept.dart';
 import '../services/my_food_db.dart';
@@ -100,7 +98,7 @@ class RezepteTable {
     List<String> splittedMeasure = measureRaw.toString().split(' ');
     int zahlenabschnitte = 0;
     for (var measure in splittedMeasure) {
-      if (double.tryParse(measure.replaceAll(new RegExp(r'[^0-9]'), '')) !=
+      if (double.tryParse(measure.replaceAll(RegExp(r'[^0-9]'), '')) !=
           null) zahlenabschnitte += 1;
     }
     if (zahlenabschnitte <= 1) {
@@ -203,9 +201,9 @@ class RezepteTable {
           .elementAt(0)
           .contains('\u215E')) {
         anzahl = 7 / 8;
-      } else if (measureRaw.replaceAll(new RegExp(r'[0-9]'), '') == 'g') {
+      } else if (measureRaw.replaceAll(RegExp(r'[0-9]'), '') == 'g') {
         final anzahlRaw =
-        double.tryParse(measureRaw.replaceAll(new RegExp(r'[^0-9]'), ''));
+        double.tryParse(measureRaw.replaceAll(RegExp(r'[^0-9]'), ''));
         if (anzahlRaw != null) {
           anzahl = anzahlRaw;
           measure = 'gramm';

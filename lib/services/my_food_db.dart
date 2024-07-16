@@ -9,7 +9,7 @@ class MealApiService {
   final Dio _dio = Dio();
 
   // limits to 50 requests per 10 seconds
-  final Queue _queue = Queue(parallel: 1, delay: Duration(milliseconds: 200));
+  final Queue _queue = Queue(parallel: 1, delay: const Duration(milliseconds: 200));
 
   Future<Map<String, dynamic>?> _performRequest(
       Future<Response> Function() request) async {
@@ -24,6 +24,7 @@ class MealApiService {
       } catch (error) {
         print('Error fetching request: $error');
       }
+      return null;
     });
   }
 

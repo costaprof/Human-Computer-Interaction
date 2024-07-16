@@ -6,14 +6,12 @@ class RezeptKartenButton extends StatefulWidget {
   final VoidCallback onPressed;
   final IconData? initialIcon;
   final IconData? confirmationIcon;
-  bool isConfirmed = false;
 
-  RezeptKartenButton({
+  const RezeptKartenButton({
     super.key,
     required this.initialLabel,
     required this.confirmationLabel,
     required this.onPressed,
-    this.isConfirmed = false,
     this.initialIcon,
     this.confirmationIcon,
   });
@@ -28,11 +26,11 @@ class _RezeptKartenButtonState extends State<RezeptKartenButton> {
   @override
   void initState() {
     super.initState();
-    isConfirmed = widget.isConfirmed;
+    isConfirmed = false;
   }
 
   void _handlePressed() {
-    widget.onPressed(); // callback
+    widget.onPressed();
     setState(() {
       isConfirmed = !isConfirmed;
     });

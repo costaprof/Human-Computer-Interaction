@@ -5,7 +5,7 @@ import 'package:was_essen/widgets/week_selector.dart';
 class RecipePlanner extends StatefulWidget {
   final GeplantesRezept rezept;
 
-  RecipePlanner({required this.rezept});
+  const RecipePlanner({super.key, required this.rezept});
 
   @override
   _RecipePlannerState createState() => _RecipePlannerState();
@@ -30,7 +30,7 @@ class _RecipePlannerState extends State<RecipePlanner> {
         actions: [
           TextButton(
             onPressed: () {},
-            child: Text('Fertig', style: TextStyle(color: Colors.green)),
+            child: const Text('Fertig', style: TextStyle(color: Colors.green)),
           ),
         ],
       ),
@@ -43,7 +43,7 @@ class _RecipePlannerState extends State<RecipePlanner> {
           ListTile(
             leading: Image.asset('assets/all-american-burger.png'),
             title:
-                Text(widget.rezept.name, style: TextStyle(color: Colors.black)),
+                Text(widget.rezept.name, style: const TextStyle(color: Colors.black)),
             subtitle: Wrap(
               spacing: 8.0, // space between the widgets
               children: [
@@ -57,14 +57,14 @@ class _RecipePlannerState extends State<RecipePlanner> {
                 //mocked placeholders
                 const Icon(Icons.timer, color: Colors.black, size: 16),
                 Text('${widget.rezept.time} Min.',
-                    style: TextStyle(color: Colors.black)),
-                Icon(Icons.bar_chart, color: Colors.black, size: 16),
+                    style: const TextStyle(color: Colors.black)),
+                const Icon(Icons.bar_chart, color: Colors.black, size: 16),
                 Text(widget.rezept.difficulty,
-                    style: TextStyle(color: Colors.black)),
+                    style: const TextStyle(color: Colors.black)),
               ],
             ),
           ),
-          Divider(color: Colors.black),
+          const Divider(color: Colors.black),
           Expanded(
             child: ListView.builder(
               itemCount: days.length,
@@ -76,9 +76,9 @@ class _RecipePlannerState extends State<RecipePlanner> {
                       title: Row(
                         children: [
                           Text(days[index],
-                              style: TextStyle(color: Colors.black)),
+                              style: const TextStyle(color: Colors.black)),
                           if (index == 0) ...[
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 2),
@@ -109,7 +109,8 @@ class _RecipePlannerState extends State<RecipePlanner> {
                                 leading: Image.asset(
                                     'assets/all-american-burger.png'),
                                 title: Text(recipe.name,
-                                    style: TextStyle(color: Colors.black)),
+                                    style:
+                                        const TextStyle(color: Colors.black)),
                                 subtitle: Wrap(
                                   spacing: 8.0, // space between the widgets
                                   children: [
@@ -134,8 +135,8 @@ class _RecipePlannerState extends State<RecipePlanner> {
                                 ),
                               ),
                             ))
-                        .toList(),
-                    Divider(color: Colors.black),
+                        ,
+                    const Divider(color: Colors.black),
                   ],
                 );
               },

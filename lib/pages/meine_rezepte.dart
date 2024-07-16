@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../DatenDb/datendb.dart';
 import '../models/rezept.dart';
-import '../widgets/rezept_karte.dart';
 import '../widgets/rezept_list.dart';
 import '../widgets/rezepte_add.dart';
 
@@ -61,8 +60,10 @@ class _MeineRezepteState extends State<MeineRezepte> {
                 decoration: const InputDecoration(
                     labelText: 'Search', suffixIcon: Icon(Icons.search)),
               )),
-          rezeptListView(rezepte: _foundRezepte, datendb: datendb)
-        ], 
+          Expanded(
+            child: rezeptListView(rezepte: _foundRezepte, datendb: datendb),
+          )
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {

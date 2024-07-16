@@ -5,7 +5,7 @@ class WeekSelector extends StatelessWidget {
   final VoidCallback onPreviousWeek;
   final VoidCallback onNextWeek;
 
-  WeekSelector({
+  const WeekSelector({super.key, 
     required this.weekRange,
     required this.onPreviousWeek,
     required this.onNextWeek,
@@ -17,7 +17,7 @@ class WeekSelector extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.green),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.green),
           onPressed: onPreviousWeek,
         ),
         Column(
@@ -32,7 +32,7 @@ class WeekSelector extends StatelessWidget {
             ),
             Text(
               weekRange,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 color: Colors.grey,
               ),
@@ -40,7 +40,7 @@ class WeekSelector extends StatelessWidget {
           ],
         ),
         IconButton(
-          icon: Icon(Icons.arrow_forward_ios, color: Colors.green),
+          icon: const Icon(Icons.arrow_forward_ios, color: Colors.green),
           onPressed: onNextWeek,
         ),
       ],
