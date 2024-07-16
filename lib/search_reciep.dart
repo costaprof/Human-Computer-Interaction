@@ -53,7 +53,6 @@ class _SearchReciepeState extends State<SearchReciepe> {
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    _runFilter(suchbegriff, datendb);
     stichwortSuchverlauf = sortStichwortSuchverlauf(datendb.stichwortsuchverlauf);
     // stichwortSuchverlauf = datendb.stichwortsuchverlauf;
     return Scaffold(
@@ -192,8 +191,10 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
   void onEditingComplete(DatenDb datendb) {
     suchbegriff = searchRezeptController.text;
+    if(suchbegriff!=""){
+      datendb.addSuchbegriff(suchbegriff: suchbegriff);
+    }
     _runFilter(suchbegriff, datendb);
-    datendb.addSuchbegriff(suchbegriff: suchbegriff);
     setState(() {
       isSearchClicked.value = false;
     });
