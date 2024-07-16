@@ -54,8 +54,8 @@ class _SearchReciepeState extends State<SearchReciepe> {
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
     _runFilter(suchbegriff, datendb);
-    // stichwortSuchverlauf = sortStichwortSuchverlauf(datendb.stichwortsuchverlauf);
-    stichwortSuchverlauf = datendb.stichwortsuchverlauf;
+    stichwortSuchverlauf = sortStichwortSuchverlauf(datendb.stichwortsuchverlauf);
+    // stichwortSuchverlauf = datendb.stichwortsuchverlauf;
     return Scaffold(
       body: Column(
         children: [
@@ -394,26 +394,27 @@ class _SearchReciepeState extends State<SearchReciepe> {
   }
 
   //function that filters searchHistory by date
-//   List<Suchbegriff> sortStichwortSuchverlauf(
-//       List<Suchbegriff> pStichwortSuchverlauf) {
-//     List<Suchbegriff> start = List.from(pStichwortSuchverlauf);
-//     List<Suchbegriff> result = [];
-//     for(int i=0;i<start.length;i++){
-//       Suchbegriff? biggestDate;
-//       int index=0;
-//       for(int j=0;j<start.length;j++){
-//         if (biggestDate == null) {
-//           biggestDate = start.elementAt(j);
-//         }else if(biggestDate.datetime.compareTo(start.elementAt(j).datetime)<0){
-//           biggestDate = start.elementAt(j);
-//           index = j;
-//         }
-//       }
-//       result.add(biggestDate!);
-//         start.removeAt(index);
-//     }
-//     return result;
-// }
+  List<Suchbegriff> sortStichwortSuchverlauf(
+      List<Suchbegriff> pStichwortSuchverlauf) {
+    List<Suchbegriff> start = List.from(pStichwortSuchverlauf);
+    List<Suchbegriff> result = [];
+    for(int i=0;i<pStichwortSuchverlauf.length;i++){
+      Suchbegriff? biggestDate;
+      int pos=0;
+      for(int j=0;j<start.length;j++){
+        if (biggestDate == null||j==0) {
+          biggestDate = start.elementAt(j);
+          pos = j;
+        }else if(biggestDate.datetime.compareTo(start.elementAt(j).datetime)<=0){
+          biggestDate = start.elementAt(j);
+          pos = j;
+        }
+      }
+      result.add(biggestDate!);
+        start.removeAt(pos);
+    }
+    return result;
+}
 
 //Function that addes new Search History After the Edit Complete Event Triggered
 //When you press Enter
