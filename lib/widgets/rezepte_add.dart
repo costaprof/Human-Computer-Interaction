@@ -120,18 +120,19 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
   }
 
   //Rezept in sqlite db speichern
-  void saveRezept({required DatenDb datendb, required context}) async {
+  Future<void> saveRezept(
+      {required DatenDb datendb, required BuildContext context}) async {
     if (_rezeptFormKey.currentState!.validate()) {
       _rezeptFormKey.currentState!.save();
       saved = true;
       if (widget.rezept != null) {
-        //rezept updaten
+        // Update the recipe
         final rezept = widget.rezept!;
         final rezeptID = rezept.id;
         if (rezept.name != _name ||
             rezept.zubereitung != _zubereitung ||
             rezept.notizen != _notizen) {
-          datendb.updateRezept(
+          await datendb.updateRezept(
               id: rezeptID,
               name: _name,
               zubereitung: _zubereitung,
@@ -139,7 +140,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
         }
         if (_imageFile != null) {
           Uint8List data = _imageFile!.readAsBytesSync();
-          datendb.updateRezeptImage(id: rezeptID, image: data);
+          await datendb.updateRezeptImage(id: rezeptID, image: data);
         }
         if (!listEquals(rezept.zutaten, _zutaten)) {
           await datendb.deleteRezeptZutaten(rezeptID: rezeptID);
@@ -147,7 +148,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
         }
         await datendb.fetchRezeptByID(id: rezept.id);
       } else {
-        //rezept hinzufügen
+        // Add a new recipe
         int rezeptID = await datendb.rezepteTable.getIdCounter();
         await addRezept(datendb: datendb, rezeptID: rezeptID);
         await addZutaten(datendb: datendb, rezeptID: rezeptID);
@@ -220,22 +221,16 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                     actions: <Widget>[
                       TextButton(
                         onPressed: () {
-                          Navigator.of(context).pop();
+                          Navigator.of(context).pop(); // Close the dialog
                         },
                         child: const Text('Abbrechen'),
                       ),
                       TextButton(
                         onPressed: () {
-                          Navigator.of(context).pop();
-                          Navigator.of(context).pop();
-                          _rezeptNameController.clear();
-                          _mengeController.clear();
-                          _einheitController.clear();
-                          _zubereitungController.clear();
-                          _notizenController.clear();
-                          _zutatNameController.clear();
-                          _zutaten.clear();
-                          _imageFile = null;
+                          Navigator.of(context).pop(); // Close the dialog
+                          Navigator.of(context)
+                              .pop(); // Go back to previous screen
+                          clearTheForms();
                         },
                         child: const Text('Ja'),
                       ),
@@ -470,13 +465,11 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          saveRezept(datendb: datendb, context: context);
+        onPressed: () async {
+          await saveRezept(datendb: datendb, context: context);
           if (saved) {
             Navigator.of(context).pop();
-            if (widget.rezept != null) {
-              sleep(Duration(seconds: 1));
-            }
+            // Remove this line: sleep(Duration(seconds: 1));
           }
         },
         backgroundColor: Colors.white,
