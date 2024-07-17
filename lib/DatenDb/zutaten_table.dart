@@ -75,6 +75,24 @@ class ZutatenTable {
     }
   }
 
+  Future<int> getIdCounter() async {
+    print('ZutatenTable().getIdCounter()');
+    bool isIdAvailable = false;
+    while (!isIdAvailable) {
+      ZutatenTable.idCounter += 1;
+      if (await checkIfZutatIdNotExists(id: ZutatenTable.idCounter)) {
+        isIdAvailable = true;
+      }
+    }
+    return ZutatenTable.idCounter;
+    // final database = await DatabaseService().database;
+    // List<Map<String, Object?>> map = await database.query('sqlite_sequence',
+    // columns: ["*"],
+    // where: "name = 'Zutaten'");
+    // int idCounter = int.parse(map.first['seq'].toString());
+    // return idCounter+1;
+  }
+
   Future<int> getZutatId(
       {required String name, required String einheit}) async {
     // print('ZutatenTable().getZutatId(name: name, einheit: einheit)');

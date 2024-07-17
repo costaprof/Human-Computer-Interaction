@@ -88,6 +88,8 @@ class DatenDb extends ChangeNotifier {
     await fetchMeineRezepte();
     await fetchKochverlauf();
     await fetchSuchverlauf();
+    await fetchInventar();
+    await fetchEinkaufsliste();
     //await addRezeptFromMfdId(id: 52932);
     // await fetchRezepte();
     // await fetchZutaten();
@@ -225,12 +227,11 @@ class DatenDb extends ChangeNotifier {
       int erledigt = -1}) async {
     int zutatID = await zutatenTable.getZutatId(name: name, einheit: einheit);
     if (zutatID == -1) {
-      zutatID = await getIdCounter(table: "Zutaten");
+      zutatID = await zutatenTable.getIdCounter();
       addZutat(id: zutatID, name: name, einheit: einheit);
     }
     await listZutatenTable.addListZutatByID(
         zutatID: zutatID, table: table, anzahl: anzahl, erledigt: erledigt);
-    notifyListeners();
   }
 
   Future<void> addEinkaufZutat(

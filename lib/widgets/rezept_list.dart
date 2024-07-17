@@ -12,7 +12,7 @@ Expanded rezeptListView(
       itemCount: rezepte.length,
       itemBuilder: (context, index) => Card(
         key: ValueKey(rezepte.elementAt(index).id),
-        color: Colors.blue[600],
+        color: Colors.grey,
         elevation: 4,
         child: ListTile(
           title: Column(
@@ -44,7 +44,7 @@ Expanded rezeptListView(
                           text2: "",
                           iconColor: Colors.yellow,
                           iconSize: 20),
-                      getRezeptDatetime(table: 1, rezept: rezepte.elementAt(index)),
+                      getRezeptDatetime(table: table, rezept: rezepte.elementAt(index)),
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.39,
                         //height: 10,

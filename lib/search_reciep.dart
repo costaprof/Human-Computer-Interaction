@@ -125,12 +125,14 @@ class _SearchReciepeState extends State<SearchReciepe> {
                                     .datetime)),
                             onTap: () {
                               //_onItemClicked(context, _foundRezepte.elementAt(index));
-                              String lSuchbegriff = stichwortSuchverlauf
-                                  .elementAt(index)
-                                  .suchbegriff;
-                              searchRezeptController.text = suchbegriff;
-                              datendb.addSuchbegriff(suchbegriff: suchbegriff);
-                              setState(() {});
+                              searchRezeptController.text = stichwortSuchverlauf.elementAt(index).suchbegriff;
+                              onEditingComplete(datendb);
+                              // String lSuchbegriff = stichwortSuchverlauf
+                              //     .elementAt(index)
+                              //     .suchbegriff;
+                              // searchRezeptController.text = suchbegriff;
+                              // datendb.addSuchbegriff(suchbegriff: suchbegriff);
+                              // setState(() {});
                             },
                           );
                         }),
