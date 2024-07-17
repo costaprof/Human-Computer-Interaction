@@ -80,7 +80,7 @@ class ScanResultsPageState extends State<ScanResultsPage> {
 
       // Ensure the page is popped after all operations are complete
       if (mounted) {
-        Navigator.of(context).pop();
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     }
   }
