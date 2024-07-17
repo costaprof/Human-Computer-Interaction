@@ -18,7 +18,7 @@ class ListZutat extends Zutat{
       id: map['zutatID'],
       name: map['name'],
       einheit: map['einheit'],
-      anzahl: map['anzahl'],
+      anzahl: double.parse(map['anzahl'].toString()),
       erledigt: map['erledigt']==0?false:true
     );
   }

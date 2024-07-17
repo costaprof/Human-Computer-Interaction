@@ -114,13 +114,13 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
           child: ZutatHinzufuegenBottomSheet(
-              onAddItem: (String name, double menge) {
+              onAddItem: (String name, double menge, String einheit) {
             _addItem(ListZutat(
                 id: 0,
                 name: name,
                 erledigt: false,
                 anzahl: menge,
-                einheit: ''));
+                einheit: einheit));
           }),
         );
       },

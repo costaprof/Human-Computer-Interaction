@@ -53,10 +53,12 @@ class ListZutatenTable {
       {required int zutatID, required String table}) async {
     // print('ListZutatenTable().fetchRawListZutatByID(zutatID: zutatID, table: table)');
     final database = await DatabaseService().database;
-    return await database.query(table,
-        columns: ["zutatID", "zutatID", "erledigt"],
-        where: 'zutatID = ?',
-        whereArgs: [zutatID]);
+    // return await database.query(table,
+    //     columns: ["zutatID", "name", "erledigt"],
+    //     where: 'zutatID = ?',
+    //     whereArgs: [zutatID]);
+    return await database.rawQuery(
+        """SELECT id,zutatID,name,einheit,anzahl,erledigt FROM $table JOIN Zutaten ON Zutaten.id = $table.zutatID WHERE zutatID = ?;""", [zutatID]);
   }
 
   Future<List<Map<String, Object?>>> fetchRawListZutaten(

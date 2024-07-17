@@ -33,6 +33,7 @@ class InventarList extends StatefulWidget {
 
 class InventarState extends State<InventarList> {
   List<Rezept> recipes = [];
+  List<ListZutat> inventar = [];
 
   @override
   void initState() {
@@ -41,9 +42,8 @@ class InventarState extends State<InventarList> {
   }
 
   void _fetchAndLogRecipes() async {
-    final datenDb = Provider.of<DatenDb>(context);
     List<String> ingredientNames =
-        datenDb.inventar.map((item) => item.name).toList();
+        inventar.map((item) => item.name).toList();
     MealApiService apiService = MealApiService();
 
     try {
@@ -78,17 +78,17 @@ class InventarState extends State<InventarList> {
     _fetchAndLogRecipes();
   }
 
-  void _addItem(ListZutat newItem) {
-    final datenDb = Provider.of<DatenDb>(context, listen: false);
-    datenDb.addInventarZutat(
-      name: newItem.name,
-      anzahl: newItem.anzahl,
-      erledigt: newItem.erledigt ? 1 : 0,
-    );
-    _fetchAndLogRecipes();
-  }
+  // void _addItem(ListZutat newItem) {
+  //   final datenDb = Provider.of<DatenDb>(context, listen: false);
+  //   datenDb.addInventarZutat(
+  //     name: newItem.name,
+  //     anzahl: newItem.anzahl,
+  //     erledigt: newItem.erledigt ? 1 : 0,
+  //   );
+  //   _fetchAndLogRecipes();
+  // }
 
-  void _handleAddItem() {
+  void _handleAddItem(DatenDb datendb) {
     showModalBottomSheet(
       isScrollControlled: true,
       context: context,
@@ -98,14 +98,16 @@ class InventarState extends State<InventarList> {
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
           child: ZutatHinzufuegenBottomSheet(
-            onAddItem: (String name, double menge) {
-              _addItem(ListZutat(
-                id: 0,
-                name: name,
-                erledigt: false,
-                anzahl: menge,
-                einheit: '',
-              ));
+            onAddItem: (String name, double anzahl, einheit) {
+              // _addItem(ListZutat(
+              //   id: 0,
+              //   name: name,
+              //   erledigt: false,
+              //   anzahl: menge,
+              //   einheit: '',
+              // ));
+              datendb.addInventarZutat(name: name, anzahl: anzahl, einheit: einheit);
+              _fetchAndLogRecipes();
             },
           ),
         );
@@ -125,9 +127,9 @@ class InventarState extends State<InventarList> {
   void _updateItemName(ListZutat updatedItem, String newName) {
     final datenDb = Provider.of<DatenDb>(context, listen: false);
     int index =
-        datenDb.inventar.indexWhere((item) => item.name == updatedItem.name);
+        inventar.indexWhere((item) => item.name == updatedItem.name);
     if (index != -1) {
-      datenDb.inventar[index].name = newName;
+      inventar[index].name = newName;
       _fetchAndLogRecipes();
     }
   }
@@ -135,9 +137,9 @@ class InventarState extends State<InventarList> {
   @override
   Widget build(BuildContext context) {
     final datenDb = Provider.of<DatenDb>(context);
-
+    inventar = datenDb.inventar;
     return Scaffold(
-      body: datenDb.inventar.isEmpty
+      body: inventar.isEmpty
           ? const Center(
               child: EmptyPagePlaceholder(
                 title: "Your inventory is empty!",
@@ -150,7 +152,7 @@ class InventarState extends State<InventarList> {
                 children: [
                   const SizedBox(height: 20),
                   ItemList(
-                    items: datenDb.inventar,
+                    items: inventar,
                     onItemChanged: _updateItem,
                     onItemNameChanged: _updateItemName,
                     onItemDeleted: _removeItem,
@@ -176,7 +178,7 @@ class InventarState extends State<InventarList> {
           SpeedDialChild(
             child: const Icon(Icons.add),
             label: 'Zutaten hinzufügen',
-            onTap: _handleAddItem,
+            onTap: () => _handleAddItem(datenDb),
             shape: const CircleBorder(),
           ),
           SpeedDialChild(

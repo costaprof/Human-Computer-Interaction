@@ -46,7 +46,7 @@ class _MyHomePageState extends State<MyHomePage> {
         title = const Text('Einkaufsliste');
         break;
       case 2:
-        body = const Center(child: Inventar());
+        body = const Center(child: InventarList());
         title = const Text('Inventar');
         break;
       case 3:

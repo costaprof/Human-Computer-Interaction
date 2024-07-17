@@ -5,7 +5,7 @@ import 'package:was_essen/pages/einkaufsliste/markt_suche.dart';
 import '../DatenDb/datendb.dart';
 
 class ZutatHinzufuegenBottomSheet extends StatefulWidget {
-  final Function(String, double) onAddItem;
+  final Function(String, double, String) onAddItem;
 
   const ZutatHinzufuegenBottomSheet({super.key, required this.onAddItem});
 
@@ -120,7 +120,7 @@ class ZutatHinzufuegenBottomSheetState
                       labelText: 'Einheit',
                       border: OutlineInputBorder(),
                     ),
-                    items: datendb.einheiten.map((String value) {
+                    items: _units.map((String value) {
                       return DropdownMenuItem<String>(
                         value: value,
                         child: Text(value),
@@ -148,7 +148,7 @@ class ZutatHinzufuegenBottomSheetState
                 ElevatedButton(
                   onPressed: isButtonEnabled
                       ? () {
-                          widget.onAddItem(newItemTitle, newItemValue);
+                          widget.onAddItem(newItemTitle, newItemValue, einheit);
                           Navigator.pop(context);
                         }
                       : null,
@@ -162,3 +162,18 @@ class ZutatHinzufuegenBottomSheetState
     );
   }
 }
+
+List<String> _units = [
+  'teaspoon',
+  'tablespoon',
+  'cup',
+  'ounce',
+  'pound',
+  'piece',
+  'pinch',
+  'dash',
+  'milliliter',
+  'liter',
+  'gram',
+  'kilogram'
+];
