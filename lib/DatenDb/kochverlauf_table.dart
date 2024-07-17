@@ -18,7 +18,7 @@ class KochverlaufTable {
     }
   }
 
-  Future<void> deleteFromMeineRezepte({required int rezeptID}) async {
+  Future<void> deleteFromKochverlauf({required int rezeptID}) async {
     // print('MeineRezepteTable().deleteFromMeineRezepte(rezeptID: rezeptID)');
     final database = await DatabaseService().database;
     await database

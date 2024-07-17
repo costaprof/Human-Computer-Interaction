@@ -79,7 +79,7 @@ class _AlleRezepteState extends State<AlleRezepte> {
                   labelText: 'Search', suffixIcon: Icon(Icons.search)),
             ),
           ),
-          rezeptListView(rezepte: _foundRezepte, datendb: datendb)
+          rezeptListView(rezepte: _foundRezepte, datendb: datendb, table: 0)
         ],
       ),
       floatingActionButton: FloatingActionButton(

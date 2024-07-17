@@ -35,13 +35,6 @@ class _SearchReciepeState extends State<SearchReciepe> {
 
   List<Suchbegriff> stichwortSuchverlauf = [];
 
-  //   SearchHistory(searchValue: "Burger", searchedAt: DateTime.now()),
-  //   SearchHistory(searchValue: "lasagne", searchedAt: DateTime.now()),
-  //   SearchHistory(searchValue: "tomatensuppe", searchedAt: DateTime.now()),
-  //   SearchHistory(searchValue: "salat", searchedAt: DateTime.now()),
-  //   SearchHistory(searchValue: "schokoladenpudding", searchedAt: DateTime.now())
-  // ];
-
   @override
   void initState() {
     //initialize the reciep list with the list from home page
@@ -145,7 +138,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
                 } else {
                   // return Expanded(child: recieListWidget());
                   return rezeptListView(
-                      rezepte: _foundRezepte, datendb: datendb);
+                      rezepte: _foundRezepte, datendb: datendb, table: 0);
                 }
               }),
           //Here List of Recipe after Filtring them

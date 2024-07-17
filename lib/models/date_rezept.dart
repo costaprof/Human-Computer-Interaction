@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'rezept.dart';
 
 class DateRezept extends Rezept{
@@ -26,4 +27,11 @@ class DateRezept extends Rezept{
     zutaten: [],
     dateTime: DateTime.fromMillisecondsSinceEpoch(int.parse(map['datetime'].toString()))
   );
+
+  Widget getDate(){
+    return Text(DateFormat('yyyy-MM-dd HH:mm:ss')
+        .format(dateTime),
+        style: const TextStyle(
+        fontSize: 14));
+  }
 }

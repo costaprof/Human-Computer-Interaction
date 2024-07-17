@@ -81,7 +81,7 @@ class _KochVerlaufState extends State<KochVerlauf> {
                 decoration: const InputDecoration(
                     labelText: 'Search', suffixIcon: Icon(Icons.search)),
               )),
-          rezeptListView(rezepte: _foundRezepte, datendb: datendb)
+          rezeptListView(rezepte: _foundRezepte, datendb: datendb, table: 1)
           // Expanded(
           //   child: ListView.builder(
           //     itemCount: _foundRezepte.length,

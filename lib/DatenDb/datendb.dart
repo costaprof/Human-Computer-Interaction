@@ -322,6 +322,11 @@ class DatenDb extends ChangeNotifier {
     await rezepteTable.deleteRezept(id: id);
     await fetchRezepte();
   }
+  
+  Future<void> deleteFromKochverlauf({required int id}) async {
+    await kochverlaufTable.deleteFromKochverlauf(rezeptID: id);
+    await fetchKochverlauf();
+  }
 
   Future<void> deleteFromMeineRezepte({required int rezeptID}) async {
     await meineRezepteTable.deleteFromMeineRezepte(rezeptID: rezeptID);
@@ -462,7 +467,7 @@ class DatenDb extends ChangeNotifier {
       String zubereitung = "",
       String notizen = ""}) async {
     await rezepteTable.updateRezept(
-        id: id, name: name, zubereitung: zubereitung, notizen: notizen);
+        id: id, name: name, zubereitung: zubereitung, bewertung:bewertung, notizen: notizen);
     await fetchRezepte();
   }
 

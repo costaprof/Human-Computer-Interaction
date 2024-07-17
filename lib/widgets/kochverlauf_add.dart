@@ -16,7 +16,7 @@ class KochVerlaufAdd extends StatefulWidget {
 class _KochVerlaufAddState extends State<KochVerlaufAdd> {
   DateTime? _selectedDate;
   final TextEditingController _dateController = TextEditingController();
-  double _rating = 3.0;
+  double gRating = 3.0;
 
   @override
   void dispose() {
@@ -29,8 +29,39 @@ class _KochVerlaufAddState extends State<KochVerlaufAdd> {
     var datendb = context.watch<DatenDb>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tracking hinzufügen'),
-        centerTitle: true,
+        title: const Text('Rezept erstellen'),
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            onPressed: () {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (BuildContext context) {
+                  return AlertDialog(
+                    title: const Text(
+                      'Ohne speichern verlassen?',
+                      style: TextStyle(fontSize: 20),
+                    ),
+                    actions: <Widget>[
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop(); // Close the dialog
+                        },
+                        child: const Text('Abbrechen'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop(); // Close the dialog
+                          Navigator.of(context)
+                              .pop(); // Go back to previous screen
+                        },
+                        child: const Text('Ja'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            }),
       ),
       body: Column(
         children: [
@@ -41,7 +72,7 @@ class _KochVerlaufAddState extends State<KochVerlaufAdd> {
               child: AbsorbPointer(
                 child: TextFormField(
                   controller: _dateController,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Verzehrdatum',
                     hintText: 'Wählen Sie ein Datum',
                   ),
@@ -49,10 +80,10 @@ class _KochVerlaufAddState extends State<KochVerlaufAdd> {
               ),
             ),
           ),
-          Padding(
+          const Padding(
             padding: const EdgeInsets.all(16.0),
             child: Text(
-              'Bewrequired int rezeptIDertung',
+              'Bewertung',
               style: TextStyle(
                 fontSize: 20.0,
                 fontWeight: FontWeight.bold,
@@ -62,7 +93,7 @@ class _KochVerlaufAddState extends State<KochVerlaufAdd> {
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: RatingBar.builder(
-              initialRating: _rating,
+              initialRating: gRating,
               minRating: 1,
               direction: Axis.horizontal,
               allowHalfRating: true,
@@ -74,7 +105,7 @@ class _KochVerlaufAddState extends State<KochVerlaufAdd> {
               ),
               onRatingUpdate: (rating) {
                 setState(() {
-                  _rating = rating;
+                  gRating = rating;
                 });
               },
             ),
@@ -82,7 +113,17 @@ class _KochVerlaufAddState extends State<KochVerlaufAdd> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _saveData(datendb),
+        onPressed: () {
+            datendb.addToKochverlauf(
+                rezeptID: widget.rezeptID, datetime: DateTime.now());
+            print('Saving Data...');
+            if (_selectedDate != null) {
+              print('Datum: ${DateFormat('dd.MM.yyyy').format(_selectedDate!)}');
+            }
+            print('Bewertung: $gRating');
+            datendb.updateRezept(id: widget.rezeptID, bewertung: gRating);
+            Navigator.of(context).pop();
+        },
         label: Text('Speichern'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         backgroundColor: Colors.purple[80],
@@ -105,17 +146,17 @@ class _KochVerlaufAddState extends State<KochVerlaufAdd> {
     }
   }
 
-  _saveData(DatenDb datendb) {
-    // Placeholder for your save logic
-    // For demonstration, printing the values to the console
-    datendb.addToKochverlauf(
-        rezeptID: widget.rezeptID, datetime: DateTime.now());
-    datendb.updateRezept(id: widget.rezeptID, bewertung: _rating);
-    print('Saving Data...');
-    if (_selectedDate != null) {
-      print('Datum: ${DateFormat('dd.MM.yyyy').format(_selectedDate!)}');
-    }
-    print('Bewertung: $_rating');
-    // Here, you would add your logic to save these values to a database or other storage
-  }
+  // _saveData(DatenDb datendb) {
+  //   // Placeholder for your save logic
+  //   // For demonstration, printing the values to the console
+  //   datendb.addToKochverlauf(
+  //       rezeptID: widget.rezeptID, datetime: DateTime.now());
+  //   datendb.updateRezept(id: widget.rezeptID, bewertung: _rating);
+  //   print('Saving Data...');
+  //   if (_selectedDate != null) {
+  //     print('Datum: ${DateFormat('dd.MM.yyyy').format(_selectedDate!)}');
+  //   }
+  //   print('Bewertung: $_rating');
+  //   // Here, you would add your logic to save these values to a database or other storage
+  // }
 }
