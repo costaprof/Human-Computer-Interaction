@@ -61,7 +61,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
                     labelText: 'Search', suffixIcon: Icon(Icons.search)),
               )),
           Expanded(
-            child: rezeptListView(rezepte: _foundRezepte, datendb: datendb),
+            child: rezeptListView(rezepte: _foundRezepte, datendb: datendb, table: 2),
           )
         ],
       ),

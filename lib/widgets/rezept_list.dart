@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/rezept.dart';
+import '../models/date_rezept.dart';
 import '../DatenDb/datendb.dart';
 import '../widgets/rezept_karte.dart';
 
 Expanded rezeptListView(
-    {required List<Rezept> rezepte, required DatenDb datendb}) {
+    {required List<Rezept> rezepte, required DatenDb datendb, required int table}) {
   return Expanded(
     child: ListView.builder(
       itemCount: rezepte.length,
@@ -37,6 +38,13 @@ Expanded rezeptListView(
                           ),
                         ),
                       ),
+                      rezepte.elementAt(index).getBewertungSterne(
+                          textColor: Colors.white,
+                          text1: "",
+                          text2: "",
+                          iconColor: Colors.yellow,
+                          iconSize: 20),
+                      getRezeptDatetime(table: 1, rezept: rezepte.elementAt(index)),
                       SizedBox(
                         width: MediaQuery.of(context).size.width * 0.39,
                         //height: 10,
@@ -45,9 +53,16 @@ Expanded rezeptListView(
                           child: IconButton(
                             icon: const Icon(Icons.delete),
                             onPressed: () {
-                              int recipeId = rezepte.elementAt(index).id;
-                              datendb.deleteFromRezepte(id: recipeId);
-                              datendb.deleteRezeptZutaten(rezeptID: recipeId);
+                              int rezeptID = rezepte.elementAt(index).id;
+                              if(table==0){
+                                datendb.deleteFromRezepte(id: rezeptID);
+                                datendb.deleteRezeptZutaten(rezeptID: rezeptID);
+                              }else if(table==1){
+                                datendb.deleteFromKochverlauf(id: rezeptID);
+                              }else if(table==2){
+                                datendb.deleteFromMeineRezepte(rezeptID: rezeptID);
+                              }
+
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                     content:
@@ -57,12 +72,6 @@ Expanded rezeptListView(
                           ),
                         ),
                       ),
-                      rezepte.elementAt(index).getBewertungSterne(
-                          textColor: Colors.white,
-                          text1: "",
-                          text2: "",
-                          iconColor: Colors.yellow,
-                          iconSize: 20),
                     ],
                   ),
                 ],
@@ -87,4 +96,13 @@ void _onItemClicked(BuildContext context, Rezept rezept) {
       ),
     ),
   );
+}
+
+Widget getRezeptDatetime({required int table, required Rezept rezept}){
+  if(table == 1){
+    DateRezept dateRezept = rezept as DateRezept;
+    return dateRezept.getDate();
+  }else{
+    return Container();
+  }
 }

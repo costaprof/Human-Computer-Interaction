@@ -1,8 +1,8 @@
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:styled_widget/styled_widget.dart';
-import 'package:was_essen/pages/recipe_planner.dart';
 import 'package:was_essen/widgets/rezepte_add.dart';
 
 import '../DatenDb/datendb.dart';
@@ -13,19 +13,53 @@ import 'kochverlauf_add.dart';
 
 Uint8List placeholderImg = Uint8List(5);
 
-class RezeptKarte extends StatelessWidget {
-  final Rezept rezept;
+class RezeptKarte extends StatefulWidget {
+  final Rezept? rezept;
+  final ScrollController? scrollController;
 
-  const RezeptKarte({super.key, required this.rezept});
+  const RezeptKarte({super.key, this.rezept, this.scrollController});
+
+  @override
+  RezeptKarteState createState() => RezeptKarteState();
+}
+
+class RezeptKarteState extends State<RezeptKarte> {
+  Rezept rezept = Rezept(
+      id: -1,
+      name: "name",
+      bewertung: -1,
+      zubereitung: "zubereitung",
+      notizen: "notizen",
+      zutaten: [],
+      image: Image.memory(Uint8List(0)));
+  bool updated = false;
+  Image image1 = Image.asset('assets/no-image-available.jpg');
+  List<RezeptZutat> zutaten = [];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+  }
+
+  // fetchRezeptByID({required int id, required DatenDb datendb}) async{
+  //   await datendb.fetchRezeptByID(id: rezept.id);
+  // }
 
   @override
   Widget build(BuildContext context) {
     var datendb = context.watch<DatenDb>();
-    List<RezeptZutat> zutaten = rezept.zutaten;
-
-    void refreshRezept() {
-      // Implementation for refreshing the recipe if needed
+    if (!updated) {
+      setState(() {
+        rezept = widget.rezept!;
+      });
+    } else {
+      setState(() {
+        //fetchRezeptByID(id: rezept.id, datendb: datendb);
+        rezept = datendb.rezeptById;
+      });
     }
+    zutaten = rezept.zutaten;
 
     return Scaffold(
       appBar: AppBar(
@@ -62,12 +96,12 @@ class RezeptKarte extends StatelessWidget {
                     alignment: Alignment.center,
                     onPressed: () {
                       Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddRezeptScreen(rezept: rezept),
-                        ),
-                      ).then((_) {
-                        refreshRezept();
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) =>
+                                  AddRezeptScreen(rezept: rezept)));
+                      setState(() {
+                        updated = true;
                       });
                     },
                     iconSize: 40,
@@ -101,37 +135,39 @@ class RezeptKarte extends StatelessWidget {
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => KochVerlaufAdd(rezeptID: this.rezept.id)),
+                          MaterialPageRoute(
+                              builder: (context) =>
+                                  KochVerlaufAdd(rezeptID: rezept.id)),
                         );
                         // datendb.addToKochverlauf(
                         //     rezeptID: rezept.id, datetime: DateTime.now());
                       },
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    width: double.infinity,
-                    child: RezeptKartenButton(
-                      initialLabel: 'Rezept planen',
-                      initialIcon: Icons.calendar_month,
-                      confirmationLabel: 'in Planung',
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => RecipePlanner(
-                              rezept: GeplantesRezept(
-                                name: 'Spaghetti Carbonara',
-                                rating: 4.5,
-                                time: 30,
-                                difficulty: 'Mittel',
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                  // const SizedBox(height: 4),
+                  // SizedBox(
+                  //   width: double.infinity,
+                  //   child: RezeptKartenButton(
+                  //     initialLabel: 'Rezept planen',
+                  //     initialIcon: Icons.calendar_month,
+                  //     confirmationLabel: 'in Planung',
+                  //     onPressed: () {
+                  //       Navigator.push(
+                  //         context,
+                  //         MaterialPageRoute(
+                  //           builder: (context) => RecipePlanner(
+                  //             rezept: GeplantesRezept(
+                  //               name: 'Spaghetti Carbonara',
+                  //               rating: 4.5,
+                  //               time: 30,
+                  //               difficulty: 'Mittel',
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       );
+                  //     },
+                  //   ),
+                  // ),
                 ],
               ),
               const SizedBox(height: 30),
@@ -139,40 +175,41 @@ class RezeptKarte extends StatelessWidget {
                 'Zutaten:',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ).padding(bottom: 4, top: 8),
-              SizedBox(
-                width: double.infinity,
-                child: Card(
-                  margin: const EdgeInsets.all(8.0),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: DataTable(
-                      columnSpacing: 10,
-                      columns: const <DataColumn>[
-                        DataColumn(
-                          label: Text('Name'),
-                        ),
-                        DataColumn(
-                          label: Text('Menge'),
-                        ),
-                        DataColumn(
-                          label: Text('Einheit'),
-                        ),
-                      ],
-                      rows: zutaten
-                          .map((zutat) => DataRow(
-                                cells: <DataCell>[
-                                  DataCell(Text(zutat.name)),
-                                  DataCell(Center(
-                                      child: Text(
-                                          zutat.anzahl.toStringAsFixed(2)))),
-                                  DataCell(Text(zutat.einheit)),
-                                ],
-                              ))
-                          .toList(),
+              SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Card(
+                    margin: const EdgeInsets.all(8.0),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: DataTable(
+                        columnSpacing: 10,
+                        columns: const <DataColumn>[
+                          DataColumn(
+                            label: Text('Name'),
+                          ),
+                          DataColumn(
+                            label: Text('Menge'),
+                          ),
+                          DataColumn(
+                            label: Text('Einheit'),
+                          ),
+                        ],
+                        rows: zutaten
+                            .map((zutat) => DataRow(
+                                  cells: <DataCell>[
+                                    DataCell(Text(zutat.name)),
+                                    DataCell(Center(
+                                        child: Text(
+                                            zutat.anzahl.toStringAsFixed(2)))),
+                                    DataCell(
+                                      Text(zutat.einheit),
+                                    ),
+                                  ],
+                                ))
+                            .toList(),
+                      ),
                     ),
-                  ),
-                ),
-              ),
+                  )),
               SizedBox(
                 width: double.infinity,
                 child: RezeptKartenButton(
