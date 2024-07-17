@@ -30,7 +30,8 @@ class _RecipePlannerState extends State<RecipePlanner> {
         actions: [
           TextButton(
             onPressed: () {},
-            child: const Text('Fertig', style: TextStyle(color: Colors.green)),
+            child: const Text('Fertig',
+                style: TextStyle(color: Color(0xFF4CAF50))),
           ),
         ],
       ),
@@ -42,8 +43,8 @@ class _RecipePlannerState extends State<RecipePlanner> {
               onNextWeek: _onNextWeek),
           ListTile(
             leading: Image.asset('assets/all-american-burger.png'),
-            title:
-                Text(widget.rezept.name, style: const TextStyle(color: Colors.black)),
+            title: Text(widget.rezept.name,
+                style: const TextStyle(color: Colors.black)),
             subtitle: Wrap(
               spacing: 8.0, // space between the widgets
               children: [
@@ -102,40 +103,37 @@ class _RecipePlannerState extends State<RecipePlanner> {
                         },
                       ),
                     ),
-                    ...recipesPerDay[index]
-                        .map((recipe) => Padding(
-                              padding: const EdgeInsets.only(left: 16.0),
-                              child: ListTile(
-                                leading: Image.asset(
-                                    'assets/all-american-burger.png'),
-                                title: Text(recipe.name,
+                    ...recipesPerDay[index].map((recipe) => Padding(
+                          padding: const EdgeInsets.only(left: 16.0),
+                          child: ListTile(
+                            leading:
+                                Image.asset('assets/all-american-burger.png'),
+                            title: Text(recipe.name,
+                                style: const TextStyle(color: Colors.black)),
+                            subtitle: Wrap(
+                              spacing: 8.0, // space between the widgets
+                              children: [
+                                SterneBewertung(
+                                  rating: recipe.rating,
+                                  iconSize: 16,
+                                  fontSize: 16,
+                                  textColor: Colors.black,
+                                  iconColor: Colors.yellow,
+                                ),
+                                const Icon(Icons.timer,
+                                    color: Colors.black, size: 16),
+                                Text('${recipe.time} Min.',
                                     style:
                                         const TextStyle(color: Colors.black)),
-                                subtitle: Wrap(
-                                  spacing: 8.0, // space between the widgets
-                                  children: [
-                                    SterneBewertung(
-                                      rating: recipe.rating,
-                                      iconSize: 16,
-                                      fontSize: 16,
-                                      textColor: Colors.black,
-                                      iconColor: Colors.yellow,
-                                    ),
-                                    const Icon(Icons.timer,
-                                        color: Colors.black, size: 16),
-                                    Text('${recipe.time} Min.',
-                                        style: const TextStyle(
-                                            color: Colors.black)),
-                                    const Icon(Icons.bar_chart,
-                                        color: Colors.black, size: 16),
-                                    Text(recipe.difficulty,
-                                        style: const TextStyle(
-                                            color: Colors.black)),
-                                  ],
-                                ),
-                              ),
-                            ))
-                        ,
+                                const Icon(Icons.bar_chart,
+                                    color: Colors.black, size: 16),
+                                Text(recipe.difficulty,
+                                    style:
+                                        const TextStyle(color: Colors.black)),
+                              ],
+                            ),
+                          ),
+                        )),
                     const Divider(color: Colors.black),
                   ],
                 );
