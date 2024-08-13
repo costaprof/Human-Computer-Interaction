@@ -133,7 +133,7 @@ class _MeineRezepteState extends State<MeineRezepte> {
             MaterialPageRoute(builder: (context) => AddRezeptScreen()),
           );
         },
-        backgroundColor: Colors.blue[600],
+        backgroundColor: Colors.purple[90],
         child: const Icon(Icons.add),
       ),
     );

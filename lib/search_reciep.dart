@@ -170,7 +170,7 @@ class _SearchReciepeState extends State<SearchReciepe> {
       child: Container(
         height: 50,
         width: 50,
-        decoration: getBoxDeco(8, Colors.grey),
+        decoration: getBoxDeco(8, Colors.purple.shade100),
         child: const Center(
           child: Icon(
             Icons.tune_outlined,

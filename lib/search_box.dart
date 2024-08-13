@@ -52,7 +52,7 @@ class _SearchBoxState extends State<SearchBox> {
     return Container(
       height: 50,
       width: widget.boxWidth,
-      decoration: getBoxDeco(12, Colors.grey),
+      decoration: getBoxDeco(12, Colors.grey.shade200),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [

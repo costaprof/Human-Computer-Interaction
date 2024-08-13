@@ -33,7 +33,7 @@ class _FilterWidgetState extends State<FilterWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.grey,
+      color: Colors.grey.shade100,
       width: MediaQuery.of(context).size.width,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -69,7 +69,7 @@ class _FilterWidgetState extends State<FilterWidget> {
       child: Container(
         height: 50,
         width: MediaQuery.of(context).size.width / 1.1,
-        decoration: getBoxDeco(8, Colors.white),
+        decoration: getBoxDeco(8, Colors.purple.shade100),
         child: const Center(
           child: Text(
             "Filter anwenden",
