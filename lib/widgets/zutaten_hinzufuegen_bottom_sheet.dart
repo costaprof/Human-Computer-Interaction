@@ -131,12 +131,12 @@ class ZutatHinzufuegenBottomSheetState
                         einheit = newValue!;
                       });
                     },
-                    // validator: (value) {
-                    //   if (value == null || value.isEmpty) {
-                    //     return 'Bitte wählen Sie eine Einheit aus';
-                    //   }
-                    //   return null;
-                    // },
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Bitte wählen Sie eine Einheit aus';
+                      }
+                      return null;
+                    },
                   ),
                 ),
               ],
@@ -148,10 +148,9 @@ class ZutatHinzufuegenBottomSheetState
                 ElevatedButton(
                   onPressed: isButtonEnabled
                       ? () {
-                          widget.onAddItem(newItemTitle, newItemValue, einheit);
-                          Navigator.pop(context);
-                          Navigator.pop(context);
-                        }
+                    widget.onAddItem(newItemTitle, newItemValue, einheit);
+                    Navigator.pop(context);
+                  }
                       : null,
                   child: const Text('Speichern'),
                 ),
