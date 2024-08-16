@@ -7,39 +7,41 @@ import 'package:was_essen/widgets/empty_page_placeholder.dart';
 import 'package:was_essen/widgets/item_list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import '../../models/list_zutat.dart';
+import 'package:styled_widget/styled_widget.dart';
 
-class Einkaufsliste extends StatelessWidget {
+// class Einkaufsliste extends StatelessWidget {
+//   const Einkaufsliste({super.key});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return const EinkaufslisteContent();
+//   }
+// }
+
+class Einkaufsliste extends StatefulWidget {
   const Einkaufsliste({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const EinkaufslisteContent();
-  }
+  State<Einkaufsliste> createState() => _EinkaufslisteState();
 }
 
-class EinkaufslisteContent extends StatefulWidget {
-  const EinkaufslisteContent({super.key});
-
-  @override
-  State<EinkaufslisteContent> createState() => _EinkaufslisteContentState();
-}
-
-class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
+class _EinkaufslisteState extends State<Einkaufsliste> {
   final GlobalKey<AnimatedListState> _pendingListKey =
       GlobalKey<AnimatedListState>();
   final GlobalKey<AnimatedListState> _completedListKey =
       GlobalKey<AnimatedListState>();
+  List<ListZutat> einkaufsliste = [];
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final datenDb = Provider.of<DatenDb>(context, listen: false);
-      datenDb.fetchEinkaufsliste().then((_) {
-        setState(() {
-          // No additional state update needed, as fetchEinkaufsliste() updates the provider state
-        });
-      });
+      // final datenDb = Provider.of<DatenDb>(context, listen: false);
+      // datenDb.fetchEinkaufsliste().then((_) {
+      //   setState(() {
+      //     // No additional state update needed, as fetchEinkaufsliste() updates the provider state
+      //   });
+      // });
     });
   }
 
@@ -75,7 +77,7 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
     final datenDb = Provider.of<DatenDb>(context, listen: false);
     final index = datenDb.einkaufsliste.indexOf(item);
     setState(() {
-      datenDb.einkaufsliste.remove(item);
+      // datenDb.einkaufsliste.remove(item);
     });
     await datenDb.deleteEinkaufZutat(zutatID: item.id);
 
@@ -130,7 +132,9 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
   void _addItem(ListZutat newItem) {
     final datenDb = Provider.of<DatenDb>(context, listen: false);
     setState(() {
-      datenDb.einkaufsliste.add(newItem);
+      datenDb.addEinkaufZutat(name: newItem.name, einheit: newItem.einheit, anzahl: newItem.anzahl, erledigt: newItem.erledigt==true ? 1 : 0);
+      //datenDb.einkaufsliste.add(newItem);
+
       _pendingListKey.currentState
           ?.insertItem(datenDb.einkaufsliste.length - 1);
     });
@@ -153,10 +157,13 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
   @override
   Widget build(BuildContext context) {
     final datenDb = Provider.of<DatenDb>(context);
+    setState(() {
+      einkaufsliste = datenDb.einkaufsliste;
+    });
     final pendingItems =
-        datenDb.einkaufsliste.where((item) => !item.erledigt).toList();
+        einkaufsliste.where((item) => !item.erledigt).toList();
     final completedItems =
-        datenDb.einkaufsliste.where((item) => item.erledigt).toList();
+        einkaufsliste.where((item) => item.erledigt).toList();
 
     return Scaffold(
       body: pendingItems.isEmpty && completedItems.isEmpty
@@ -178,13 +185,7 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
                       ),
                     ),
                   ),
-                  ItemList(
-                    items: pendingItems,
-                    onItemChanged: _handleCheckboxChange,
-                    onItemDeleted: _handleDeleteItem,
-                    onItemNameChanged: _handleNameChange,
-                    listKey: _pendingListKey,
-                  ),
+                  getItemList(listZutaten: pendingItems, listKey: _pendingListKey),
                   const Padding(
                     padding: EdgeInsets.all(8.0),
                     child: Text(
@@ -197,13 +198,7 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
                       ),
                     ),
                   ),
-                  ItemList(
-                    items: completedItems,
-                    onItemChanged: _handleCheckboxChange,
-                    onItemDeleted: _handleDeleteItem,
-                    onItemNameChanged: _handleNameChange,
-                    listKey: _completedListKey,
-                  ),
+                  getItemList(listZutaten: completedItems, listKey: _completedListKey),
                 ],
               ),
             ),
@@ -226,6 +221,96 @@ class _EinkaufslisteContentState extends State<EinkaufslisteContent> {
           ),
         ],
       ),
+    );
+  }
+  AnimatedList getItemList({
+    required List<ListZutat> listZutaten,
+    required GlobalKey<AnimatedListState> listKey
+  }){
+    return AnimatedList(
+      key: listKey,
+      initialItemCount: listZutaten.length,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemBuilder: (context, index, animation) {
+        return SizeTransition(
+          sizeFactor: animation,
+          child: getItemTile(listZutaten: listZutaten, listZutat: listZutaten[index], listKey: listKey),
+        );
+      },
+    );
+  }
+
+  Row getItemTile({required List<ListZutat> listZutaten,
+    required ListZutat listZutat,
+    required GlobalKey<AnimatedListState> listKey}){
+    return Row(
+      children: [
+        Checkbox(
+          value: listZutat.erledigt,
+          onChanged: (bool? value) {
+            _handleCheckboxChange(listZutat, value);
+          },
+        ),
+        Expanded(
+          child: TextField(
+            controller: TextEditingController(text: listZutat.name),
+            onSubmitted: (newValue) {
+              _handleNameChange(listZutat, newValue);
+            },
+            decoration: const InputDecoration(
+              border:  InputBorder.none,
+            ),
+          ),
+        ),
+        Column(
+          children: [
+            if (listZutat.anzahl != 0)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(listZutat.anzahl.toString()).padding(horizontal: 2.0),
+                  Text(listZutat.einheit).padding(horizontal: 2.0),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () {
+                      listKey.currentState?.removeItem(
+                        listZutaten.indexOf(listZutat),
+                            (context, animation) =>
+                            _buildItem(listZutaten: listZutaten, listZutat: listZutat,
+                                animation: animation, listKey: listKey),
+                      );
+                      _handleDeleteItem(listZutat);
+                    },
+                  ),
+                ],
+              )
+            else
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () {
+                  listKey.currentState?.removeItem(
+                    listZutaten.indexOf(listZutat),
+                        (context, animation) => _buildItem(listZutaten: listZutaten, listZutat: listZutat,
+                            animation: animation, listKey: listKey),
+                  );
+                  _handleDeleteItem(listZutat);
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildItem({
+    required List<ListZutat> listZutaten,
+    required ListZutat listZutat,
+    required Animation<double> animation,
+  required GlobalKey<AnimatedListState> listKey}) {
+    return SizeTransition(
+      sizeFactor: animation,
+      child: getItemTile(listZutaten: listZutaten, listZutat: listZutat, listKey: listKey),
     );
   }
 }
