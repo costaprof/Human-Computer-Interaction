@@ -48,22 +48,23 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
   }
 
   void _handleCheckboxChange(
-      {required ListZutat listZutat,
+      {required List<ListZutat> listZutaten,
+      required int index,
       required bool? value,
       required DatenDb datendb}) async {
     if (value != null) {
       //final datenDb = Provider.of<DatenDb>(context, listen: false);
-      final previousIndex = einkaufsliste.indexOf(listZutat);
+      // final previousIndex = einkaufsliste.indexOf(listZutat);
       setState(() {
-        listZutat.erledigt = value;
+        listZutaten[index].erledigt = value;
       });
       if (value) {
         // Move item to completed
         if (_pendingListKey.currentState != null &&
             _completedListKey.currentState != null) {
           _pendingListKey.currentState?.removeItem(
-            previousIndex,
-            (context, animation) => _buildRemovedItem(listZutat, animation),
+            index,
+            (context, animation) => _buildRemovedItem(animation: animation),
           );
           _completedListKey.currentState?.insertItem(0);
         }
@@ -71,14 +72,14 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
         // Move item to pending
         if (_completedListKey.currentState != null) {
           _completedListKey.currentState?.removeItem(
-            previousIndex,
-            (context, animation) => _buildRemovedItem(listZutat, animation),
+            index,
+            (context, animation) => _buildRemovedItem(animation: animation),
           );
           _pendingListKey.currentState?.insertItem(0);
         }
       }
       datendb.updateEinkaufZutat(
-          zutatID: listZutat.id, erledigt: value ? 1 : 0);
+          zutatID: listZutaten[index].id, erledigt: value ? 1 : 0);
     }
   }
 
@@ -95,12 +96,12 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
     if (listZutat.erledigt) {
       _completedListKey.currentState?.removeItem(
         index,
-        (context, animation) => _buildRemovedItem(listZutat, animation),
+        (context, animation) => _buildRemovedItem(animation: animation),
       );
     } else {
       _pendingListKey.currentState?.removeItem(
         index,
-        (context, animation) => _buildRemovedItem(listZutat, animation),
+        (context, animation) => _buildRemovedItem(animation: animation),
       );
     }
   }
@@ -131,32 +132,26 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
           child: ZutatHinzufuegenBottomSheet(
               onAddItem: (String name, double menge, String einheit) {
             _addItem(
-                listZutat: ListZutat(
-                    id: 0,
-                    name: name,
-                    erledigt: false,
-                    anzahl: menge,
-                    einheit: einheit),
-                datendb: datendb);
+                name: name, anzahl: menge, einheit: einheit, datendb: datendb);
           }),
         );
       },
     );
   }
 
-  void _addItem({required ListZutat listZutat, required DatenDb datendb}) {
+  void _addItem(
+      {required String name,
+      required String einheit,
+      required double anzahl,
+      required DatenDb datendb}) {
     //final datenDb = Provider.of<DatenDb>(context, listen: false);
-    setState(() {
       datendb.addEinkaufZutat(
-          name: listZutat.name,
-          einheit: listZutat.einheit,
-          anzahl: listZutat.anzahl,
-          erledigt: listZutat.erledigt == true ? 1 : 0);
+          name: name, einheit: einheit, anzahl: anzahl, erledigt: 0);
       //datenDb.einkaufsliste.add(newItem);
-
+      einkaufsliste = datendb.einkaufsliste;
+      setState(() {});
       _pendingListKey.currentState
-          ?.insertItem(datendb.einkaufsliste.length - 1);
-    });
+          ?.insertItem(datendb.einkaufsliste.length-1);
   }
 
   void marktSucheAufmachen(
@@ -168,7 +163,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
     );
   }
 
-  Widget _buildRemovedItem(ListZutat item, Animation<double> animation) {
+  Widget _buildRemovedItem({required Animation<double> animation}) {
     return SizeTransition(
       sizeFactor: animation,
       child: Container(),
@@ -177,9 +172,9 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
 
   @override
   Widget build(BuildContext context) {
-    final datenDb = Provider.of<DatenDb>(context);
+    var datendb = context.watch<DatenDb>();
     setState(() {
-      einkaufsliste = datenDb.einkaufsliste;
+      einkaufsliste = datendb.einkaufsliste;
     });
     pendingItems = einkaufsliste.where((item) => !item.erledigt).toList();
     completedItems = einkaufsliste.where((item) => item.erledigt).toList();
@@ -207,7 +202,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
                   getItemList(
                       listZutaten: pendingItems,
                       listKey: _pendingListKey,
-                      datendb: datenDb),
+                      datendb: datendb),
                   const Padding(
                     padding: EdgeInsets.all(8.0),
                     child: Text(
@@ -223,7 +218,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
                   getItemList(
                       listZutaten: completedItems,
                       listKey: _completedListKey,
-                      datendb: datenDb),
+                      datendb: datendb),
                 ],
               ),
             ),
@@ -235,7 +230,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
           SpeedDialChild(
             child: const Icon(Icons.add),
             label: 'Zutaten hinzufügen',
-            onTap: () => _handleAddItem(datendb: datenDb),
+            onTap: () => _handleAddItem(datendb: datendb),
             shape: const CircleBorder(),
           ),
           SpeedDialChild(
@@ -284,7 +279,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
             onChanged: (bool? value) {
               if (value != null) {
                 //final datenDb = Provider.of<DatenDb>(context, listen: false);
-                final previousIndex = einkaufsliste.indexOf(listZutaten[index]);
+                // final previousIndex = einkaufsliste.indexOf(listZutaten[index]);
                 setState(() {
                   listZutaten[index].erledigt = value;
                 });
@@ -295,7 +290,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
                     _pendingListKey.currentState?.removeItem(
                       index,
                       (context, animation) =>
-                          _buildRemovedItem(listZutaten[index], animation),
+                          _buildRemovedItem(animation: animation),
                     );
                     _completedListKey.currentState?.insertItem(0);
                   }
@@ -305,7 +300,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
                     _completedListKey.currentState?.removeItem(
                       index,
                       (context, animation) =>
-                          _buildRemovedItem(listZutaten[index], animation),
+                          _buildRemovedItem(animation: animation),
                     );
                     _pendingListKey.currentState?.insertItem(0);
                   }

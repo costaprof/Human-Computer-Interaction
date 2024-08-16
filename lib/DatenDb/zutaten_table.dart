@@ -37,6 +37,12 @@ class ZutatenTable {
     await database.delete("Zutaten", where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<List<Map<String, Object?>>> fetchRawEinheiten() async {
+    // print('ZutatenTable().fetchRawZutaten()');
+    final database = await DatabaseService().database;
+    return await database.query("Zutaten", columns: ["einheit"]);
+  }
+
   Future<List<Map<String, Object?>>> fetchRawZutatByID(int id) async {
     // print('ZutatenTable().fetchRawZutatByID(id)');
     final database = await DatabaseService().database;
@@ -48,6 +54,26 @@ class ZutatenTable {
     // print('ZutatenTable().fetchRawZutaten()');
     final database = await DatabaseService().database;
     return await database.query("Zutaten", columns: ["id", "name", "einheit"]);
+  }
+
+  Future<List<String>> fetchEinheiten() async {
+    // print('ZutatenTable().fetchZutaten()');
+    List<Map<String, Object?>> lEinheiten = await fetchRawEinheiten();
+    List<String> ausgabe = [];
+    if (lEinheiten.isEmpty) {
+      return [];
+    } else {
+      print('----------------------------------------------------------------');
+      print('Einheiten');
+      print("einheit");
+      for (var zutat in lEinheiten) {
+        String lString = zutat['einheit'].toString();
+        ausgabe.add(lString);
+        print(lString);
+      }
+      print('----------------------------------------------------------------');
+      return ausgabe;
+    }
   }
 
   Future<Zutat> fetchZutatByID({required int id}) async {

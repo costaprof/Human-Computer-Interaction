@@ -240,7 +240,7 @@ class DatenDb extends ChangeNotifier {
       double anzahl = -1,
       int erledigt = -1}) async {
     await addListZutat(
-        table: "Einkaufsliste", name: name, anzahl: anzahl, erledigt: erledigt);
+        table: "Einkaufsliste", name: name, anzahl: anzahl, erledigt: erledigt, einheit: einheit);
     await fetchEinkaufsliste();
   }
 
@@ -312,7 +312,7 @@ class DatenDb extends ChangeNotifier {
         await zutatenTable.addZutat(name: name, id: id, einheit: einheit);
     if (zutatId == -1) {
       await fetchZutaten();
-      notifyListeners();
+      await fetchEinheiten();
       return id;
     } else {
       return zutatId;
@@ -352,6 +352,10 @@ class DatenDb extends ChangeNotifier {
   Future<void> deleteZutat({required int id}) async {
     await zutatenTable.deleteZutat(id: id);
     await fetchZutaten();
+  }
+
+  Future<void> fetchEinheiten() async {
+    einheiten = await zutatenTable.fetchEinheiten();
   }
 
   Future<void> fetchEinkaufsliste() async {
