@@ -31,8 +31,6 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
   final GlobalKey<AnimatedListState> _completedListKey =
       GlobalKey<AnimatedListState>();
   List<ListZutat> einkaufsliste = [];
-  List<ListZutat> pendingItems = [];
-  List<ListZutat> completedItems = [];
 
   @override
   void initState() {
@@ -47,80 +45,68 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
     });
   }
 
-  void _handleCheckboxChange(
-      {required List<ListZutat> listZutaten,
-      required int index,
-      required bool? value,
-      required DatenDb datendb}) async {
+  void _handleCheckboxChange(ListZutat item, bool? value) async {
     if (value != null) {
-      //final datenDb = Provider.of<DatenDb>(context, listen: false);
-      // final previousIndex = einkaufsliste.indexOf(listZutat);
+      final datenDb = Provider.of<DatenDb>(context, listen: false);
+      final previousIndex = datenDb.einkaufsliste.indexOf(item);
       setState(() {
-        listZutaten[index].erledigt = value;
+        item.erledigt = value;
       });
+      await datenDb.updateEinkaufZutat(
+          zutatID: item.id, erledigt: value ? 1 : 0);
+
       if (value) {
         // Move item to completed
-        if (_pendingListKey.currentState != null &&
-            _completedListKey.currentState != null) {
-          _pendingListKey.currentState?.removeItem(
-            index,
-            (context, animation) => _buildRemovedItem(animation: animation),
-          );
-          _completedListKey.currentState?.insertItem(0);
-        }
+        _pendingListKey.currentState?.removeItem(
+          previousIndex,
+          (context, animation) => _buildRemovedItem(item, animation),
+        );
+        _completedListKey.currentState?.insertItem(0);
       } else {
         // Move item to pending
-        if (_completedListKey.currentState != null) {
-          _completedListKey.currentState?.removeItem(
-            index,
-            (context, animation) => _buildRemovedItem(animation: animation),
-          );
-          _pendingListKey.currentState?.insertItem(0);
-        }
+        _completedListKey.currentState?.removeItem(
+          previousIndex,
+          (context, animation) => _buildRemovedItem(item, animation),
+        );
+        _pendingListKey.currentState?.insertItem(0);
       }
-      datendb.updateEinkaufZutat(
-          zutatID: listZutaten[index].id, erledigt: value ? 1 : 0);
     }
   }
 
-  void _handleDeleteItem(
-      {required ListZutat listZutat, required DatenDb datendb}) async {
-    //final datenDb = Provider.of<DatenDb>(context, listen: false);
-    final index = einkaufsliste.indexOf(listZutat);
+  void _handleDeleteItem(ListZutat item) async {
+    final datenDb = Provider.of<DatenDb>(context, listen: false);
+    final index = datenDb.einkaufsliste.indexOf(item);
     setState(() {
       // datenDb.einkaufsliste.remove(item);
     });
-    await datendb.deleteEinkaufZutat(zutatID: listZutat.id);
+    await datenDb.deleteEinkaufZutat(zutatID: item.id);
 
     // Remove item from the list with animation
-    if (listZutat.erledigt) {
+    if (item.erledigt) {
       _completedListKey.currentState?.removeItem(
         index,
-        (context, animation) => _buildRemovedItem(animation: animation),
+        (context, animation) => _buildRemovedItem(item, animation),
       );
     } else {
       _pendingListKey.currentState?.removeItem(
         index,
-        (context, animation) => _buildRemovedItem(animation: animation),
+        (context, animation) => _buildRemovedItem(item, animation),
       );
     }
   }
 
-  void _handleNameChange(
-      {required ListZutat listZutat,
-      required String newName,
-      required DatenDb datendb}) async {
-    // final datenDb = Provider.of<DatenDb>(context, listen: false);
+  void _handleNameChange(ListZutat item, String newName) async {
+    final datenDb = Provider.of<DatenDb>(context, listen: false);
     setState(() {
-      listZutat.name = newName;
+      item.name = newName;
     });
-    await datendb.updateEinkaufZutat(
-        zutatID: listZutat.id,
-        anzahl: listZutat.anzahl.toInt(),
-        erledigt: listZutat.erledigt ? 1 : 0);
+    await datenDb.updateEinkaufZutat(
+        zutatID: item.id,
+        anzahl: item.anzahl.toInt(),
+        erledigt: item.erledigt ? 1 : 0);
   }
 
-  void _handleAddItem({required DatenDb datendb}) {
+  void _handleAddItem() {
     showModalBottomSheet(
       isScrollControlled: true,
       context: context,
@@ -131,35 +117,34 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
           ),
           child: ZutatHinzufuegenBottomSheet(
               onAddItem: (String name, double menge, String einheit) {
-            _addItem(
-                name: name, anzahl: menge, einheit: einheit, datendb: datendb);
+            _addItem(ListZutat(
+                id: 0,
+                name: name,
+                erledigt: false,
+                anzahl: menge,
+                einheit: einheit));
           }),
         );
       },
     );
   }
 
-  void _addItem(
-      {required String name,
-      required String einheit,
-      required double anzahl,
-      required DatenDb datendb}) {
-    //final datenDb = Provider.of<DatenDb>(context, listen: false);
-      datendb.addEinkaufZutat(
-          name: name, einheit: einheit, anzahl: anzahl, erledigt: 0);
+  void _addItem(ListZutat newItem) {
+    final datenDb = Provider.of<DatenDb>(context, listen: false);
+    setState(() {
+      datenDb.addEinkaufZutat(name: newItem.name, einheit: newItem.einheit, anzahl: newItem.anzahl, erledigt: newItem.erledigt==true ? 1 : 0);
       //datenDb.einkaufsliste.add(newItem);
       einkaufsliste = datendb.einkaufsliste;
       setState(() {});
       _pendingListKey.currentState
-          ?.insertItem(datendb.einkaufsliste.length-1);
+          ?.insertItem(datenDb.einkaufsliste.length - 1);
+    });
   }
 
-  void marktSucheAufmachen(
-      BuildContext context, List<ListZutat> listZutaten) async {
+  void marktSucheAufmachen(BuildContext context, List<ListZutat> l) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-          builder: (context) => MarktSucheScreen(items: listZutaten)),
+      MaterialPageRoute(builder: (context) => MarktSucheScreen(items: l)),
     );
   }
 
@@ -176,8 +161,10 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
     setState(() {
       einkaufsliste = datendb.einkaufsliste;
     });
-    pendingItems = einkaufsliste.where((item) => !item.erledigt).toList();
-    completedItems = einkaufsliste.where((item) => item.erledigt).toList();
+    final pendingItems =
+        einkaufsliste.where((item) => !item.erledigt).toList();
+    final completedItems =
+        einkaufsliste.where((item) => item.erledigt).toList();
 
     return Scaffold(
       body: pendingItems.isEmpty && completedItems.isEmpty
@@ -199,10 +186,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
                       ),
                     ),
                   ),
-                  getItemList(
-                      listZutaten: pendingItems,
-                      listKey: _pendingListKey,
-                      datendb: datendb),
+                  getItemList(listZutaten: pendingItems, listKey: _pendingListKey),
                   const Padding(
                     padding: EdgeInsets.all(8.0),
                     child: Text(
@@ -215,10 +199,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
                       ),
                     ),
                   ),
-                  getItemList(
-                      listZutaten: completedItems,
-                      listKey: _completedListKey,
-                      datendb: datendb),
+                  getItemList(listZutaten: completedItems, listKey: _completedListKey),
                 ],
               ),
             ),
@@ -230,7 +211,7 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
           SpeedDialChild(
             child: const Icon(Icons.add),
             label: 'Zutaten hinzufügen',
-            onTap: () => _handleAddItem(datendb: datendb),
+            onTap: _handleAddItem,
             shape: const CircleBorder(),
           ),
           SpeedDialChild(
@@ -243,11 +224,10 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
       ),
     );
   }
-
-  AnimatedList getItemList(
-      {required List<ListZutat> listZutaten,
-      required GlobalKey<AnimatedListState> listKey,
-      required DatenDb datendb}) {
+  AnimatedList getItemList({
+    required List<ListZutat> listZutaten,
+    required GlobalKey<AnimatedListState> listKey
+  }){
     return AnimatedList(
       key: listKey,
       initialItemCount: listZutaten.length,
@@ -256,140 +236,82 @@ class _EinkaufslisteState extends State<Einkaufsliste> {
       itemBuilder: (context, index, animation) {
         return SizeTransition(
           sizeFactor: animation,
-          child: getItemTile(
-              listZutaten: listZutaten,
-              index: index,
-              listKey: listKey,
-              datendb: datendb),
+          child: getItemTile(listZutaten: listZutaten, listZutat: listZutaten[index], listKey: listKey),
         );
       },
     );
   }
 
-  Widget getItemTile(
-      {required List<ListZutat> listZutaten,
-      required int index,
-      required GlobalKey<AnimatedListState> listKey,
-      required DatenDb datendb}) {
-    try {
-      return Row(
-        children: [
-          Checkbox(
-            value: listZutaten[index].erledigt,
-            onChanged: (bool? value) {
-              if (value != null) {
-                //final datenDb = Provider.of<DatenDb>(context, listen: false);
-                // final previousIndex = einkaufsliste.indexOf(listZutaten[index]);
-                setState(() {
-                  listZutaten[index].erledigt = value;
-                });
-                if (value) {
-                  // Move item to completed
-                  if (_pendingListKey.currentState != null &&
-                      _completedListKey.currentState != null) {
-                    _pendingListKey.currentState?.removeItem(
-                      index,
-                      (context, animation) =>
-                          _buildRemovedItem(animation: animation),
-                    );
-                    _completedListKey.currentState?.insertItem(0);
-                  }
-                } else {
-                  // Move item to pending
-                  if (_completedListKey.currentState != null) {
-                    _completedListKey.currentState?.removeItem(
-                      index,
-                      (context, animation) =>
-                          _buildRemovedItem(animation: animation),
-                    );
-                    _pendingListKey.currentState?.insertItem(0);
-                  }
-                }
-                datendb.updateEinkaufZutat(
-                    zutatID: listZutaten[index].id, erledigt: value ? 1 : 0);
-              }
+  Row getItemTile({required List<ListZutat> listZutaten,
+    required ListZutat listZutat,
+    required GlobalKey<AnimatedListState> listKey}){
+    return Row(
+      children: [
+        Checkbox(
+          value: listZutat.erledigt,
+          onChanged: (bool? value) {
+            _handleCheckboxChange(listZutat, value);
+          },
+        ),
+        Expanded(
+          child: TextField(
+            controller: TextEditingController(text: listZutat.name),
+            onSubmitted: (newValue) {
+              _handleNameChange(listZutat, newValue);
             },
-          ),
-          Expanded(
-            child: TextField(
-              controller: TextEditingController(text: listZutaten[index].name),
-              onSubmitted: (newValue) {
-                _handleNameChange(
-                    listZutat: listZutaten[index],
-                    newName: newValue,
-                    datendb: datendb);
-              },
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-              ),
+            decoration: const InputDecoration(
+              border:  InputBorder.none,
             ),
           ),
-          Column(
-            children: [
-              if (listZutaten[index].anzahl != 0 && listZutaten.length > index)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(listZutaten[index].anzahl.toString())
-                        .padding(horizontal: 2.0),
-                    Text(listZutaten[index].einheit).padding(horizontal: 2.0),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () {
-                        listKey.currentState?.removeItem(
-                          listZutaten.indexOf(listZutaten[index]),
-                          (context, animation) => _buildItem(
-                              listZutaten: listZutaten,
-                              index: index,
-                              animation: animation,
-                              listKey: listKey,
-                              datendb: datendb),
-                        );
-                        _handleDeleteItem(
-                            listZutat: listZutaten[index], datendb: datendb);
-                      },
-                    ),
-                  ],
-                )
-              else
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () {
-                    listKey.currentState?.removeItem(
-                      listZutaten.indexOf(listZutaten[index]),
-                      (context, animation) => _buildItem(
-                          listZutaten: listZutaten,
-                          index: index,
-                          animation: animation,
-                          listKey: listKey,
-                          datendb: datendb),
-                    );
-                    _handleDeleteItem(
-                        listZutat: listZutaten[index], datendb: datendb);
-                  },
-                ),
-            ],
-          ),
-        ],
-      );
-    } catch (error) {
-      return Container();
-    }
+        ),
+        Column(
+          children: [
+            if (listZutat.anzahl != 0)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(listZutat.anzahl.toString()).padding(horizontal: 2.0),
+                  Text(listZutat.einheit).padding(horizontal: 2.0),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () {
+                      listKey.currentState?.removeItem(
+                        listZutaten.indexOf(listZutat),
+                            (context, animation) =>
+                            _buildItem(listZutaten: listZutaten, listZutat: listZutat,
+                                animation: animation, listKey: listKey),
+                      );
+                      _handleDeleteItem(listZutat);
+                    },
+                  ),
+                ],
+              )
+            else
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () {
+                  listKey.currentState?.removeItem(
+                    listZutaten.indexOf(listZutat),
+                        (context, animation) => _buildItem(listZutaten: listZutaten, listZutat: listZutat,
+                            animation: animation, listKey: listKey),
+                  );
+                  _handleDeleteItem(listZutat);
+                },
+              ),
+          ],
+        ),
+      ],
+    );
   }
 
-  Widget _buildItem(
-      {required List<ListZutat> listZutaten,
-      required int index,
-      required Animation<double> animation,
-      required GlobalKey<AnimatedListState> listKey,
-      required DatenDb datendb}) {
+  Widget _buildItem({
+    required List<ListZutat> listZutaten,
+    required ListZutat listZutat,
+    required Animation<double> animation,
+  required GlobalKey<AnimatedListState> listKey}) {
     return SizeTransition(
       sizeFactor: animation,
-      child: getItemTile(
-          listZutaten: listZutaten,
-          index: index,
-          listKey: listKey,
-          datendb: datendb),
+      child: getItemTile(listZutaten: listZutaten, listZutat: listZutat, listKey: listKey),
     );
   }
 }
