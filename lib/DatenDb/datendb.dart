@@ -244,6 +244,15 @@ class DatenDb extends ChangeNotifier {
     await fetchEinkaufsliste();
   }
 
+  Future<void> addEinkaufZutatByID(
+      {required int zutatID,
+        double anzahl = -1,
+        int erledigt = -1}) async {
+    await listZutatenTable.addListZutatByID(
+        zutatID: zutatID, table: "Einkaufsliste", anzahl: anzahl, erledigt: erledigt);
+    await fetchEinkaufsliste();
+  }
+
   Future<void> addInventarZutat(
       {required String name,
       String einheit = "",

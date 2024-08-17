@@ -216,7 +216,14 @@ class RezeptKarteState extends State<RezeptKarte> {
                   initialIcon: Icons.shopping_bag,
                   initialLabel: 'Zutaten in Einkaufsliste speichern',
                   confirmationLabel: 'In Einkaufsliste',
-                  onPressed: () {},
+                  onPressed: () {
+                    for (var zutat in zutaten) {
+                      datendb.addEinkaufZutatByID(
+                          zutatID: zutat.zutatID,
+                          anzahl: zutat.anzahl,
+                          erledigt: 0);
+                    }
+                  },
                 ),
               ),
               const Text(
