@@ -4,13 +4,11 @@ import '../../../models/list_zutat.dart';
 
 class ItemTile extends StatelessWidget {
   final ListZutat item;
-  final Function(ListZutat, bool?) onChanged;
   final Function(ListZutat) onDelete;
   final Function(ListZutat, String) onNameChanged;
 
   const ItemTile({
     required this.item,
-    required this.onChanged,
     required this.onDelete,
     required this.onNameChanged,
     super.key,
@@ -20,12 +18,6 @@ class ItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Checkbox(
-          value: item.erledigt,
-          onChanged: (bool? value) {
-            onChanged(item, value);
-          },
-        ),
         Expanded(
           child: TextField(
             controller: TextEditingController(text: item.name),
@@ -33,7 +25,7 @@ class ItemTile extends StatelessWidget {
               onNameChanged(item, newValue);
             },
             decoration: const InputDecoration(
-              border:  InputBorder.none,
+              border: InputBorder.none,
             ),
           ),
         ),

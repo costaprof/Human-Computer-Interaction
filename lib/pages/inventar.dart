@@ -7,7 +7,7 @@ import 'package:was_essen/utils.dart';
 import 'package:was_essen/widgets/empty_page_placeholder.dart';
 import 'package:was_essen/widgets/item_carousel.dart';
 import 'package:was_essen/pages/refrigerator_scanner/scanner.dart';
-import 'package:was_essen/widgets/item_list.dart';
+import 'package:was_essen/widgets/list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import '../../models/list_zutat.dart';
 import '../../DatenDb/datendb.dart';
@@ -34,31 +34,60 @@ class InventarList extends StatefulWidget {
 class InventarState extends State<InventarList> {
   List<Rezept> recipes = [];
   List<ListZutat> inventar = [];
+  Map<int, bool> selectedItems = {};
+  bool showCarousel = false;
 
   @override
   void initState() {
     super.initState();
-    _fetchAndLogRecipes();
+    _initializeSelectedItems();
+  }
+
+  void _initializeSelectedItems() {
+    selectedItems = {
+      for (var item in inventar) item.id: false,
+    };
   }
 
   void _fetchAndLogRecipes() async {
-    List<String> ingredientNames =
-        inventar.map((item) => item.name).toList();
+    bool hasSelectedItems =
+        selectedItems.values.any((isSelected) => isSelected);
+
+    if (!hasSelectedItems) {
+      setState(() {
+        showCarousel = false;
+        recipes = [];
+      });
+      return;
+    }
+    List<String> selectedIngredientNames = inventar
+        .where((item) => selectedItems[item.id] == true)
+        .map((item) => item.name)
+        .toList();
     MealApiService apiService = MealApiService();
+    print('Fetching recipes. ingredients selected: $selectedIngredientNames');
 
     try {
-      var response = await apiService.filterByIngredients(ingredientNames);
+      var response =
+          await apiService.filterByIngredients(selectedIngredientNames);
       if (response != null && response['meals'] != null) {
         setState(() {
           recipes = (response['meals'] as List)
               .map<Rezept>((meal) => Rezept.fromMFDresponse(meal))
               .toList();
+          showCarousel = true;
         });
-        print('Recipes: ${response['meals']}');
       } else {
-        print('No recipes found with the current ingredients.');
+        setState(() {
+          showCarousel = false;
+          recipes = [];
+        });
       }
     } catch (e) {
+      setState(() {
+        showCarousel = false;
+        recipes = [];
+      });
       print('Error fetching recipes: $e');
     }
   }
@@ -69,24 +98,13 @@ class InventarState extends State<InventarList> {
     _fetchAndLogRecipes();
   }
 
-  void _updateItem(ListZutat updatedItem, bool? erledigt) {
-    final datenDb = Provider.of<DatenDb>(context, listen: false);
-    datenDb.updateInventarZutat(
-      zutatID: updatedItem.id,
-      erledigt: erledigt ?? updatedItem.erledigt ? 1 : 0,
-    );
+  // toggles the local state of selected items for recipe recommendation
+  void _updateItem(ListZutat updatedItem, bool? selected) {
+    setState(() {
+      selectedItems[updatedItem.id] = selected ?? false;
+    });
     _fetchAndLogRecipes();
   }
-
-  // void _addItem(ListZutat newItem) {
-  //   final datenDb = Provider.of<DatenDb>(context, listen: false);
-  //   datenDb.addInventarZutat(
-  //     name: newItem.name,
-  //     anzahl: newItem.anzahl,
-  //     erledigt: newItem.erledigt ? 1 : 0,
-  //   );
-  //   _fetchAndLogRecipes();
-  // }
 
   void _handleAddItem(DatenDb datendb) {
     showModalBottomSheet(
@@ -99,14 +117,8 @@ class InventarState extends State<InventarList> {
           ),
           child: ZutatHinzufuegenBottomSheet(
             onAddItem: (String name, double anzahl, einheit) {
-              // _addItem(ListZutat(
-              //   id: 0,
-              //   name: name,
-              //   erledigt: false,
-              //   anzahl: menge,
-              //   einheit: '',
-              // ));
-              datendb.addInventarZutat(name: name, anzahl: anzahl, einheit: einheit);
+              datendb.addInventarZutat(
+                  name: name, anzahl: anzahl, einheit: einheit);
               _fetchAndLogRecipes();
             },
           ),
@@ -126,8 +138,7 @@ class InventarState extends State<InventarList> {
 
   void _updateItemName(ListZutat updatedItem, String newName) {
     final datenDb = Provider.of<DatenDb>(context, listen: false);
-    int index =
-        inventar.indexWhere((item) => item.name == updatedItem.name);
+    int index = inventar.indexWhere((item) => item.name == updatedItem.name);
     if (index != -1) {
       inventar[index].name = newName;
       _fetchAndLogRecipes();
@@ -138,6 +149,7 @@ class InventarState extends State<InventarList> {
   Widget build(BuildContext context) {
     final datenDb = Provider.of<DatenDb>(context);
     inventar = datenDb.inventar;
+
     return Scaffold(
       body: inventar.isEmpty
           ? const Center(
@@ -153,20 +165,24 @@ class InventarState extends State<InventarList> {
                   const SizedBox(height: 20),
                   ItemList(
                     items: inventar,
+                    toggleValueProvider: (item) =>
+                        selectedItems[item.id] ?? false,
                     onItemChanged: _updateItem,
                     onItemNameChanged: _updateItemName,
                     onItemDeleted: _removeItem,
                     listKey: GlobalKey<AnimatedListState>(),
                   ),
-                  ItemCarousel(
-                    title: 'Recipes with current ingredients',
-                    items: recipes,
-                    onItemClicked: (int id) {
-                      final openRezept =
-                          recipes.firstWhere((rezept) => rezept.id == id);
-                      handleRecipeClicked(context, openRezept);
-                    },
-                  ),
+                  // Conditionally render the carousel based on showCarousel flag
+                  if (showCarousel)
+                    ItemCarousel(
+                      title: 'Recipes with current ingredients',
+                      items: recipes,
+                      onItemClicked: (int id) {
+                        final openRezept =
+                            recipes.firstWhere((rezept) => rezept.id == id);
+                        handleRecipeClicked(context, openRezept);
+                      },
+                    ),
                 ],
               ),
             ),
