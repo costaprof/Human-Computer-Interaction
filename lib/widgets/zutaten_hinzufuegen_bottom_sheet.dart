@@ -148,9 +148,9 @@ class ZutatHinzufuegenBottomSheetState
                 ElevatedButton(
                   onPressed: isButtonEnabled
                       ? () {
-                          widget.onAddItem(newItemTitle, newItemValue, einheit);
-                          Navigator.pop(context);
-                        }
+                    widget.onAddItem(newItemTitle, newItemValue, einheit);
+                    Navigator.pop(context);
+                  }
                       : null,
                   child: const Text('Speichern'),
                 ),
