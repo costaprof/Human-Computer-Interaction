@@ -11,6 +11,7 @@ import 'package:was_essen/widgets/list.dart';
 import 'package:was_essen/widgets/zutaten_hinzufuegen_bottom_sheet.dart';
 import '../../models/list_zutat.dart';
 import '../../DatenDb/datendb.dart';
+import '../utils.dart';
 
 class Inventar extends StatelessWidget {
   const Inventar({super.key});
@@ -32,10 +33,11 @@ class InventarList extends StatefulWidget {
 }
 
 class InventarState extends State<InventarList> {
-  List<Rezept> recipes = [];
+  List<Rezept> rezepte = [];
   List<ListZutat> inventar = [];
   Map<int, bool> selectedItems = {};
   bool showCarousel = false;
+  bool isLoading = false;
 
   @override
   void initState() {
@@ -56,7 +58,7 @@ class InventarState extends State<InventarList> {
     if (!hasSelectedItems) {
       setState(() {
         showCarousel = false;
-        recipes = [];
+        rezepte = [];
       });
       return;
     }
@@ -67,29 +69,31 @@ class InventarState extends State<InventarList> {
     MealApiService apiService = MealApiService();
     print('Fetching recipes. ingredients selected: $selectedIngredientNames');
 
+    isLoading = true;
     try {
-      var response =
+      final response =
           await apiService.filterByIngredients(selectedIngredientNames);
       if (response != null && response['meals'] != null) {
+        rezepte = await getRezepteFromResponse(response: response);
         setState(() {
-          recipes = (response['meals'] as List)
-              .map<Rezept>((meal) => Rezept.fromMFDresponse(meal))
-              .toList();
           showCarousel = true;
         });
       } else {
         setState(() {
           showCarousel = false;
-          recipes = [];
+          isLoading = false;
+          rezepte = [];
         });
       }
     } catch (e) {
       setState(() {
         showCarousel = false;
-        recipes = [];
+        isLoading = false;
+        rezepte = [];
       });
       print('Error fetching recipes: $e');
     }
+    isLoading = false;
   }
 
   void _removeItem(ListZutat item) {
@@ -137,7 +141,7 @@ class InventarState extends State<InventarList> {
   }
 
   void _updateItemName(ListZutat updatedItem, String newName) {
-    final datenDb = Provider.of<DatenDb>(context, listen: false);
+    //final datenDb = Provider.of<DatenDb>(context, listen: false);
     int index = inventar.indexWhere((item) => item.name == updatedItem.name);
     if (index != -1) {
       inventar[index].name = newName;
@@ -173,13 +177,16 @@ class InventarState extends State<InventarList> {
                     listKey: GlobalKey<AnimatedListState>(),
                   ),
                   // Conditionally render the carousel based on showCarousel flag
+                  Text('Rezepte mit ausgewählten Zutaten', style: DefaultTextStyle.of(context).style.apply(fontSizeFactor: 1.6)),
+                  if (isLoading && !showCarousel)
+                    const CircularProgressIndicator(),
                   if (showCarousel)
                     ItemCarousel(
-                      title: 'Recipes with current ingredients',
-                      items: recipes,
+                      title: '',
+                      items: rezepte,
                       onItemClicked: (int id) {
                         final openRezept =
-                            recipes.firstWhere((rezept) => rezept.id == id);
+                            rezepte.firstWhere((rezept) => rezept.id == id);
                         handleRecipeClicked(context, openRezept);
                       },
                     ),

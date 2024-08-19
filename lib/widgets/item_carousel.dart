@@ -18,13 +18,14 @@ class ItemCarousel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge,
+        if (title != '')
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           ),
-        ),
         SizedBox(
           height: 280,
           child: ListView.builder(
@@ -42,7 +43,6 @@ class ItemCarousel extends StatelessWidget {
                     image: DecorationImage(
                       image: item.image.image,
                       fit: BoxFit.cover,
-
                     ),
                   ),
                 ),

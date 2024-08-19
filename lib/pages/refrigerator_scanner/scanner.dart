@@ -23,17 +23,17 @@ class _RefrigeratorScannerPageState extends State<RefrigeratorScannerPage> {
   File? _selectedImage;
   String scanResults = '''
       [
-  {"zutatID": 101, "name": "Apple", "einheit": "pcs", "menge": 1.0, "erledigt": false},
+  {"zutatID": 101, "name": "Apples", "einheit": "pcs", "menge": 1.0, "erledigt": false},
   {"zutatID": 102, "name": "Lime", "einheit": "pcs", "menge": 1.0, "erledigt": false},
-  {"zutatID": 103, "name": "Pickles", "einheit": "jar", "menge": 1.0, "erledigt": false},
-  {"zutatID": 104, "name": "Hot Sauce", "einheit": "bottle", "menge": 1.0, "erledigt": false},
-  {"zutatID": 105, "name": "Ketchup", "einheit": "bottle", "menge": 1.0, "erledigt": false},
+  {"zutatID": 103, "name": "Dill Pickles", "einheit": "jar", "menge": 1.0, "erledigt": false},
+  {"zutatID": 104, "name": "Hotsauce", "einheit": "bottle", "menge": 1.0, "erledigt": false},
+  {"zutatID": 105, "name": "Tomatoes", "einheit": "bottle", "menge": 1.0, "erledigt": false},
   {"zutatID": 106, "name": "Mustard", "einheit": "bottle", "menge": 1.0, "erledigt": false},
   {"zutatID": 107, "name": "Soy Sauce", "einheit": "bottle", "menge": 1.0, "erledigt": false},
-  {"zutatID": 108, "name": "Tabasco", "einheit": "bottle", "menge": 1.0, "erledigt": false},
+  {"zutatID": 108, "name": "Salt", "einheit": "bottle", "menge": 1.0, "erledigt": false},
   {"zutatID": 109, "name": "Mayonnaise", "einheit": "bottle", "menge": 1.0, "erledigt": false},
-  {"zutatID": 110, "name": "Yogurt", "einheit": "container", "menge": 2.0, "erledigt": false},
-  {"zutatID": 111, "name": "Plum", "einheit": "pcs", "menge": 2.0, "erledigt": false}
+  {"zutatID": 110, "name": "Greek Yogurt", "einheit": "container", "menge": 2.0, "erledigt": false},
+  {"zutatID": 111, "name": "Glace Cherry", "einheit": "pcs", "menge": 2.0, "erledigt": false}
 ]''';
   bool scanning = false;
   bool overlayVisible = false;
