@@ -8,33 +8,37 @@ import '../widgets/rezept_karte.dart';
 
 Future<List<Rezept>> fetchRecipesByCategory(
     {required MealApiService apiService, required String category}) async {
-  List<Rezept> rezepte = [];
   try {
     final response = await apiService.filterByCategory(category);
-    if (response != null && response['meals'] != null) {
-      final List<dynamic> meals = response['meals'];
-      List<int> idMeals = [];
-      for (var meal in meals) {
-        idMeals.add(int.parse(meal['idMeal']));
-      }
-      RezepteTable rezepteTable = RezepteTable();
-      for (int idMeal in idMeals) {
-        if (await rezepteTable.checkIfRezeptIdNotExists(id: idMeal)) {
-          await rezepteTable.addRezeptFromMfdId(id: idMeal);
-        }
-      }
-      for (int idMeal in idMeals) {
-        Rezept? sqRezept = await rezepteTable.fetchRezeptByID(id: idMeal);
-        if (sqRezept != null) {
-          rezepte.add(sqRezept);
-        }
-      }
-      return rezepte;
-    }
+    return await getRezepteFromResponse(response: response);
   } catch (error) {
     print('Error fetching recipes: $error');
   }
   return [];
+}
+
+Future<List<Rezept>> getRezepteFromResponse({required Map<String, dynamic>? response}) async{
+  List<Rezept> rezepte = [];
+  if (response != null && response['meals'] != null) {
+    final List<dynamic> meals = response['meals'];
+    List<int> idMeals = [];
+    for (var meal in meals) {
+      idMeals.add(int.parse(meal['idMeal']));
+    }
+    RezepteTable rezepteTable = RezepteTable();
+    for (int idMeal in idMeals) {
+      if (await rezepteTable.checkIfRezeptIdNotExists(id: idMeal)) {
+        await rezepteTable.addRezeptFromMfdId(id: idMeal);
+      }
+    }
+    for (int idMeal in idMeals) {
+      Rezept? sqRezept = await rezepteTable.fetchRezeptByID(id: idMeal);
+      if (sqRezept != null) {
+        rezepte.add(sqRezept);
+      }
+    }
+  }
+  return rezepte;
 }
 
 Future<void> handleRecipeClicked(BuildContext context, Rezept rezept) async {
