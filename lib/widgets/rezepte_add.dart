@@ -25,7 +25,8 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
   final List<RezeptZutat> _zutaten = [];
   final _zutatFormKey = GlobalKey<FormState>();
   final _rezeptFormKey = GlobalKey<FormState>();
-  String _name = '';
+  String _rezeptName = '';
+  String _zutatName = '';
   String _einheit = '';
   double _menge = 0;
   String _zubereitung = '';
@@ -44,7 +45,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
     super.initState();
     if (widget.rezept != null) {
       final rezept = widget.rezept!;
-      _name = rezept.name;
+      _rezeptName = rezept.name;
       _zubereitung = rezept.zubereitung;
       _notizen = rezept.notizen;
       _zutaten.addAll(rezept.zutaten);
@@ -72,11 +73,12 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
 
       // Retrieve and convert the value from _mengeController
       double parsedMenge = double.tryParse(_mengeController.text) ?? 0;
+      _zutatName = _zutatNameController.text;
 
       List<int> treffer = [];
       for (int i = 0; i < _zutaten.length; i++) {
         RezeptZutat zutat = _zutaten.elementAt(i);
-        if (zutat.name == _name) {
+        if (zutat.name == _zutatName) {
           if (zutat.einheit == _einheit) {
             treffer.add(i);
           }
@@ -87,14 +89,14 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
         setState(() {
           _zutaten.add(RezeptZutat(
               zutatID: -1,
-              name: _name,
+              name: _zutatName,
               anzahl: parsedMenge,
               einheit: _einheit));
         });
       } else {
         setState(() {
           _zutaten.add(RezeptZutat(
-              zutatID: -1, name: _name, anzahl: _menge, einheit: _einheit));
+              zutatID: -1, name: _zutatName, anzahl: _menge, einheit: _einheit));
           _zutaten.elementAt(treffer.first).anzahl += _menge;
         });
       }
@@ -129,12 +131,12 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
         // Update the recipe
         final rezept = widget.rezept!;
         final rezeptID = rezept.id;
-        if (rezept.name != _name ||
+        if (rezept.name != _rezeptName ||
             rezept.zubereitung != _zubereitung ||
             rezept.notizen != _notizen) {
           await datendb.updateRezept(
               id: rezeptID,
-              name: _name,
+              name: _rezeptName,
               zubereitung: _zubereitung,
               notizen: _notizen);
         }
@@ -163,14 +165,14 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
       Uint8List data = _imageFile!.readAsBytesSync();
       await datendb.addToRezepte(
           id: rezeptID,
-          name: _name,
+          name: _rezeptName,
           zubereitung: _zubereitung,
           notizen: _notizen,
           image: data);
     } else {
       await datendb.addToRezepte(
           id: rezeptID,
-          name: _name,
+          name: _rezeptName,
           zubereitung: _zubereitung,
           notizen: _notizen);
     }
@@ -269,7 +271,7 @@ class AddRezeptScreenState extends State<AddRezeptScreen> {
                           border: OutlineInputBorder(),
                         ),
                         onSaved: (value) {
-                          _name = value!;
+                          _rezeptName = value!;
                         },
                         validator: (value) {
                           if (value!.isEmpty) {
